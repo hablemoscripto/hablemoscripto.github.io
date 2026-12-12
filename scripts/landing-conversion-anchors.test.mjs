@@ -11,14 +11,15 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
-test('hero ships Empezar gratis + Ver planes, with CTAs before proof chips', () => {
+test('public hero opens the interactive preview and preserves quiz intent', () => {
   const hero = read('components/Hero.tsx');
-  assert.match(hero, />Empezar gratis</);
-  assert.match(hero, />Ver planes</);
-  assert.doesNotMatch(hero, /Ver planes y precios/);
-  const ctaAt = hero.indexOf('>Empezar gratis<');
-  const statsAt = hero.indexOf('9+ años');
-  assert.ok(ctaAt > 0 && statsAt > ctaAt);
+  const landing = read('components/LandingPage.tsx');
+  assert.match(hero, /onClick=\{onStartLearning\}/);
+  assert.match(hero, /Empezar gratis/);
+  assert.match(landing, /<Hero onStartLearning=\{preview\}/);
+  assert.match(landing, /getElementById\('preview'\)/);
+  assert.ok(landing.includes("openCourse(lessonPath(1) + '#quiz')"));
+  assert.match(read('components/ProtectedRoute.tsx'), /location\.hash/);
 });
 
 test('navbar conversion labels: Empezar gratis primary, Ingresar secondary', () => {
@@ -34,21 +35,26 @@ test('navbar conversion labels: Empezar gratis primary, Ingresar secondary', () 
 
 test('courses cards use Empezar gratis / Ver planes and parent onStartFree', () => {
   const courses = read('components/Courses.tsx');
-  assert.match(courses, /ctaLabel: 'Empezar gratis'/);
-  assert.match(courses, /ctaLabel: 'Ver planes'/);
+  assert.match(courses, /onClick=\{onStartFree\}/);
+  assert.match(courses, /Empezar gratis/);
+  assert.match(courses, /href="#pricing"/);
   assert.match(courses, /onStartFree: \(\) => void/);
   assert.doesNotMatch(courses, /showAuth/);
 });
 
 test('landing section order is courses then pricing then mentoría', () => {
   const landing = read('components/LandingPage.tsx');
-  const coursesAt = landing.indexOf('<Courses ');
+  const coursesAt = landing.indexOf('<Courses');
   const pricingAt = landing.indexOf('id="pricing"');
   const mentoriaAt = landing.indexOf('id="mentoria"');
   const faqAt = landing.indexOf('id="faq"');
   assert.ok(coursesAt > 0 && pricingAt > coursesAt);
   assert.ok(mentoriaAt > pricingAt && faqAt > mentoriaAt);
-  assert.match(landing, /onStartFree=\{handleNavigateToEducation\}/);
+  assert.ok(
+    landing.includes("onStartFree={() => openCourse(user ? '/education' : lessonPath(1))}")
+  );
+  assert.match(landing, /onPublicCta=\{handlePublicPlanCta\}/);
+  assert.ok(landing.includes("tier === 'free' ? lessonPath(1) : '/education?upgrade=' + tier"));
 });
 
 test('auth modal clears abandoned plan intent except after signup', () => {

@@ -6,18 +6,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { runClassroomModule } from './run-classroom-module.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
-test('getFirstIncompletePrerequisite and getContinueTarget on live catalog', () => {
-  const result = spawnSync('npx', ['vite-node', 'scripts/classroom-nav-runtime.mjs'], {
-    cwd: root,
-    encoding: 'utf8',
-  });
-  assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /HELPERS_OK/);
+test('getFirstIncompletePrerequisite and getContinueTarget on live catalog', async () => {
+  await runClassroomModule('classroom-nav-runtime');
 });
 
 test('locks follow the sequential predecessor, not the flat catalog', () => {
@@ -67,7 +62,8 @@ test('search does not dump the catalog and ignores sequential locks', () => {
   assert.match(search, /if \(!query\.trim\(\)\) return \[\];/);
   assert.match(search, /isSequentiallyLocked/);
   assert.match(search, /Escribe para buscar/);
-  assert.match(search, /getContinueTarget/);
+  assert.match(search, /useContinuation/);
+  assert.match(read('hooks/useContinuation.ts'), /getContinueTarget/);
 });
 
 test('logged-in logo and classroom crumbs stay in /education', () => {

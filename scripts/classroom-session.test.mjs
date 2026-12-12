@@ -3,18 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { runClassroomModule } from './run-classroom-module.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
-test('lessonPath only hashes when place matches the lesson', () => {
-  const result = spawnSync('npx', ['vite-node', 'scripts/classroom-session-runtime.mjs'], {
-    cwd: root,
-    encoding: 'utf8',
-  });
-  assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /PLACE_OK/);
+test('lessonPath only hashes when place matches the lesson', async () => {
+  await runClassroomModule('classroom-session-runtime');
 });
 
 test('lesson view restores and records section place', () => {
@@ -37,8 +32,11 @@ test('quiz offers Repasa on a wrong answer', () => {
 
 test('dashboard continue uses lessonPath and section subtitle', () => {
   const page = read('components/EducationPage.tsx');
-  assert.match(page, /lessonPath\(continueTarget\.id/);
-  assert.match(page, /Retomas en:/);
+  assert.match(page, /useContinuation/);
+  const continuation = read('hooks/useContinuation.ts');
+  assert.match(continuation, /lessonPath\(target.id/);
+  assert.match(continuation, /#quiz/);
+  assert.match(read('components/education/LearningDesk.tsx'), /Retomas en:/);
   assert.doesNotMatch(page, /Tu ruta de aprendizaje/);
 });
 

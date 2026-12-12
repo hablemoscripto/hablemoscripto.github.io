@@ -30,3 +30,15 @@ Append an entry with date, status, evidence, decision, affected screens, owner r
 Design and frontend · Dashboard and lesson return. Refine D04 using the [Phase 1 observation](CLASSROOM-AUDIT.md#phase-1-follow-up--2026-12-12). Keep one stable lesson panel. Prefer an eligible, account-matched attempt with a valid response or deliberate question navigation over an automatic section marker. Opening question one alone should not displace reading on the dashboard. Honor explicit links. Revisit if readers lose their place after intentional review or quiz starters cannot find the attempt.
 
 Next experiment — compare baseline and proposal with identical fixtures and fixed review content. Include opening then leaving question one, answering then returning via dashboard, direct reload, explicit section detour, account switch, progress failure and unknown access. Check first action, actual destination, keyboard focus, restored answers and what learners believe was saved. Apply the [research thresholds](CLASSROOM-STRATEGY.md#first-research-round).
+
+### D09 · 2026-12-12 · Approved and implemented locally
+
+Founder, design and frontend · Supersedes the proposed ordering in D04 and refines D08. Keep a guided learning space with a question from the lesson, a compact current module and optional practice below continuation. A short first name may come from profile metadata. Never derive a greeting from an email address. Keep the tutor available in the dashboard header. Recognize completion with an illustrated milestone and direct certificate action. See [rendered comparison](PHASE-1-REVIEW.md). Revisit if students miss practice or confuse the module with the complete syllabus.
+
+### D10 · 2026-12-12 · Approved and implemented locally
+
+Frontend · Dashboard, search, quiz and progress sheet. Apply D08 to meaningful attempts. Check account, question revision, valid answers, prerequisites and access before offering quiz recovery. Honor intentional reading links. Show one retry and omit unconfirmed counts, implementing the first half of D05. Keep required versus optional denominator work in Phase 2. Unowned browser records cannot be safely assigned to a learner and remain unused. See [checks and limits](PHASE-1-REVIEW.md#what-the-browser-established). Reopen on any lost answer, incorrect account association, misleading access prompt or failed section return.
+
+### D11 · 2026-12-12 · Visual direction approved, implementation awaiting review
+
+Design · Premium editorial classroom with quiet recognition, original educational artwork and a consistent illustrated motif. The fish and wheat are custom vector drawings for lesson one. Other lessons reuse a medallion with an existing symbol. The complete illustration library and broader award redesign are future design work. Check [the design system](DESIGN-SYSTEM.md) and revisit after founder review and learner testing.

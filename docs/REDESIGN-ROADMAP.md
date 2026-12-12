@@ -31,3 +31,7 @@ Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The w
 ## Next working session
 
 Prototype the first minute and the first return together. Start with the [specific scenarios](CLASSROOM-STRATEGY.md). Keep the catalog, payment terms and lesson sequence constant so the comparison isolates hierarchy and recovery. Design tokens evolve with the prototypes. Avoid a platform-wide restyle until the main student task works.
+
+## Phase 1 local checkpoint · 12 December 2026
+
+[Review the four layouts, comparison and open checks](PHASE-1-REVIEW.md). Discovery checkpoint 02819c2 is tagged classroom-before-phase-1. Local stages cover 1A recovery (1500e3d), 1B editorial dashboard (3976b5a), 1C interaction refinement (a09d7ef) and 1D synthetic comparison in the commit containing this entry. Founder visual review and real participant research remain open. No production push or release tag is authorized by this entry.

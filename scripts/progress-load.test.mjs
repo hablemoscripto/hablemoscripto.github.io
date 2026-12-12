@@ -27,16 +27,15 @@ test('loadProgress does not clear history on a failed fetch', () => {
   assert.match(src, /if \(!user \|\| status !== 'ready' \|\| gamificationLoading\) return/);
 });
 
-test('localStorage wipe waits for a successful progress read', () => {
+test('dashboard gates completion and recovery on confirmed progress without a second mapping read', () => {
   const dash = read('components/EducationPage.tsx');
-  const wipeAt = dash.indexOf("localStorage.removeItem('hablemos-progress')");
-  assert.ok(wipeAt > 0);
-  const effectStart = dash.lastIndexOf('useEffect(() => {', wipeAt);
-  const beforeWipe = dash.slice(effectStart, wipeAt);
-  assert.match(beforeWipe, /if \(progressStatus !== 'ready'\) return/);
-  assert.match(dash, /if \(progressStatus !== 'ready'\) return null/);
-  assert.match(dash, /No pudimos cargar tu progreso\. Tus lecciones siguen en tu cuenta\./);
-  assert.match(dash, /progressStatus === 'ready' && !lastLessonId && totalCompletedLessons === 0/);
+  assert.doesNotMatch(dash, /hablemos-progress|from\('lessons'\)/);
+  assert.match(dash, /const known = progressStatus === 'ready'/);
+  assert.match(dash, /useContinuation\(user\?\.id, known/);
+  assert.match(dash, /progressKnown=\{known\}/);
+  assert.match(dash, /No pudimos cargar tu avance/);
+  assert.match(dash, /Último avance confirmado/);
+  assert.match(read('components/ui/ProgressSheet.tsx'), /status !== 'ready'/);
 });
 
 test('lesson view retries instead of locking when progress never loaded', () => {

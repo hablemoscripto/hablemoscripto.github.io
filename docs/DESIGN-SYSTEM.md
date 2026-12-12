@@ -49,3 +49,9 @@ Target WCAG 2.2 AA. Compliance has not been assessed. Check the rendered colors,
 - Check [visible keyboard focus around sticky UI](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html). Aim for the entire control visible. Verify the software keyboard, safe areas and tutor overlay on a real phone.
 - Test reduced motion, loading, empty, stale, offline, save failure and success. Communicate every state with text. Verify a complete attempt with a screen reader.
 - Compare cold and warm lesson loads on the same device and connection. Record when the first action works, layout movement and quiz response latency. Run with real fonts and service worker enabled before release.
+
+## Phase 1 classroom treatment · local review
+
+[LearningDesk](../components/education/LearningDesk.tsx) and [its scoped styles](../components/education/learningDesk.css) use the softer landing canvas, a blue-green reading surface, warm amber actions, Outfit headings and Inter body text. The course catalog retains existing classroom components. The lesson title carries more visual weight than the page greeting. The mobile order is activity, optional review, module and catalog. The module sits alongside the activity above 1040px.
+
+[LessonPlate](../components/education/LessonPlate.tsx) uses a 420 × 400 vector field. A golden sun, fine rays, stars, fine ink outlines, teal waves and a lesson-specific foreground tie the series together. The first lesson pairs fish with wheat. Other plates reuse module symbols or a certificate seal. Keep the educational prompt understandable without the image. Decorative plates are hidden from assistive technology and yield space at enlarged text sizes. Test both a short title and a long Spanish title before adding a new plate.
