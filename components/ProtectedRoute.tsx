@@ -38,7 +38,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     // Preserve query params (e.g. ?upgrade=inversor) so post-login deep links work
     sessionStorage.setItem(
       'redirectAfterLogin',
-      `${location.pathname}${location.search}`,
+      `${location.pathname}${location.search}${location.hash}`
     );
 
     if (showAuthPrompt) {
@@ -55,7 +55,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   }
 
   // User is authenticated, render the protected content
-  return children;
+  return <React.Fragment key={user.id}>{children}</React.Fragment>;
 };
 
 export default ProtectedRoute;

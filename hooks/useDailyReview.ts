@@ -60,9 +60,10 @@ export function useDailyReview(): UseDailyReviewResult {
   const { progress, loading } = useProgress();
   const { streak, addXp, xp, refreshStreak, checkAchievements } = useGamification();
   const { user } = useAuth();
-  const [reviewState, setReviewState] = useState<ReviewState>(() => loadReviewState());
+  const owner = user?.id ?? 'guest';
+  const [reviewState, setReviewState] = useState<ReviewState>(() => loadReviewState(owner));
   const [dismissed, setDismissed] = useState(() => {
-    const initial = loadReviewState();
+    const initial = loadReviewState(owner);
     return initial.dismissedDate === todayISO();
   });
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -107,7 +108,7 @@ export function useDailyReview(): UseDailyReviewResult {
   const [picked, setPicked] = useState<ReviewQuestion | null>(null);
   useEffect(() => {
     if (eligible && !picked) {
-      setPicked(pickReviewQuestion(completions, reviewState));
+      setPicked(pickReviewQuestion(completions, reviewState, owner));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eligible, picked, completions]);
@@ -138,8 +139,8 @@ export function useDailyReview(): UseDailyReviewResult {
         dismissedDate: null,
       };
       setReviewState(nextState);
-      saveReviewState(nextState);
-      recordReviewAnswer(question.questionId, correct);
+      saveReviewState(nextState, owner);
+      recordReviewAnswer(question.questionId, correct, owner);
 
       if (user) {
         // Persist the activity first; only award XP after the server confirms
@@ -184,6 +185,7 @@ export function useDailyReview(): UseDailyReviewResult {
       today,
       reviewState,
       user,
+      owner,
       addXp,
       refreshStreak,
       checkAchievements,
@@ -196,13 +198,13 @@ export function useDailyReview(): UseDailyReviewResult {
   // via lastQuestionId and the recently-seen window).
   const nextQuestion = useCallback(() => {
     if (remainingToday <= 0) return;
-    const next = pickReviewQuestion(completions, reviewState);
+    const next = pickReviewQuestion(completions, reviewState, owner);
     if (!next) return;
     setSelectedIndex(null);
     setIsCorrect(null);
     setXpAward('pending');
     setPicked(next);
-  }, [remainingToday, completions, reviewState]);
+  }, [remainingToday, completions, reviewState, owner]);
 
   const dismissUntilTomorrow = useCallback(() => {
     const nextState: ReviewState = {
@@ -212,12 +214,12 @@ export function useDailyReview(): UseDailyReviewResult {
       dismissedDate: today,
     };
     setReviewState(nextState);
-    saveReviewState(nextState);
+    saveReviewState(nextState, owner);
     setDismissed(true);
     setSessionActive(false);
     setSelectedIndex(null);
     setIsCorrect(null);
-  }, [today, reviewState]);
+  }, [today, reviewState, owner]);
 
   const status: ReviewStatus = useMemo(() => {
     if (loading) return 'hidden';

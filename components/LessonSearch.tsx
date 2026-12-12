@@ -8,13 +8,8 @@ import type { LevelData } from '../data/courseData';
 import { useProgress } from '../contexts/ProgressContext';
 import { useEntitlements } from '../contexts/EntitlementsContext';
 import { canAccessLevel } from '../services/paymentService';
-import {
-  getContinueTarget,
-  getFirstIncompletePrerequisite,
-  getLevelForLesson,
-  isSequentiallyLocked,
-} from '../utils/courseUtils';
-import { lessonPath, readLessonPlace } from '../utils/lessonPlace';
+import { getFirstIncompletePrerequisite, isSequentiallyLocked } from '../utils/courseUtils';
+import { useContinuation } from '../hooks/useContinuation';
 
 interface SearchResult {
   lessonId: number;
@@ -73,14 +68,14 @@ function normalize(str: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-export default function LessonSearch({ isOpen, onClose }: LessonSearchProps) {
+export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const navigate = useNavigate();
   const { user } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
   const resultListRef = useRef<HTMLDivElement>(null);
-  const { isLessonCompleted } = useProgress();
+  const { isLessonCompleted, status } = useProgress();
   const { entitlements, status: entitlementsStatus } = useEntitlements();
 
   const allLessons = useMemo(() => {
@@ -125,16 +120,16 @@ export default function LessonSearch({ isOpen, onClose }: LessonSearchProps) {
     }));
   }, [results, isLessonCompleted]);
 
-  // Reset on open — idiomatic React pattern for resetting local UI state in
-  // response to an external prop change.
-  useEffect(() => {
-    if (isOpen) {
-       
-      setQuery('');
+  const onClose = useCallback(() => {
+    setQuery('');
+    setSelectedIndex(0);
+    dismiss();
+  }, [dismiss]);
 
-      setSelectedIndex(0);
-      requestAnimationFrame(() => inputRef.current?.focus());
-    }
+  useEffect(() => {
+    if (!isOpen) return;
+    const frame = requestAnimationFrame(() => inputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [isOpen]);
 
   // Keep selected item in view
@@ -155,24 +150,19 @@ export default function LessonSearch({ isOpen, onClose }: LessonSearchProps) {
     [navigate, onClose, isLessonCompleted]
   );
 
-  const continueTarget = useMemo(() => {
-    let lastLessonId: number | null = null;
-    try {
-      const stored = localStorage.getItem('last_lesson_id:' + user?.id);
-      if (stored) {
-        const parsed = parseInt(stored, 10);
-        if (!Number.isNaN(parsed) && allLessons.some((l) => l.lessonId === parsed)) {
-          lastLessonId = parsed;
-        }
-      }
-    } catch {
-      /* */
-    }
-    const canRead = (lid: number) =>
-      !isSequentiallyLocked(lid, isLessonCompleted) &&
-      canAccessLevel(entitlements, getLevelForLesson(lid));
-    return getContinueTarget(lastLessonId, isLessonCompleted, canRead);
-  }, [allLessons, entitlements, isLessonCompleted, user]);
+  const {
+    target: continueTarget,
+    quiz,
+    path,
+    pending,
+  } = useContinuation(
+    user?.id,
+    isOpen && status === 'ready',
+    isLessonCompleted,
+    (level) =>
+      level === 'beginner' ||
+      (entitlementsStatus === 'ready' && canAccessLevel(entitlements, level))
+  );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
@@ -239,18 +229,22 @@ export default function LessonSearch({ isOpen, onClose }: LessonSearchProps) {
       >
         {!query.trim() ? (
           <div className="px-2 py-4">
-            {continueTarget && (
+            {continueTarget && !pending && path && (
               <button
                 type="button"
                 onClick={() => {
                   onClose();
-                  navigate(lessonPath(continueTarget.id, readLessonPlace(user?.id)));
+                  navigate(path);
                 }}
                 className="w-full text-left px-3 py-3 rounded-lg flex items-start gap-3 bg-navy-800 ring-1 ring-brand-500/30 hover:bg-navy-700/80 transition-colors"
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-brand-400 mb-1">
-                    {continueTarget.resuming ? 'Continuar aprendiendo' : 'Siguiente lección'}
+                    {quiz
+                      ? 'Retomar el quiz'
+                      : continueTarget.resuming
+                        ? 'Continuar aprendiendo'
+                        : 'Siguiente lección'}
                   </p>
                   <p className="text-sm font-medium text-white truncate">{continueTarget.title}</p>
                 </div>

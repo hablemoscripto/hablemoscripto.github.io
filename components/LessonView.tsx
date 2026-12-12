@@ -1,4 +1,4 @@
-import { readDraft, quizKey } from '../utils/quizDraft';
+import { readDraft, quizKey, meaningful } from '../utils/quizDraft';
 import { trackLessonStart } from '../utils/analytics';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -156,7 +156,7 @@ const LessonView: React.FC = () => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLessonLoading(true);
     setLessonError(false);
-    fetchLessonById(id)
+    fetchLessonById(id, user?.id)
       .then((lessonData) => {
         if (cancelled) return;
         setLesson(lessonData);
@@ -183,7 +183,7 @@ const LessonView: React.FC = () => {
       cancelled = true;
       window.__currentLesson = null;
     };
-  }, [id, reloadKey]);
+  }, [id, reloadKey, user?.id]);
 
   // Access Control Logic
   useEffect(() => {
@@ -272,8 +272,10 @@ const LessonView: React.FC = () => {
     const section = (value: string) =>
       /^seccion-\d+$/.test(value) && document.getElementById(value);
     const explicit = section(requested);
+    const saved = place?.lessonId === id && section(place.sectionId);
+    const validPlace = saved && saved.textContent?.trim() === place?.sectionTitle ? saved : null;
     const draft = readDraft(quizStorageKey, lesson.quiz?.questions || []);
-    const resumeQuiz = !explicit && (requested === 'quiz' || !!draft);
+    const resumeQuiz = !explicit && (requested === 'quiz' || meaningful(draft));
     let frame = requestAnimationFrame(() => {
       if (resumeQuiz) {
         setShowQuiz(true);
@@ -281,11 +283,7 @@ const LessonView: React.FC = () => {
       } else position();
     });
     const position = () => {
-      const el =
-        explicit ||
-        (resumeQuiz
-          ? document.getElementById('quiz')
-          : place?.lessonId === id && section(place.sectionId));
+      const el = explicit || (resumeQuiz ? document.getElementById('quiz') : validPlace);
       if (!el) {
         window.scrollTo(0, 0);
         return;
@@ -309,7 +307,18 @@ const LessonView: React.FC = () => {
   ]);
 
   useEffect(() => {
-    if (!lesson || isLocked || lessonLoading || showQuiz) return;
+    if (
+      !lesson ||
+      isLocked ||
+      lessonLoading ||
+      showQuiz ||
+      hash === '#quiz' ||
+      loading ||
+      progressStatus !== 'ready' ||
+      entitlementsLoading ||
+      lesson.id !== id
+    )
+      return;
     recordedSectionId.current = null;
     let frame = 0;
 
@@ -319,7 +328,10 @@ const LessonView: React.FC = () => {
       try {
         const nodes = Array.from(document.querySelectorAll<HTMLElement>('h2[id^="seccion-"]'));
         if (nodes.length === 0) return;
-        const bottoms: number[] = [];
+        // scrollIntoView leaves the heading below the sticky bars. Use the
+        // same reading line for recording, including fractional CSS pixels.
+        const margin = parseFloat(getComputedStyle(nodes[0]).scrollMarginTop) || 0;
+        const bottoms: number[] = [margin + 1];
         for (const el of document.querySelectorAll<HTMLElement>('nav, [role="progressbar"]')) {
           const position = getComputedStyle(el).position;
           if (position !== 'sticky' && position !== 'fixed') continue;
@@ -369,7 +381,18 @@ const LessonView: React.FC = () => {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [lesson, id, isLocked, lessonLoading, showQuiz, user?.id]);
+  }, [
+    lesson,
+    id,
+    isLocked,
+    lessonLoading,
+    showQuiz,
+    user?.id,
+    hash,
+    loading,
+    progressStatus,
+    entitlementsLoading,
+  ]);
 
   // Clean up body overflow on unmount (in case lightbox was open)
   useEffect(() => {
@@ -649,7 +672,10 @@ const LessonView: React.FC = () => {
   const quizReviewSection = (() => {
     if (!showQuiz) return null;
     const place = readLessonPlace(user?.id);
-    if (place?.lessonId === id && place.sectionId) {
+    if (
+      place?.lessonId === id &&
+      outlineItems.some((item) => item.id === place.sectionId && item.title === place.sectionTitle)
+    ) {
       return { id: place.sectionId, title: place.sectionTitle };
     }
     return outlineItems[0] ?? null;
@@ -928,18 +954,26 @@ const LessonView: React.FC = () => {
             {!isFocusMode && <p className="mt-8 text-xs text-navy-400">{LESSON_DISCLAIMER}</p>}
 
             {/* Quiz Section */}
-            <div id="quiz" className="scroll-mt-36 mt-12 pt-8 border-t border-white/10">
+            <div
+              id="quiz"
+              role="region"
+              aria-label="Quiz de la lección"
+              className="scroll-mt-16 sm:scroll-mt-24 mt-12 rounded-2xl focus-visible:outline-brand-400"
+            >
               {!showQuiz ? (
                 <div className="text-center py-8">
                   <h3 className="text-2xl font-bold text-white mb-4">
                     ¿Listo para poner a prueba tu conocimiento?
                   </h3>
                   <p className="text-navy-400 text-sm mt-2 mb-6">
-                    Necesitas acertar al menos el 70% de las preguntas para completar la lección.
-                    Sin límite de tiempo.
+                    Necesitas acertar {Math.ceil((lesson.quiz?.questions.length || 0) * 0.7)} de{' '}
+                    {lesson.quiz?.questions.length} preguntas para completar la lección. Sin límite
+                    de tiempo.
                   </p>
                   <button
-                    onClick={() => setShowQuiz(true)}
+                    onClick={() =>
+                      navigate({ hash: '#quiz', search: window.location.search }, { replace: true })
+                    }
                     className="px-8 py-3 bg-brand-500 hover:bg-brand-400 text-navy-900 font-bold rounded-xl transition-all shadow-lg shadow-brand-500/20 hover:scale-105"
                   >
                     Comenzar Quiz

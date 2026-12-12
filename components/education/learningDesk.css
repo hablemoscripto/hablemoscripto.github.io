@@ -404,3 +404,58 @@
     font-size: 0.8rem;
   }
 }
+.milestone {
+  background: radial-gradient(ellipse at 80% 60%, #254342, transparent 58%), #101e2d;
+}
+.milestone .lesson-plate {
+  max-height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .classroom *,
+  #quiz * {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+  html:has(.classroom),
+  html:has(#quiz) {
+    scroll-behavior: auto;
+  }
+}
+@media (max-width: 660px) {
+  .desk-wrap .milestone h2 {
+    font-size: clamp(1.45rem, 6.6vw, 2rem);
+    width: 68%;
+  }
+}
+
+.learning-desk,
+.desk-wrap {
+  container: desk / inline-size;
+}
+@container desk (max-width: 17rem) {
+  .lesson-plate {
+    display: none;
+  }
+  .current-lesson h2,
+  .desk-wrap .milestone h2 {
+    width: 100%;
+    font-size: 1.5rem;
+  }
+  .desk-outline li > :is(div, a) {
+    grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .desk-outline li:not(:last-child):before {
+    left: 0.8rem;
+  }
+  .desk-outline,
+  .desk-review,
+  .desk-text {
+    overflow-wrap: anywhere;
+  }
+  .desk-actions a,
+  .desk-actions button {
+    padding-inline: 8px;
+    text-align: center;
+  }
+}

@@ -155,13 +155,16 @@ function resolveCorrectAnswer(
  * Get a single lesson by ID from the bundled course data.
  * No network request — instant, always in sync with the codebase.
  */
-export async function fetchLessonById(lessonId: number): Promise<LessonData | null> {
+export async function fetchLessonById(
+  lessonId: number,
+  owner?: string
+): Promise<LessonData | null> {
   let lesson = LESSONS_DATA[lessonId];
   if (!lesson) {
     const paid = await fetchPaidLesson(lessonId);
     // Cache paid quiz questions locally so the daily review can draw from
     // completed paid lessons (their bodies are never bundled client-side).
-    if (paid) cachePaidLessonQuestions(paid);
+    if (paid && owner) cachePaidLessonQuestions(paid, owner);
     lesson = paid ?? undefined;
   }
   if (!lesson) return null;
@@ -203,15 +206,9 @@ export async function fetchLessonById(lessonId: number): Promise<LessonData | nu
           points: q.points,
         };
 
-        const options = q.options?.map((opt) =>
-          typeof opt === 'string' ? opt : opt.text ?? ''
-        );
+        const options = q.options?.map((opt) => (typeof opt === 'string' ? opt : (opt.text ?? '')));
 
-        const correctAnswer = resolveCorrectAnswer(
-          type,
-          q.correctAnswer,
-          options?.length ?? 0
-        );
+        const correctAnswer = resolveCorrectAnswer(type, q.correctAnswer, options?.length ?? 0);
 
         // Defeat the position bias (correct answer is ~73% "B" in source) by
         // shuffling multiple-choice options deterministically per question.
@@ -243,26 +240,24 @@ export async function fetchLessonById(lessonId: number): Promise<LessonData | nu
   // shuffle as the main quiz so the correct answer isn't always at the same
   // index (the source data leans heavily toward index 1).
   if (lesson.checkpointQuizzes) {
-    data.checkpointQuizzes = (lesson.checkpointQuizzes as CheckpointQuizData[]).map(
-      (cp) => ({
-        ...cp,
-        questions: cp.questions.map((q) => {
-          if (Array.isArray(q.options) && typeof q.correctAnswer === 'number') {
-            const shuffled = shuffleQuizOptions(
-              q.options,
-              q.correctAnswer,
-              `cp-${lessonId}-${cp.id}-${q.id}`
-            );
-            return {
-              ...q,
-              options: shuffled.options,
-              correctAnswer: shuffled.correctIndex,
-            };
-          }
-          return q;
-        }),
-      })
-    );
+    data.checkpointQuizzes = (lesson.checkpointQuizzes as CheckpointQuizData[]).map((cp) => ({
+      ...cp,
+      questions: cp.questions.map((q) => {
+        if (Array.isArray(q.options) && typeof q.correctAnswer === 'number') {
+          const shuffled = shuffleQuizOptions(
+            q.options,
+            q.correctAnswer,
+            `cp-${lessonId}-${cp.id}-${q.id}`
+          );
+          return {
+            ...q,
+            options: shuffled.options,
+            correctAnswer: shuffled.correctIndex,
+          };
+        }
+        return q;
+      }),
+    }));
   }
 
   // Map referrals if present

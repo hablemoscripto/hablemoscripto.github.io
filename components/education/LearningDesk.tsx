@@ -19,7 +19,6 @@ const prompts: Record<number, string> = {
 };
 type Props = ReturnType<typeof useContinuation> & {
   completed: (id: number) => boolean;
-  path: string;
   review: React.ReactNode;
 };
 

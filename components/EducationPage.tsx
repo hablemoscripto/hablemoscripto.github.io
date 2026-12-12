@@ -32,6 +32,7 @@ import Certificate from './ui/Certificate';
 import PricingSection from './PricingSection';
 import PaymentModal from './PaymentModal';
 import MentoriaModal from './MentoriaModal';
+import LessonPlate from './education/LessonPlate';
 import DailyReviewCard from './education/DailyReviewCard';
 import { useNavigate, Outlet, useLocation, useSearchParams } from 'react-router-dom';
 import { ADVANCED_LEVEL, BEGINNER_LEVEL, INTERMEDIATE_LEVEL } from '../data/levels';
@@ -46,7 +47,6 @@ import {
   type CourseLevelId,
 } from '../utils/courseUtils';
 import { useContinuation } from '../hooks/useContinuation';
-import { lessonPath } from '../utils/lessonPlace';
 import {
   getUserEntitlements,
   hasCommunityAccess,
@@ -199,15 +199,15 @@ const EducationPage: React.FC<EducationPageProps> = () => {
       }
     return progress;
   }, [known, isLessonCompleted]);
-  const continuation = useContinuation(user?.id, known, isLessonCompleted, (id) => {
-    const level = getLevelForLesson(id);
+  const continuation = useContinuation(user?.id, known, isLessonCompleted, (level) => {
     return (
       level === 'beginner' ||
       (entitlementsStatus === 'ready' && canAccessLevel(entitlements, level))
     );
   });
-  const { target: continueTarget, place, quiz, pending } = continuation;
-  const givenName = user?.user_metadata?.full_name?.trim?.().split(/\s+/)[0];
+  const { target: continueTarget, pending } = continuation;
+  const fullName = user?.user_metadata?.full_name;
+  const givenName = typeof fullName === 'string' ? fullName.trim().split(/\s+/)[0] : '';
   const name =
     typeof givenName === 'string' && /^[\p{L}’-]{2,18}$/u.test(givenName) ? givenName : '';
 
@@ -217,8 +217,11 @@ const EducationPage: React.FC<EducationPageProps> = () => {
       .from('levels')
       .select('id, title, subtitle, description, lessons_count, icon_name, color')
       .order('order', { ascending: true });
-    if (error) {
-      reportError(error, { component: 'EducationPage', action: 'fetchLevels' });
+    if (error || !data?.length) {
+      reportError(error ?? new Error('Empty catalog'), {
+        component: 'EducationPage',
+        action: 'fetchLevels',
+      });
       setLevelsError(true);
     } else {
       setLevels(data as Level[]);
@@ -313,7 +316,15 @@ const EducationPage: React.FC<EducationPageProps> = () => {
     });
   };
 
-  const isDashboard = location.pathname === '/education';
+  const certificateLevel =
+    known && !continueTarget && entitlementsStatus === 'ready'
+      ? [ADVANCED_LEVEL, INTERMEDIATE_LEVEL, BEGINNER_LEVEL].find(
+          (level) =>
+            canAccessLevel(entitlements, level.id) &&
+            isLevelComplete(level.id as CourseLevelId, isLessonCompleted)
+        )
+      : undefined;
+  const isDashboard = /^\/education\/?$/.test(location.pathname);
 
   const levelColors: { [key: string]: 'brand' | 'emerald' | 'gold' } = {
     beginner: 'brand',
@@ -392,7 +403,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
               </a>
             </header>
             {entitlementsStatus === 'unknown' && (
-              <div className="container mx-auto mt-6 max-w-7xl px-6">
+              <div className="desk-wrap mb-6">
                 <div
                   role="status"
                   className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/10 bg-navy-900 p-5 sm:flex-row sm:items-center"
@@ -404,7 +415,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                   <button
                     type="button"
                     onClick={() => void refreshEntitlements()}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-bold text-navy-950 hover:bg-brand-400"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 text-brand-400 underline underline-offset-4"
                   >
                     <RefreshCw size={16} aria-hidden="true" />
                     Reintentar
@@ -415,7 +426,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
             {upgradeHold &&
               entitlementsStatus === 'ready' &&
               courseTierRank(entitlements.courseTier) < upgradeHold.rank && (
-                <div className="container mx-auto mt-6 max-w-7xl px-6">
+                <div className="desk-wrap mb-6">
                   <div
                     role="status"
                     className="rounded-2xl border border-yellow-500/30 bg-yellow-500/10 p-5"
@@ -441,7 +452,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
               </p>
             )}
             {stale && (
-              <p className="mx-auto max-w-7xl px-6 mt-4" role="status">
+              <p className="desk-wrap mb-4" role="status">
                 Último avance confirmado.{' '}
                 <button className="underline min-h-11" onClick={reloadProgress}>
                   Actualizar
@@ -449,7 +460,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
               </p>
             )}
             {progressStatus === 'error' && (
-              <div className="container mx-auto mb-6 mt-6 max-w-7xl px-6">
+              <div className="desk-wrap mb-6">
                 <div
                   role="status"
                   className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/10 bg-navy-900 p-5 sm:flex-row sm:items-center"
@@ -460,7 +471,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                   <button
                     type="button"
                     onClick={() => void reloadProgress()}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-bold text-navy-950 hover:bg-brand-400"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 text-brand-400 underline underline-offset-4"
                   >
                     <RefreshCw size={16} aria-hidden="true" />
                     Reintentar
@@ -472,18 +483,44 @@ const EducationPage: React.FC<EducationPageProps> = () => {
               <LearningDesk
                 {...continuation}
                 completed={isLessonCompleted}
-                path={lessonPath(continueTarget.id, quiz ? null : place) + (quiz ? '#quiz' : '')}
                 review={<DailyReviewCard />}
               />
             )}
             {known && !continueTarget && (
               <div className="desk-wrap">
-                {entitlementsStatus === 'ready' && (
-                  <h2>
-                    {entitlements.courseTier === 'free'
-                      ? 'Completaste el nivel principiante'
-                      : 'Completaste las lecciones obligatorias'}
-                  </h2>
+                {certificateLevel && (
+                  <section className="current-lesson milestone">
+                    <LessonPlate icon={Award} id={0} />
+                    <div className="lesson-copy">
+                      <p className="desk-eyebrow">Nivel completado</p>
+                      <h2>{certificateLevel.title}</h2>
+                      <p className="lesson-question">
+                        Completaste las{' '}
+                        {getCoreLessonIdsForLevel(certificateLevel.id as CourseLevelId).length}{' '}
+                        lecciones obligatorias. Tu certificado está listo.
+                      </p>
+                      <div className="desk-actions">
+                        <button
+                          className="desk-start"
+                          onClick={() =>
+                            handleClaimCertificate(certificateLevel.id, certificateLevel.title)
+                          }
+                        >
+                          <Award size={20} aria-hidden />
+                          Ver mi certificado
+                        </button>
+                        <button
+                          className="desk-text"
+                          onClick={() => handleLevelSelect(certificateLevel.id)}
+                        >
+                          Repasar el nivel
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                )}
+                {entitlementsStatus === 'loading' && (
+                  <p role="status">Estamos verificando tu acceso…</p>
                 )}
                 <DailyReviewCard />
               </div>
@@ -577,8 +614,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                     const isCompleted =
                       known && isLevelComplete(level.id as CourseLevelId, isLessonCompleted);
                     // Payment gate takes precedence over the progress gate: a free
-                    // user can't reach paid levels regardless of progress. Treat as
-                    // accessible while entitlements are still loading to avoid a flash.
+                    // user can't reach paid levels regardless of progress.
                     // Unknown is not a free account: paid levels stay closed and the
                     // card does not offer another charge.
                     const accessUnknown = entitlementsStatus !== 'ready';
@@ -589,8 +625,9 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                       !requiresUpgrade && !paidAndUnconfirmed && isLevelLocked(level.id);
                     const prereqInfo = isProgressLocked ? getPrerequisiteInfo(level.id) : null;
                     return (
-                      <div key={level.id} className="relative">
+                      <div key={level.id} className="relative flex flex-col">
                         <LevelCard
+                          className="h-auto flex-1"
                           progressKnown={known}
                           levelNumber={`0${index + 1}`}
                           title={level.title}

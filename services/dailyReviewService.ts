@@ -40,9 +40,9 @@ const RECENTLY_SEEN_DAYS = 2;
 // For a course with lessons, questions from lessons completed 4-30 days ago
 // give the strongest retrieval benefit.
 function weightForAge(daysAgo: number): number {
-  if (daysAgo <= 3) return 0.5;   // too recent, low SR benefit
-  if (daysAgo <= 30) return 2;    // sweet spot
-  return 1;                        // baseline — still useful
+  if (daysAgo <= 3) return 0.5; // too recent, low SR benefit
+  if (daysAgo <= 30) return 2; // sweet spot
+  return 1; // baseline — still useful
 }
 
 function daysBetween(from: Date, to: Date): number {
@@ -67,16 +67,14 @@ interface RawReviewSource {
 function normalizeQuestion(
   q: RawReviewSource,
   lessonId: number,
-  lessonTitle: string,
+  lessonTitle: string
 ): ReviewQuestion | null {
   if (!q.question || !q.options || q.correctAnswer === undefined) return null;
   if (q.type && q.type !== 'multiple-choice') return null;
   if (typeof q.correctAnswer !== 'number' && typeof q.correctAnswer !== 'string') return null;
 
   // Flatten options to string[]
-  const options = q.options.map((opt) =>
-    typeof opt === 'string' ? opt : opt.text,
-  );
+  const options = q.options.map((opt) => (typeof opt === 'string' ? opt : opt.text));
   if (options.length < 2) return null;
 
   // Resolve correctAnswer to numeric index
@@ -121,12 +119,13 @@ function normalizeQuestion(
 export function pickReviewQuestion(
   completions: Completion[],
   state: ReviewState,
-  now: Date = new Date(),
+  owner: string,
+  now: Date = new Date()
 ): ReviewQuestion | null {
   if (completions.length < MIN_COMPLETIONS_FOR_REVIEW) return null;
 
-  const history = loadReviewHistory();
-  const paidPool = loadPaidReviewPool();
+  const history = loadReviewHistory(owner);
+  const paidPool = loadPaidReviewPool(owner);
 
   // Build a pool of (weight, ReviewQuestion) tuples from every completed
   // lesson's final quiz.
@@ -180,15 +179,15 @@ export function pickReviewQuestion(
 
 interface QuestionHistory {
   lastSeen: string; // YYYY-MM-DD
-  misses: number;   // wrong answers minus right answers, floored at 0
+  misses: number; // wrong answers minus right answers, floored at 0
 }
 
 const HISTORY_KEY = 'hc_review_history_v1';
 
-export function loadReviewHistory(): Record<string, QuestionHistory> {
+export function loadReviewHistory(owner: string): Record<string, QuestionHistory> {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = window.localStorage.getItem(HISTORY_KEY);
+    const raw = window.localStorage.getItem(HISTORY_KEY + ':' + owner);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : {};
@@ -199,16 +198,16 @@ export function loadReviewHistory(): Record<string, QuestionHistory> {
 
 // Record an answer: bumps lastSeen, and adjusts the miss counter that drives
 // the "wrong answers come back sooner" weighting.
-export function recordReviewAnswer(questionId: string, correct: boolean): void {
+export function recordReviewAnswer(questionId: string, correct: boolean, owner: string): void {
   if (typeof window === 'undefined') return;
   try {
-    const history = loadReviewHistory();
+    const history = loadReviewHistory(owner);
     const prev = history[questionId];
     history[questionId] = {
       lastSeen: todayISO(),
       misses: correct ? Math.max(0, (prev?.misses ?? 0) - 1) : (prev?.misses ?? 0) + 1,
     };
-    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    window.localStorage.setItem(HISTORY_KEY + ':' + owner, JSON.stringify(history));
   } catch {
     // localStorage disabled or full — non-fatal
   }
@@ -227,10 +226,10 @@ interface PaidPoolEntry {
 
 const PAID_POOL_KEY = 'hc_paid_review_pool_v1';
 
-export function loadPaidReviewPool(): Record<number, PaidPoolEntry> {
+export function loadPaidReviewPool(owner: string): Record<number, PaidPoolEntry> {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = window.localStorage.getItem(PAID_POOL_KEY);
+    const raw = window.localStorage.getItem(PAID_POOL_KEY + ':' + owner);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : {};
@@ -239,35 +238,40 @@ export function loadPaidReviewPool(): Record<number, PaidPoolEntry> {
   }
 }
 
-export function cachePaidLessonQuestions(lesson: {
-  id: number;
-  title?: string;
-  quiz?: { questions?: unknown[] };
-}): void {
+export function cachePaidLessonQuestions(
+  lesson: {
+    id: number;
+    title?: string;
+    quiz?: { questions?: unknown[] };
+  },
+  owner: string
+): void {
   if (typeof window === 'undefined') return;
   try {
     const questions = (lesson.quiz?.questions ?? []) as RawReviewSource[];
     // Keep only questions the review card can render (single-answer MC).
-    const usable = questions.filter(
-      (q) =>
-        q?.question &&
-        Array.isArray(q.options) &&
-        q.options.length >= 2 &&
-        (typeof q.correctAnswer === 'number' || typeof q.correctAnswer === 'string') &&
-        (!q.type || q.type === 'multiple-choice'),
-    ).map((q) => ({
-      id: q.id,
-      type: q.type,
-      question: q.question,
-      options: q.options,
-      correctAnswer: q.correctAnswer,
-      explanation: q.explanation || '',
-    }));
+    const usable = questions
+      .filter(
+        (q) =>
+          q?.question &&
+          Array.isArray(q.options) &&
+          q.options.length >= 2 &&
+          (typeof q.correctAnswer === 'number' || typeof q.correctAnswer === 'string') &&
+          (!q.type || q.type === 'multiple-choice')
+      )
+      .map((q) => ({
+        id: q.id,
+        type: q.type,
+        question: q.question,
+        options: q.options,
+        correctAnswer: q.correctAnswer,
+        explanation: q.explanation || '',
+      }));
     if (usable.length === 0) return;
 
-    const pool = loadPaidReviewPool();
+    const pool = loadPaidReviewPool(owner);
     pool[lesson.id] = { title: lesson.title || `Lección ${lesson.id}`, questions: usable };
-    window.localStorage.setItem(PAID_POOL_KEY, JSON.stringify(pool));
+    window.localStorage.setItem(PAID_POOL_KEY + ':' + owner, JSON.stringify(pool));
   } catch {
     // localStorage disabled or full — non-fatal
   }
@@ -281,7 +285,7 @@ export function cachePaidLessonQuestions(lesson: {
 export async function logReviewActivity(
   userId: string,
   questionId: string,
-  correct: boolean,
+  correct: boolean
 ): Promise<boolean> {
   try {
     const { error } = await supabase.from('daily_review_activity').insert({
@@ -311,12 +315,12 @@ export async function logReviewActivity(
 
 const STORAGE_KEY = 'hc_daily_review_state_v1';
 
-export function loadReviewState(): ReviewState {
+export function loadReviewState(owner: string): ReviewState {
   if (typeof window === 'undefined') {
     return { lastDate: null, lastQuestionId: null, countToday: 0, dismissedDate: null };
   }
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEY + ':' + owner);
     if (!raw) return { lastDate: null, lastQuestionId: null, countToday: 0, dismissedDate: null };
     const parsed = JSON.parse(raw);
     return {
@@ -324,7 +328,8 @@ export function loadReviewState(): ReviewState {
       lastQuestionId: typeof parsed.lastQuestionId === 'string' ? parsed.lastQuestionId : null,
       // Pre-existing states (written before countToday existed) answered at
       // most one question that day.
-      countToday: typeof parsed.countToday === 'number' ? parsed.countToday : (parsed.lastDate ? 1 : 0),
+      countToday:
+        typeof parsed.countToday === 'number' ? parsed.countToday : parsed.lastDate ? 1 : 0,
       dismissedDate: typeof parsed.dismissedDate === 'string' ? parsed.dismissedDate : null,
     };
   } catch {
@@ -332,10 +337,10 @@ export function loadReviewState(): ReviewState {
   }
 }
 
-export function saveReviewState(state: ReviewState): void {
+export function saveReviewState(state: ReviewState, owner: string): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(STORAGE_KEY + ':' + owner, JSON.stringify(state));
   } catch {
     // localStorage disabled or full — non-fatal
   }

@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import {
   getAllLessonsOrdered,
   getContinueTarget,
+  getLevelForLesson,
+  type CourseLevelId,
   isSequentiallyLocked,
 } from '../utils/courseUtils';
-import { readLessonPlace, type LessonPlace } from '../utils/lessonPlace';
+import { lessonPath, readLessonPlace, type LessonPlace } from '../utils/lessonPlace';
 import { hasDraft, meaningful, quizKey, readDraft } from '../utils/quizDraft';
 
 interface Recovery {
@@ -19,24 +21,29 @@ export function useContinuation(
   owner: string | undefined,
   ready: boolean,
   completed: (id: number) => boolean,
-  accessible: (id: number) => boolean
+  accessible: (level: CourseLevelId) => boolean
 ) {
   const [verified, setVerified] = useState<Recovery>();
   const lessons = getAllLessonsOrdered();
-  const eligible = (id: number) => accessible(id) && !isSequentiallyLocked(id, completed);
+  const eligible = (id: number) =>
+    accessible(getLevelForLesson(id)) && !isSequentiallyLocked(id, completed);
   const candidate =
     ready &&
     owner &&
-    lessons.find(({ id }) => !completed(id) && eligible(id) && hasDraft(quizKey(owner, id)));
-  const place = readLessonPlace(owner);
+    lessons.find(({ id }) => !completed(id) && hasDraft(quizKey(owner, id)) && eligible(id));
+  const place = ready ? readLessonPlace(owner) : null;
   let last: number | null = null;
   try {
-    last = Number(localStorage.getItem('last_lesson_id:' + owner)) || null;
+    if (ready) last = Number(localStorage.getItem('last_lesson_id:' + owner)) || null;
   } catch {
     /* optional */
   }
   const target = ready
-    ? getContinueTarget(candidate ? candidate.id : last, completed, eligible)
+    ? getContinueTarget(
+        candidate ? candidate.id : (last ?? place?.lessonId ?? null),
+        completed,
+        eligible
+      )
     : null;
   const id = target?.id;
   const key = id && (candidate || place?.lessonId === id) ? quizKey(owner, id) : undefined;
@@ -45,7 +52,7 @@ export function useContinuation(
     let cancelled = false;
     const result: Recovery = { key };
     import('../services/lessonService')
-      .then((m) => m.fetchLessonById(id))
+      .then((m) => m.fetchLessonById(id, owner))
       .then((lesson) => {
         if (!lesson) return;
         const saved = readLessonPlace(owner);
@@ -74,6 +81,10 @@ export function useContinuation(
   const recovery = key && verified?.key === key ? verified : null;
   return {
     target,
+    path: target
+      ? lessonPath(target.id, recovery?.quiz ? null : recovery?.place) +
+        (recovery?.quiz ? '#quiz' : '')
+      : '',
     pending: !!key && !recovery,
     quiz: recovery?.quiz,
     place: recovery?.place,

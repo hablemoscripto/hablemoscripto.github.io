@@ -52,11 +52,11 @@ const DailyReviewCard: React.FC = () => {
             <Sparkles size={16} className="text-brand-400" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-white font-medium">Repaso diario: casi desbloqueado</p>
-            <p className="text-xs text-navy-400">
+            <p className="text-sm text-white font-medium">Pronto podrás repasar</p>
+            <p className="text-sm text-navy-300">
               {lessonsToUnlock === 1
-                ? 'Completa 1 lección más y cada día te esperará una pregunta rápida para reforzar lo aprendido.'
-                : `Completa ${lessonsToUnlock} lecciones más y cada día te esperará una pregunta rápida para reforzar lo aprendido.`}
+                ? 'Después de la próxima lección podrás practicar con una pregunta al día.'
+                : `En ${lessonsToUnlock} lecciones podrás practicar con preguntas de lo que ya aprendiste.`}
             </p>
           </div>
         </div>
@@ -78,7 +78,7 @@ const DailyReviewCard: React.FC = () => {
                 ? `Repaso listo: racha de ${streak} ${streak === 1 ? 'día' : 'días'} protegida`
                 : 'Ya revisaste hoy'}
             </p>
-            <p className="text-xs text-navy-400">
+            <p className="text-sm text-navy-300">
               Mañana vuelve otra pregunta para reforzar lo que sabes.
             </p>
           </div>
@@ -114,24 +114,9 @@ const DailyReviewCard: React.FC = () => {
         hidden={!expanded}
         className="mt-3 rounded-2xl border border-brand-500/30 bg-gradient-to-br from-brand-500/10 to-brand-500/5 overflow-hidden"
       >
-        {/* Header */}
-        <div className="px-5 py-4 flex items-center gap-3 bg-brand-500/10 border-b border-brand-500/20">
-          <div className="w-9 h-9 rounded-lg bg-brand-500/20 flex items-center justify-center shrink-0">
-            <Sparkles size={18} className="text-brand-400" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs uppercase tracking-wider text-brand-400 font-bold">
-              Repaso del día
-            </p>
-            <p className="text-xs text-navy-400 truncate">
-              Una pregunta rápida de{' '}
-              <span className="text-navy-200 font-medium">{question.lessonTitle}</span>
-            </p>
-          </div>
-          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-brand-500/15 text-brand-300 text-xs font-bold shrink-0">
-            <Zap size={12} aria-hidden="true" /> +{xpPerReview} XP
-          </span>
-        </div>
+        <p className="flex items-center gap-1 px-5 pt-4 text-sm text-brand-300">
+          <Zap size={14} aria-hidden /> +{xpPerReview} XP por practicar
+        </p>
 
         {/* Streak at risk — the loss-aversion nudge that makes the habit real */}
         {status === 'idle' && streakAtRisk && (
@@ -244,11 +229,11 @@ const DailyReviewCard: React.FC = () => {
                   )}
                 </p>
               ) : xpAward === 'failed' ? (
-                <p className="mt-2 text-xs text-navy-400">
+                <p className="mt-2 text-sm text-navy-300">
                   Repaso contado. El XP se suma al reconectar.
                 </p>
               ) : (
-                <p className="mt-2 text-xs text-navy-400">Sincronizando XP...</p>
+                <p className="mt-2 text-sm text-navy-300">Sincronizando XP...</p>
               )}
             </div>
           )}
@@ -256,7 +241,7 @@ const DailyReviewCard: React.FC = () => {
           {/* Done state CTA */}
           {status === 'answered' && (
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
-              <p className="text-xs text-navy-400">
+              <p className="text-sm text-navy-300">
                 {remainingToday > 0
                   ? `Puedes repasar ${remainingToday} ${remainingToday === 1 ? 'pregunta más' : 'preguntas más'} hoy.`
                   : 'Mañana te espera otra pregunta.'}

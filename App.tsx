@@ -1,3 +1,4 @@
+import { ChatDock } from './contexts/ChatDock';
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
@@ -60,12 +61,21 @@ function AnimatedRoutes() {
     <AnimatePresence mode="wait">
       <Suspense fallback={<RouteLoader />}>
         <Routes location={location} key={location.pathname}>
-          <Route path="/" element={<PageTransition><LandingPage /></PageTransition>} />
+          <Route
+            path="/"
+            element={
+              <PageTransition>
+                <LandingPage />
+              </PageTransition>
+            }
+          />
           <Route
             path="/education"
             element={
               <ProtectedRoute>
-                <PageTransition><EducationPage /></PageTransition>
+                <PageTransition>
+                  <EducationPage />
+                </PageTransition>
               </ProtectedRoute>
             }
           />
@@ -73,7 +83,9 @@ function AnimatedRoutes() {
             path="/education/beginner"
             element={
               <ProtectedRoute>
-                <PageTransition><LevelDetail levelData={BEGINNER_LEVEL} /></PageTransition>
+                <PageTransition>
+                  <LevelDetail levelData={BEGINNER_LEVEL} />
+                </PageTransition>
               </ProtectedRoute>
             }
           />
@@ -81,7 +93,9 @@ function AnimatedRoutes() {
             path="/education/intermediate"
             element={
               <ProtectedRoute>
-                <PageTransition><LevelDetail levelData={INTERMEDIATE_LEVEL} /></PageTransition>
+                <PageTransition>
+                  <LevelDetail levelData={INTERMEDIATE_LEVEL} />
+                </PageTransition>
               </ProtectedRoute>
             }
           />
@@ -89,7 +103,9 @@ function AnimatedRoutes() {
             path="/education/advanced"
             element={
               <ProtectedRoute>
-                <PageTransition><LevelDetail levelData={ADVANCED_LEVEL} /></PageTransition>
+                <PageTransition>
+                  <LevelDetail levelData={ADVANCED_LEVEL} />
+                </PageTransition>
               </ProtectedRoute>
             }
           />
@@ -97,7 +113,9 @@ function AnimatedRoutes() {
             path="/education/lesson/:lessonId"
             element={
               <ProtectedRoute>
-                <PageTransition><LessonView /></PageTransition>
+                <PageTransition>
+                  <LessonView />
+                </PageTransition>
               </ProtectedRoute>
             }
           />
@@ -105,27 +123,52 @@ function AnimatedRoutes() {
             path="/admin/newsletter"
             element={
               <ProtectedRoute>
-                <PageTransition><NewsletterAdmin /></PageTransition>
+                <PageTransition>
+                  <NewsletterAdmin />
+                </PageTransition>
               </ProtectedRoute>
             }
           />
           <Route
             path="/privacidad"
-            element={<PageTransition><LegalPage type="privacy" /></PageTransition>}
+            element={
+              <PageTransition>
+                <LegalPage type="privacy" />
+              </PageTransition>
+            }
           />
           <Route
             path="/terminos"
-            element={<PageTransition><LegalPage type="terms" /></PageTransition>}
+            element={
+              <PageTransition>
+                <LegalPage type="terms" />
+              </PageTransition>
+            }
           />
           <Route
             path="/unsubscribe"
-            element={<PageTransition><UnsubscribePage /></PageTransition>}
+            element={
+              <PageTransition>
+                <UnsubscribePage />
+              </PageTransition>
+            }
           />
           <Route
             path="/pago-completado"
-            element={<PageTransition><PaymentSuccess /></PageTransition>}
+            element={
+              <PageTransition>
+                <PaymentSuccess />
+              </PageTransition>
+            }
           />
-          <Route path="*" element={<PageTransition><NotFoundPage /></PageTransition>} />
+          <Route
+            path="*"
+            element={
+              <PageTransition>
+                <NotFoundPage />
+              </PageTransition>
+            }
+          />
         </Routes>
       </Suspense>
     </AnimatePresence>
@@ -135,17 +178,18 @@ function AnimatedRoutes() {
 // The AI tutor (CBas) is a learning tool for enrolled users. Gate it on auth so
 // it never appears on the public landing page and its heavy markdown/SSE stack
 // is lazy-loaded only once a logged-in user is present.
-function AuthedChatWidget() {
+function AuthedChatWidget({ dock }: { dock: HTMLDivElement | null }) {
   const { user } = useAuth();
   if (!user) return null;
   return (
     <Suspense fallback={null}>
-      <ChatWidget />
+      <ChatWidget key={user.id} owner={user.id} dock={dock} />
     </Suspense>
   );
 }
 
 function App() {
+  const [dock, setDock] = React.useState<HTMLDivElement | null>(null);
   useEffect(() => {
     initAnalytics();
     initErrorReporting();
@@ -161,8 +205,10 @@ function App() {
                 <Router>
                   <div className="min-h-screen bg-navy-950 text-white overflow-x-hidden font-sans">
                     <SkipLink />
-                    <AnimatedRoutes />
-                    <AuthedChatWidget />
+                    <ChatDock.Provider value={setDock}>
+                      <AnimatedRoutes />
+                    </ChatDock.Provider>
+                    <AuthedChatWidget dock={dock} />
                     <AchievementToast />
                   </div>
                 </Router>

@@ -625,7 +625,7 @@ const Quiz: React.FC<QuizProps> = ({
   }, []);
 
   // Persist the attempt while it's in progress; the draft dies with the tab
-  // (sessionStorage), on submit, and on retry.
+  // (sessionStorage), on confirmed pass, unsuccessful score or retry.
   useEffect(() => {
     if (!storageKey || submitted || typeof window === 'undefined') return;
     try {
@@ -676,10 +676,13 @@ const Quiz: React.FC<QuizProps> = ({
 
   const persistPass = async () => {
     setPersistStatus('saving');
-    const result = await Promise.resolve(onComplete(correctCount));
+    const result = await Promise.resolve()
+      .then(() => onComplete(correctCount))
+      .catch(() => false);
     const saved = result !== false;
     setPersistStatus(saved ? 'saved' : 'error');
     if (!saved) return;
+    clearQuizDraft(storageKey);
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
@@ -737,11 +740,9 @@ const Quiz: React.FC<QuizProps> = ({
     setSubmitError(null);
     setSubmitted(true);
     setViewMode('all'); // Show all questions after submit
-    clearQuizDraft(storageKey);
-
     if (passed) {
       void persistPass();
-    }
+    } else clearQuizDraft(storageKey);
   };
 
   const handleRetry = () => {
@@ -754,7 +755,9 @@ const Quiz: React.FC<QuizProps> = ({
     setPersistStatus('idle');
     setRevealed({});
     clearQuizDraft(storageKey);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const quiz = document.getElementById('quiz');
+    quiz?.focus({ preventScroll: true });
+    quiz?.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
 
   const navigateQuestion = (direction: 'prev' | 'next') => {
@@ -884,11 +887,20 @@ const Quiz: React.FC<QuizProps> = ({
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
             <Target className="text-brand-500" /> Verifica tu conocimiento
           </h2>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center flex-wrap gap-x-3">
+            {!submitted && reviewSection && (
+              <a
+                href={'#' + reviewSection.id}
+                className="inline-flex items-center gap-1 text-sm text-brand-300 min-h-11"
+              >
+                <ArrowLeft size={15} aria-hidden />
+                Volver a la lectura
+              </a>
+            )}
             {!submitted && (
               <button
                 onClick={() => setViewMode(viewMode === 'single' ? 'all' : 'single')}
-                className="text-xs min-h-11 px-2 text-navy-400 hover:text-white transition-colors"
+                className="text-sm min-h-11 px-2 text-navy-200 hover:text-white transition-colors"
               >
                 {viewMode === 'single' ? 'Ver todas' : 'Una a la vez'}
               </button>
@@ -939,7 +951,7 @@ const Quiz: React.FC<QuizProps> = ({
 
         {/* Question Navigation Dots */}
         {viewMode === 'single' && !submitted && (
-          <div className="flex items-center justify-center mt-2">
+          <div className="flex flex-wrap items-center justify-center mt-2">
             {questions.map((q, idx) => {
               const isAnswered =
                 answers[q.id] !== undefined && answers[q.id] !== null && answers[q.id] !== '';
@@ -953,7 +965,8 @@ const Quiz: React.FC<QuizProps> = ({
                     revealCurrentIfAnswered();
                     setCurrentQuestionIndex(idx);
                   }}
-                  className="w-9 h-9 flex items-center justify-center group"
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className="w-6 h-11 sm:w-11 flex items-center justify-center group focus-visible:outline-brand-400"
                   aria-label={`Ir a la pregunta ${idx + 1}`}
                   title={`Pregunta ${idx + 1}`}
                 >
@@ -981,7 +994,7 @@ const Quiz: React.FC<QuizProps> = ({
 
             {/* Pass requirement info */}
             <p className="text-xs text-navy-400 text-center">
-              Necesitas el 70% para completar la lección · Sin límite de tiempo
+              Necesitas {passThreshold} de {questions.length} aciertos · Sin límite de tiempo
             </p>
 
             {submitError && (
@@ -1044,7 +1057,7 @@ const Quiz: React.FC<QuizProps> = ({
         {/* Pass requirement info (all view) */}
         {viewMode === 'all' && !submitted && (
           <p className="text-xs text-navy-400 text-center mt-6">
-            Necesitas el 70% para completar la lección · Sin límite de tiempo
+            Necesitas {passThreshold} de {questions.length} aciertos · Sin límite de tiempo
           </p>
         )}
 

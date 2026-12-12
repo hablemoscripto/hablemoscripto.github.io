@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, Sparkles, Loader2, Trash2 } from 'lucide-react';
 import { streamAIResponse, ChatMessage } from '../services/aiService';
@@ -6,17 +7,15 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 
-const STORAGE_KEY = 'chat_messages';
-
 const INITIAL_GREETING: ChatMessage = {
   role: 'model',
   text: '¡Hola! Soy CBas. Pregúntame sobre Bitcoin, cómo empezar en cripto o conceptos de trading. ¿En qué puedo ayudarte hoy?',
   timestamp: new Date(),
 };
 
-function loadStoredMessages(): ChatMessage[] {
+function loadStoredMessages(storageKey: string): ChatMessage[] {
   try {
-    const stored = sessionStorage.getItem(STORAGE_KEY);
+    const stored = sessionStorage.getItem(storageKey);
     if (stored) {
       const parsed = JSON.parse(stored) as Array<{ role: string; text: string; timestamp: string }>;
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -63,11 +62,12 @@ const WaitingIndicator: React.FC = () => {
   );
 };
 
-const ChatWidget: React.FC = () => {
+const ChatWidget = ({ owner, dock }: { owner: string; dock: HTMLDivElement | null }) => {
+  const storageKey = 'chat_messages:' + owner;
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>(loadStoredMessages);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => loadStoredMessages(storageKey));
   // Suppress the floating button while a blocking overlay (modal / mobile menu /
   // lightbox — all lock body scroll) or an in-progress quiz is on screen, so the
   // FAB never covers a dialog action or a quiz answer option.
@@ -91,15 +91,15 @@ const ChatWidget: React.FC = () => {
   useEffect(() => {
     if (!isLoading && messages.length > 0) {
       try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+        sessionStorage.setItem(storageKey, JSON.stringify(messages));
       } catch {
         // sessionStorage full or unavailable — ignore
       }
     }
-  }, [messages, isLoading]);
+  }, [messages, isLoading, storageKey]);
 
   const clearChat = () => {
-    sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(storageKey);
     setMessages([{ ...INITIAL_GREETING, timestamp: new Date() }]);
   };
 
@@ -247,27 +247,33 @@ const ChatWidget: React.FC = () => {
 
   if (suppressed) return null;
 
+  const toggle = (
+    <button
+      ref={toggleRef}
+      onClick={() => setIsOpen(!isOpen)}
+      className={
+        dock
+          ? 'min-h-[44px] min-w-[44px] flex items-center justify-center gap-2 text-sm text-navy-200 hover:text-brand-400'
+          : `fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-[max(1.5rem,env(safe-area-inset-right))] z-50 p-3 sm:p-4 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-navy-900 shadow-lg hover:shadow-brand-500/40 transition-all transform hover:scale-110 active:scale-95 items-center justify-center ${
+              // On mobile the open panel is a full-screen sheet with its own close
+              // button; a floating X on top of it is redundant and overlaps the input.
+              isOpen ? 'hidden sm:flex' : 'flex'
+            }`
+      }
+      aria-label={isOpen ? 'Cerrar asistente IA' : 'Abrir asistente IA'}
+      aria-expanded={isOpen}
+    >
+      {isOpen ? (
+        <X className="size-6 sm:size-7" aria-hidden="true" />
+      ) : (
+        <MessageCircle className="size-6 sm:size-7" aria-hidden="true" />
+      )}
+      {dock && <span className="hidden xl:inline">Tutor</span>}
+    </button>
+  );
   return (
     <>
-      {/* Toggle Button */}
-      <button
-        ref={toggleRef}
-        onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-[max(1.5rem,env(safe-area-inset-right))] z-50 p-3 sm:p-4 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 text-navy-900 shadow-lg hover:shadow-brand-500/40 transition-all transform hover:scale-110 active:scale-95 items-center justify-center ${
-          // On mobile the open panel is a full-screen sheet with its own close
-          // button; a floating X on top of it is redundant and overlaps the input.
-          isOpen ? 'hidden sm:flex' : 'flex'
-        }`}
-        aria-label={isOpen ? 'Cerrar asistente IA' : 'Abrir asistente IA'}
-        aria-expanded={isOpen}
-      >
-        {isOpen ? (
-          <X className="size-6 sm:size-7" aria-hidden="true" />
-        ) : (
-          <MessageCircle className="size-6 sm:size-7" aria-hidden="true" />
-        )}
-      </button>
-
+      {dock ? createPortal(toggle, dock) : toggle}
       {/* Chat Window */}
       {isOpen && (
         <section
