@@ -51,3 +51,7 @@ Design · Premium editorial classroom with quiet recognition, original education
 The founder approved the implementation at `e309ee9` after launch, including the educational atmosphere, original engraved illustrations, quiet gamification and interruption recovery. This closes the implementation review for D09–D11. The [permanent design system](DESIGN-SYSTEM.md#engraved-educational-illustrations) governs future curriculum artwork and recognition across the platform.
 
 Design and curriculum own the illustration language. Frontend owns recovery, responsive rendering and account isolation. The [matched comparison](PHASE-1-REVIEW.md) records synthetic browser evidence. Participant research remains separate. Revisit if learners misread a visual, miss the next action, lose an answer or mistake a local draft for synced progress. See [migration and follow-up work](REDESIGN-ROADMAP.md#phase-1-release-and-migration).
+
+### D13 · 2026-12-12 · Proposed for review
+
+Design, curriculum and frontend · Complete D05 across the desk, level index, outline, navigation, search, progress sheet and certificate entry points. Use required counts for progression, show elective work separately and reserve total coverage for labeled catalog detail. The [same-account comparison](PHASE-2-DISCOVERY.md) shows 58% beside a valid certificate. Review the action hierarchy, access edge cases and illustration concepts with CBas before implementation. Revisit if learners cannot explain eligibility, locate electives or resume their chosen activity. D12 remains in force.

@@ -6,7 +6,7 @@ Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The w
 |---|---|---|
 | 0 · Discovery completed | Current journey, evidence gaps, research and design direction | Every priority has evidence, an owner role and a way to evaluate it |
 | 1 · First visit and return · approved | Shipped dashboard and restored quiz, including failed progress and unknown access (A1–A4) | A novice starts the right lesson unaided and recovers the current question after reload without seeing a false zero |
-| 2 · Navigation and progress · not started | Level outline, required and optional paths, search, prerequisites, completion and certificate states | A learner can explain why a level is complete while optional lessons remain |
+| 2 · Navigation and progress · [discovery ready for review](PHASE-2-DISCOVERY.md) | Level outline, required and optional paths, search, prerequisites, completion and certificate states | A learner can explain why a level is complete while optional lessons remain |
 | 3 · Lesson reader | One representative free lesson with section navigation, interruption recovery and one interactive visual | Learner can leave mid-section, resume and explain the visual on a phone |
 | 4 · Assessment | Checkpoint, final quiz, draft, failed save, retry and next lesson | Wrong answers lead to targeted review. Retrying a save preserves answers and awards credit once |
 | 5 · Return and retention | Review, achievements and reminder hierarchy | A returning learner can distinguish a review from the next lesson and apply a concept to a new example |
@@ -39,6 +39,6 @@ Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The w
 
 ## Subsequent sessions
 
-Phase 2 is reserved for a dedicated session. Begin with [audit A5 and A7](CLASSROOM-AUDIT.md). Compare the module outline, search, level counts, progress sheet and certificate against the same student record. Test seven required intermediate lessons complete with five optional lessons outstanding. Distinguish eligibility from catalog coverage without changing the unlock rules.
+Phase 2 [discovery](PHASE-2-DISCOVERY.md) is ready for founder review. Implementation remains pending. Carry forward [audit A5 and A7](CLASSROOM-AUDIT.md). Compare the module outline, search, level counts, progress sheet and certificate against the same student record. Test seven required intermediate lessons complete with five optional lessons outstanding. Distinguish eligibility from catalog coverage without changing the unlock rules.
 
 For the reader and assessment phases, preserve intentional section links, check heading identity after editorial changes and exercise interrupted saves and retries. The [mid-lesson checkpoint](../components/education/CheckpointQuiz.tsx) still uses a checkpoint ID without an account ID. Test same-tab account changes and isolate that state before extending recovery guarantees to checkpoints. For retention, carry forward [quiet gamification and the engraving standard](DESIGN-SYSTEM.md#engraved-educational-illustrations). Test review discovery alongside continuation.

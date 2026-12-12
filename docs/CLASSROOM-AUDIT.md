@@ -90,3 +90,7 @@ Source check — lessonPlace uses one browser key and LessonView keys tab drafts
 ### Phase 1 verification · 2026-12-12
 
 The [matched browser comparison](PHASE-1-REVIEW.md) supersedes the A1–A4 baseline observations for the local implementation. Recovery and progress logic landed in 1500e3d, the visual prototype in 3976b5a and interaction refinements in a09d7ef. The old lesson-to-level query was removed. The dashboard groups confirmed lesson IDs using the local navigation catalog. The regression runner now uses installed Vite for TS modules. Landing checks follow the shipped preview, quiz hash and paid plan handoff. All 11 Node test files passed in the recorded environment. These are synthetic engineering checks. The learner exit test remains open.
+
+### Phase 2 discovery · 2026-12-12
+
+[Current screenshots, source findings and proposed tests](PHASE-2-DISCOVERY.md) reproduce A5 and A7 at the approved Phase 1 checkpoint. The level and search also expose remaining A2 cases during unconfirmed progress. This is synthetic evidence. No implementation or participant study has taken place.
