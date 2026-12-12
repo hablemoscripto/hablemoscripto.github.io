@@ -1,6 +1,6 @@
 # Classroom review · First visit and first return
 
-12 December 2026 · Local implementation awaiting founder review. Chromium screenshots use synthetic accounts. No participant sessions have taken place.
+12 December 2026 · Founder approved the shipped implementation at `classroom-after-phase-1` (e309ee9). Chromium screenshots use synthetic accounts. No participant sessions have taken place.
 
 ## First visit
 

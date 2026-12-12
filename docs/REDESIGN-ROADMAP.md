@@ -1,12 +1,12 @@
 # Classroom redesign roadmap
 
-Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. These milestones are proposals.
+Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0 and 1 are complete. Later milestones remain proposed.
 
 | Order | Deliverable | Exit test |
 |---|---|---|
 | 0 · Discovery completed | Current journey, evidence gaps, research and design direction | Every priority has evidence, an owner role and a way to evaluate it |
-| 1 · First visit and return | Current versus proposed dashboard and restored quiz, including failed progress and unknown access (A1–A4) | A novice starts the right lesson unaided and recovers the current question after reload without seeing a false zero |
-| 2 · Navigation and progress | Level outline, required and optional paths, search, prerequisites, completion and certificate states | A learner can explain why a level is complete while optional lessons remain |
+| 1 · First visit and return · approved | Shipped dashboard and restored quiz, including failed progress and unknown access (A1–A4) | A novice starts the right lesson unaided and recovers the current question after reload without seeing a false zero |
+| 2 · Navigation and progress · not started | Level outline, required and optional paths, search, prerequisites, completion and certificate states | A learner can explain why a level is complete while optional lessons remain |
 | 3 · Lesson reader | One representative free lesson with section navigation, interruption recovery and one interactive visual | Learner can leave mid-section, resume and explain the visual on a phone |
 | 4 · Assessment | Checkpoint, final quiz, draft, failed save, retry and next lesson | Wrong answers lead to targeted review. Retrying a save preserves answers and awards credit once |
 | 5 · Return and retention | Review, achievements and reminder hierarchy | A returning learner can distinguish a review from the next lesson and apply a concept to a new example |
@@ -28,10 +28,17 @@ Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The w
 4. Check keyboard, touch, small screens, reduced motion and Spanish copy. Verify state after reload and across accounts using test data. Run the relevant regression checks listed in the audit.
 5. Capture before and after views with synthetic data. Update the decision log, record the commit and note anything unverified. Tag major milestones when authorized.
 
-## Next working session
+## Phase 1 release and migration
 
-Prototype the first minute and the first return together. Start with the [specific scenarios](CLASSROOM-STRATEGY.md). Keep the catalog, payment terms and lesson sequence constant so the comparison isolates hierarchy and recovery. Design tokens evolve with the prototypes. Avoid a platform-wide restyle until the main student task works.
+**Approved and shipped · 12 December 2026.** The founder approved the [implementation and rendered comparison](PHASE-1-REVIEW.md). GitHub checkpoints are `classroom-before-phase-1` at `02819c2` and `classroom-after-phase-1` at `e309ee9`. The latter includes recovery (1500e3d), editorial design (3976b5a), interaction refinements (a09d7ef) and synthetic evaluation (e309ee9). The approval documentation follows that tag.
 
-## Phase 1 local checkpoint · 12 December 2026
+- **Browser migration.** No database migration accompanied Phase 1. Reading place, last lesson, final quiz drafts, review state, review history, paid review cache and chat use account-specific keys. Older unowned records remain unused. Do not silently assign them to the next person who signs in. Existing learners may lose a local bookmark, conversation or unfinished attempt while their confirmed course progress remains intact.
+- **Recovery limits.** Reading resumes at a heading in the same browser. Final quiz answers depend on tab storage and a matching question revision. Closing the tab, changing devices, blocked storage or changed questions can prevent recovery. Keep explicit lesson links and validate future content edits against saved places and drafts. Resolve ownership, retention and conflict behavior before considering synchronization.
+- **Rollback.** The tags identify source revisions. Reverting code cannot restore browser records or rewind service data. Older code may read legacy shared keys again. Before rollback, test two accounts on one device, cached and refreshed app versions, saved completions and access decisions.
+- **Evidence.** Four synthetic Chromium layouts passed the recorded tasks. The novice exit test remains unmeasured. Run the [participant study](CLASSROOM-STRATEGY.md#first-research-round) separately. Verify live authentication and account switching, payment and completion persistence, real devices, assistive technology, zoom, service worker updates and performance before claiming release-wide coverage.
 
-[Review the four layouts, comparison and open checks](PHASE-1-REVIEW.md). Discovery checkpoint 02819c2 is tagged classroom-before-phase-1. Local stages cover 1A recovery (1500e3d), 1B editorial dashboard (3976b5a), 1C interaction refinement (a09d7ef) and 1D synthetic comparison in the commit containing this entry. Founder visual review and real participant research remain open. No production push or release tag is authorized by this entry.
+## Subsequent sessions
+
+Phase 2 is reserved for a dedicated session. Begin with [audit A5 and A7](CLASSROOM-AUDIT.md). Compare the module outline, search, level counts, progress sheet and certificate against the same student record. Test seven required intermediate lessons complete with five optional lessons outstanding. Distinguish eligibility from catalog coverage without changing the unlock rules.
+
+For the reader and assessment phases, preserve intentional section links, check heading identity after editorial changes and exercise interrupted saves and retries. The [mid-lesson checkpoint](../components/education/CheckpointQuiz.tsx) still uses a checkpoint ID without an account ID. Test same-tab account changes and isolate that state before extending recovery guarantees to checkpoints. For retention, carry forward [quiet gamification and the engraving standard](DESIGN-SYSTEM.md#engraved-educational-illustrations). Test review discovery alongside continuation.

@@ -1,10 +1,10 @@
 # Design system · Classroom foundations
 
-Baseline specification for prototypes. The classroom uses [Tailwind theme values](../tailwind.config.js) and the public page adds [scoped landing styles](../components/landing.css). The values below document both. No global token migration has taken place.
+The [engraved illustration standard](#engraved-educational-illustrations) and quiet gamification are approved brand direction across Hablemos Cripto. The classroom uses [Tailwind theme values](../tailwind.config.js) and the public page adds [scoped landing styles](../components/landing.css). The values below document both. No global token migration has taken place.
 
 ## Roles and visual hierarchy
 
-| Role | Existing classroom reference | Landing reference | Proposed classroom use |
+| Role | Existing classroom reference | Landing reference | Classroom use |
 |---|---|---|---|
 | Canvas | navy-950 #020617 | #080e1b | One calm reading background |
 | Surface | navy-900 #0f172a | #111c2f | One raised area for active work |
@@ -14,7 +14,7 @@ Baseline specification for prototypes. The classroom uses [Tailwind theme values
 | Primary | brand-500 #f59e0b | #ffad29 | Dark text on amber for the main action |
 | Confirmation | accent-500 #10b981 | Contextual | Pair with a label or icon. Separate pass from save |
 
-Use the existing logo and avatar. Prototype the classroom palette first. Compare the softer landing canvas using identical lesson text before replacing a theme value. Prefer hierarchy from spacing, weight and grouping over extra badges, gradients and raised panels.
+Use the existing logo and avatar. The approved dashboard uses the softer canvas and amber from the landing palette. Check reading contrast in context before extending these choices to other surfaces. Prefer hierarchy from spacing, weight and grouping over extra badges, gradients and raised panels.
 
 ## Proposed reading scale
 
@@ -50,8 +50,48 @@ Target WCAG 2.2 AA. Compliance has not been assessed. Check the rendered colors,
 - Test reduced motion, loading, empty, stale, offline, save failure and success. Communicate every state with text. Verify a complete attempt with a screen reader.
 - Compare cold and warm lesson loads on the same device and connection. Record when the first action works, layout movement and quiz response latency. Run with real fonts and service worker enabled before release.
 
-## Phase 1 classroom treatment · local review
+## Approved classroom hierarchy
 
 [LearningDesk](../components/education/LearningDesk.tsx) and [its scoped styles](../components/education/learningDesk.css) use the softer landing canvas, a blue-green reading surface, warm amber actions, Outfit headings and Inter body text. The course catalog retains existing classroom components. The lesson title carries more visual weight than the page greeting. The mobile order is activity, optional review, module and catalog. The module sits alongside the activity above 1040px.
 
-[LessonPlate](../components/education/LessonPlate.tsx) uses a 420 × 400 vector field. A golden sun, fine rays, stars, fine ink outlines, teal waves and a lesson-specific foreground tie the series together. The first lesson pairs fish with wheat. Other plates reuse module symbols or a certificate seal. Keep the educational prompt understandable without the image. Decorative plates are hidden from assistive technology and yield space at enlarged text sizes. Test both a short title and a long Spanish title before adding a new plate.
+## Engraved educational illustrations
+
+Engraved educational illustrations are a defining part of the Hablemos Cripto brand. Use them to give a learner a concrete object or relationship to recall. The [first lesson artwork](../components/education/LessonPlate.tsx) is the visual reference. Its fish and wheat connect the learner’s goods to what the shoemaker wants. The Spanish question supplies the missing sandals and invites a prediction.
+
+| Original narrative illustration | Reusable module treatment | Earned milestone |
+|---|---|---|
+| <img width="230" src="classroom-evidence/phase-1/new390.png" alt="Fish and wheat in front of a golden sun"> | <img width="190" src="classroom-evidence/phase-1/next320.png" alt="Bitcoin symbol inside an engraved medallion"> | <img width="230" src="classroom-evidence/phase-1/boundary390.png" alt="Certificate seal on completing the beginner level"> |
+
+### Drawing and composition
+
+- Begin with one question the learner can answer in their own words. Choose familiar objects from the actual lesson. Convey exchange, scarcity or a change in conditions through placement and scale. Avoid decorative token piles, price predictions, luxury imagery and implied financial rewards.
+- Build the silhouette first. Use a dark, continuous outer contour, lighter internal strokes and directional hatching that follows the form. Preserve areas of solid color between marks. The fish uses a 2.6-unit contour and roughly 1.5-unit scale detail. Finer marks may disappear on a phone without losing the subject.
+- Reuse the 420 × 400 SVG viewBox. The reference sun sits near (206, 193) with a radius of 115. Use its circular frame, sparse stars and short radial strokes to lead the eye inward. A low band of waves grounds the scene. Let one or two objects break the circle to create depth. Vary the subject and pose while keeping the perspective, line weight and light consistent.
+- In a wide lesson panel, keep copy on the left and give the illustration about 46% of the panel width on the right. On phones, place it beside the title at roughly 37% width. Let the question and action use the full width below. Reduce detail first. Hide decorative art if enlarged text needs the space. Keep labels, numbers and controls in HTML.
+- Use a module medallion when no original scene is ready. A single relevant symbol sits inside the engraved rim. Preserve the distinction between a topic symbol and an earned seal. Only the opening lesson currently has a bespoke narrative scene.
+
+### Illustration palette
+
+| Role | Reference colors | Application |
+|---|---|---|
+| Paper and ink | `#080e1b`, `#111e32`, `#071e32`, `#382817` | Navy canvas and surface, cool contours, warm outlines on grain |
+| Light | `#ffdd83` to `#de691a`, `#ffe499` | Golden sun, sparing star and edge highlights |
+| Warm foreground | `#ffc04b`, `#f39223`, `#ffe4a3` | Wheat, warm highlights and reflected light |
+| Cool foreground | `#50b7c6`, `#126285`, `#7ddbd6`, `#2b93a4` | Teal subject, deep blue shadows and wave lines |
+| Interactive amber | `#ffad29` on the button with `#091121` text | Keep the main action distinct from the illustrated gold |
+
+Use the warm and cool families together. Reserve the strongest light for the teaching subject. A decorative gradient may suggest light, but value changes and linework should still describe the form when viewed in grayscale.
+
+### Future curriculum artwork
+
+1. Curriculum and design agree on the lesson ID, intended explanation, possible misconception and one visual idea. For inflation, a candidate is the same shopping basket at two moments with different quantities. State the comparison assumptions alongside it. Avoid invented price data.
+2. Sketch at phone size and compare alongside the opening plate. Prioritize original scenes where a relationship is hard to explain in words. Reuse a symbol for a straightforward topic. Do not imply that an engraved object is a historical artifact or evidence for a claim.
+3. Keep editable vector sources with the project. Reuse shared framing, isolate subject geometry and scope SVG gradient and pattern IDs when several plates can render together. Avoid embedding raster textures, remote assets or large artwork libraries in the initial classroom bundle.
+4. If the prose carries the full idea, mark the illustration decorative. If a diagram teaches information, provide an accessible Spanish name and equivalent explanation, with units, dates and sources where applicable. Review changing claims against the [fact register](FACT-REGISTER.md). Never make color or motion the only cue.
+5. Compare rendered screenshots at 320, 390, 768 and 1440 CSS pixels with real Spanish titles, enlarged text and reduced motion. Verify silhouette, reading order, action visibility and contrast. Ask a learner what the illustration helped them understand before expanding the series.
+
+### Quiet gamification
+
+The next learning activity has the strongest action. Keep XP, streaks and achievements secondary. Offer review as an optional invitation below continuation. Welcome a return after any absence without loss warnings or guilt. Avoid rankings, forced streak prompts and trading incentives.
+
+Give genuine milestones room to breathe. Pair an earned seal with the specific accomplishment, confirmed completion and a clear certificate action. Separate an estimated reading position, quiz score and saved completion. Never show an unconfirmed award, and preserve a calm reduced-motion experience. Future achievement and certificate designs should use the same engraved craft while leaving the lesson itself uncluttered.
