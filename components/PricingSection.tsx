@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Check, Crown, Zap, ShieldCheck } from 'lucide-react';
+import { Check, ChevronDown, Crown, Zap, ShieldCheck } from 'lucide-react';
 import {
   PRICING_PLANS,
   formatCop,
@@ -21,6 +21,53 @@ const COURSE_TIER_RANK: Record<CourseTier, number> = {
   inversor: 1,
   experto: 2,
 };
+
+const PUBLIC_NAMES: Record<CourseTier, string> = {
+  free: 'Primer nivel',
+  inversor: 'Curso completo',
+  experto: 'Curso + acompañamiento',
+};
+
+function PlanComparison() {
+  return (
+    <details className="lp-more">
+      <summary>
+        Comparar los tres planes <ChevronDown size={18} />
+      </summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Incluye</th>
+            {COURSE_PLAN_ORDER.map((tier) => (
+              <th key={tier} scope="col">
+                <span className="hidden sm:inline">{PRICING_PLANS[tier].name}</span>
+                <span className="sm:hidden">
+                  {tier === 'free' ? 'Gratis' : tier === 'experto' ? 'Experto' : 'Inversor'}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            ['Lecciones', '20', '45', '45'],
+            ['Niveles', '1', '3', '3'],
+            ['Certificados', '1', '3', '3'],
+            ['Sesión 1 a 1', '—', '—', 'Sí'],
+            ['Comunidad al abrir', '—', '—', 'Sí'],
+          ].map(([label, ...cells]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              {cells.map((cell, i) => (
+                <td key={i}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
 
 const PUBLIC_CTA_LABELS: Record<CourseTier, string> = {
   free: 'Empezar gratis',
@@ -71,10 +118,11 @@ export default function PricingSection({
         </div>
 
         <h2 className="text-4xl md:text-5xl font-heading font-black text-white tracking-tighter mb-3">
-          Elige tu nivel de profundidad
+          Elige cómo aprender
         </h2>
         <p className="text-base md:text-lg text-navy-300 max-w-2xl mx-auto">
-          Pago único. Acceso de por vida. Precio Fundador: avisamos con 30 días si sube.
+          Ambos planes de pago incluyen las 45 lecciones de por vida. Cripto Experto añade
+          acompañamiento.
         </p>
       </div>
 
@@ -92,8 +140,8 @@ export default function PricingSection({
               key={plan.id}
               custom={index}
               variants={cardVariants}
-              initial={prefersReducedMotion ? false : 'hidden'}
-              whileInView={prefersReducedMotion ? 'visibleReduced' : 'visible'}
+              initial={isPublic || prefersReducedMotion ? false : 'hidden'}
+              whileInView={isPublic || prefersReducedMotion ? 'visibleReduced' : 'visible'}
               viewport={{ once: true, margin: '-80px' }}
               className={`group relative flex flex-col rounded-3xl overflow-hidden transition-all duration-300 ${
                 isRecommended
@@ -111,51 +159,61 @@ export default function PricingSection({
 
               <div className="relative z-10 flex h-full flex-col p-6 md:p-8">
                 <div>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
-                        isRecommended
-                          ? 'bg-gradient-to-br from-brand-400 to-brand-600 shadow-lg shadow-brand-500/25'
-                          : isFreePlan
-                            ? 'bg-navy-800 border border-white/10'
-                            : 'bg-navy-800 border border-white/10'
-                      }`}
-                    >
-                      {isExperto ? (
-                        <Crown className="h-5 w-5 text-brand-400" aria-hidden="true" />
-                      ) : (
-                        <Zap
-                          className={`h-5 w-5 ${isRecommended ? 'text-navy-950' : 'text-brand-400'}`}
-                          aria-hidden="true"
-                        />
+                  {!isPublic && (
+                    <div className="flex items-center gap-3 mb-4">
+                      <div
+                        className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
+                          isRecommended
+                            ? 'bg-gradient-to-br from-brand-400 to-brand-600 shadow-lg shadow-brand-500/25'
+                            : isFreePlan
+                              ? 'bg-navy-800 border border-white/10'
+                              : 'bg-navy-800 border border-white/10'
+                        }`}
+                      >
+                        {isExperto ? (
+                          <Crown className="h-5 w-5 text-brand-400" aria-hidden="true" />
+                        ) : (
+                          <Zap
+                            className={`h-5 w-5 ${isRecommended ? 'text-navy-950' : 'text-brand-400'}`}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
+
+                      {isRecommended && (
+                        <span className="rounded-full bg-brand-500 px-3 py-1 text-xs font-black uppercase tracking-[0.15em] text-navy-950">
+                          Recomendado
+                        </span>
                       )}
                     </div>
-
-                    {isRecommended && (
-                      <span className="rounded-full bg-brand-500 px-3 py-1 text-xs font-black uppercase tracking-[0.15em] text-navy-950">
-                        Recomendado
-                      </span>
-                    )}
-                  </div>
-
+                  )}
+                  {isPublic && <p className="lp-plan-label">{PUBLIC_NAMES[courseTier]}</p>}
                   <h3 className="text-2xl font-heading font-black text-white tracking-tight">
                     {plan.name}
                   </h3>
-                  <p className="mt-2 text-sm text-navy-300 leading-snug">{plan.description}</p>
+                  {!isPublic && (
+                    <p className="mt-2 text-sm text-navy-300 leading-snug">{plan.description}</p>
+                  )}
                 </div>
 
                 <div className="mt-5 mb-5">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-black text-white tracking-[-1.5px]">
-                      {formatUSD(plan.priceUsd)}
+                    <span className="text-4xl font-bold text-white tracking-tight">
+                      {isPublic && !isFreePlan
+                        ? formatCop(plan.priceCopCents)
+                        : formatUSD(plan.priceUsd)}
                     </span>
                     {!isFreePlan && (
-                      <span className="text-sm font-medium text-navy-400 ml-1">USD</span>
+                      <span className="text-sm font-medium text-navy-400 ml-1">
+                        {isPublic ? 'COP' : 'USD'}
+                      </span>
                     )}
                   </div>
                   {!isFreePlan && plan.priceCopCents > 0 && (
                     <p className="text-sm text-navy-300 mt-1.5 font-medium">
-                      {formatCop(plan.priceCopCents)}
+                      {isPublic
+                        ? '≈ US' + formatUSD(plan.priceUsd)
+                        : 'COP ' + formatCop(plan.priceCopCents)}
                     </p>
                   )}
                   {!isFreePlan && (
@@ -186,7 +244,7 @@ export default function PricingSection({
                     onClick={() => onPublicCta?.(courseTier)}
                     className={`mt-auto w-full rounded-2xl py-3.5 text-sm font-bold transition-all duration-200 ${
                       isRecommended
-                        ? 'bg-gradient-to-r from-brand-500 to-brand-600 text-navy-950 shadow-lg shadow-brand-500/20 hover:from-brand-400 hover:to-brand-500'
+                        ? 'bg-brand-500 text-navy-950 hover:bg-brand-400'
                         : isFreePlan
                           ? 'border border-white/10 bg-navy-800 text-white hover:bg-navy-700 hover:border-white/20'
                           : 'border border-brand-500/30 bg-navy-800 text-white hover:border-brand-500/50 hover:bg-navy-700'
@@ -208,7 +266,7 @@ export default function PricingSection({
                     onClick={() => onSelectPlan?.(courseTier as 'inversor' | 'experto')}
                     className={`mt-auto w-full rounded-2xl py-3.5 text-sm font-bold transition-all duration-200 ${
                       isRecommended
-                        ? 'bg-gradient-to-r from-brand-500 to-brand-600 text-navy-950 shadow-lg shadow-brand-500/20 hover:from-brand-400 hover:to-brand-500'
+                        ? 'bg-brand-500 text-navy-950 hover:bg-brand-400'
                         : isFreePlan
                           ? 'border border-white/10 bg-navy-800 text-white hover:bg-navy-700 hover:border-white/20'
                           : 'border border-brand-500/30 bg-navy-800 text-white hover:border-brand-500/50 hover:bg-navy-700'
@@ -225,6 +283,7 @@ export default function PricingSection({
         })}
       </div>
 
+      {isPublic && <PlanComparison />}
       <div className="mt-10 flex flex-col items-center gap-3 text-center">
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/30">
           <ShieldCheck size={16} className="text-emerald-400" aria-hidden="true" />

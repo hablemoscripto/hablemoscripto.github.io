@@ -54,7 +54,7 @@ export const PRICING_PLANS: Record<PlanId, PricingPlan> = {
     features: [
       'Nivel Principiante completo (20 lecciones)',
       'Quizzes y progreso guardado',
-      'Acceso a recursos educativos gratuitos',
+      'Certificado al completar el nivel principiante',
     ],
   },
   inversor: {
@@ -79,7 +79,7 @@ export const PRICING_PLANS: Record<PlanId, PricingPlan> = {
     id: 'experto',
     productType: 'bundle',
     name: 'Cripto Experto',
-    description: 'Todo Inversor, más comunidad, bienvenida privada y encuentros mensuales',
+    description: 'Todo Inversor y una bienvenida privada con CBas',
     priceUsd: 249,
     priceCopCents: 90000000, // 900,000 COP
     wompiSku: 'vip_lifetime',
@@ -87,9 +87,9 @@ export const PRICING_PLANS: Record<PlanId, PricingPlan> = {
     grantsCommunityMonths: 120, // lifetime community access in this model
     features: [
       'Todo lo del plan Inversor',
-      'Acceso inmediato de fundador a la comunidad privada',
+      'Acceso de fundador cuando abra la comunidad privada',
       'Sesión privada de bienvenida coordinada después de tu compra',
-      'Encuentros grupales mensuales a medida que crece la comunidad',
+      'Encuentros mensuales previstos cuando se forme el grupo',
       'Prioridad al solicitar mentoría 1 a 1',
     ],
     gradient: true,

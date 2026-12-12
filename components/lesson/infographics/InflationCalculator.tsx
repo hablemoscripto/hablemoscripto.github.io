@@ -1,3 +1,4 @@
+import { purchasingPower } from '../../../utils/purchasingPower';
 import React, { useMemo, useState } from 'react';
 import { TrendingDown } from 'lucide-react';
 
@@ -17,7 +18,7 @@ const InflationCalculator: React.FC = () => {
   const [years, setYears] = useState(10);
 
   const { real, lost, lostPct, remainingPct } = useMemo(() => {
-    const r = monto / Math.pow(1 + rate / 100, years);
+    const r = purchasingPower(monto, rate, years);
     const l = monto - r;
     return { real: r, lost: l, lostPct: (l / monto) * 100, remainingPct: Math.max(0, (r / monto) * 100) };
   }, [monto, rate, years]);

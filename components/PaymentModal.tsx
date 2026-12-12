@@ -318,7 +318,7 @@ export default function PaymentModal({
         {!isHighTier && onSwitchPlan && (
           <div className="pt-4 border-t border-navy-700">
             <p className="text-xs text-navy-400 text-center mb-2">
-              ¿Quieres comunidad privada, bienvenida personal y encuentros mensuales?
+              ¿Quieres una bienvenida personal y acceso a la comunidad cuando abra?
             </p>
             <button
               onClick={() => onSwitchPlan('experto')}

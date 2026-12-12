@@ -84,7 +84,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigateEducation }) => {
                   onClick={(e) => handleAnchorClick(e, 'courses')}
                   className="inline-block py-2 hover:text-brand-500 transition-colors"
                 >
-                  Cursos
+                  Plan de estudio
                 </a>
               </li>
               <li>

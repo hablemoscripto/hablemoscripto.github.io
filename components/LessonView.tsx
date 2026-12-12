@@ -1,3 +1,4 @@
+import { trackLessonStart } from '../utils/analytics';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   ChevronLeft,
@@ -224,6 +225,7 @@ const LessonView: React.FC = () => {
     checkAccess();
   }, [id, loading, progressStatus, isLessonCompleted]);
 
+  const trackedLesson = useRef<number | null>(null);
   // Only remember a lesson the learner can actually read. Stamping this on a
   // lock/paywall fetch made "Continuar" reopen the same wall.
   useEffect(() => {
@@ -236,7 +238,11 @@ const LessonView: React.FC = () => {
       isLocked
     )
       return;
-    if (!canAccessLevel(entitlements, getLevelForLesson(id))) return;
+    if (lesson.id !== id || !canAccessLevel(entitlements, getLevelForLesson(id))) return;
+    if (trackedLesson.current !== id) {
+      trackedLesson.current = id;
+      trackLessonStart(id);
+    }
     try {
       localStorage.setItem('last_lesson_id', String(lesson.id));
     } catch {
@@ -896,7 +902,7 @@ const LessonView: React.FC = () => {
             {!isFocusMode && <p className="mt-8 text-xs text-navy-400">{LESSON_DISCLAIMER}</p>}
 
             {/* Quiz Section */}
-            <div className="mt-12 pt-8 border-t border-white/10">
+            <div id="quiz" className="scroll-mt-28 mt-12 pt-8 border-t border-white/10">
               {!showQuiz ? (
                 <div className="text-center py-8">
                   <h3 className="text-2xl font-bold text-white mb-4">

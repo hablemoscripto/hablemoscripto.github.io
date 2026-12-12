@@ -1,0 +1,554 @@
+.landing {
+  --gold: #ffad29;
+  --line: #29374d;
+  --muted: #b4c2d6;
+  --surface: #111c2f;
+  color: #f5f7fb;
+  background: #080e1b;
+  overflow-wrap: anywhere;
+}
+.landing main section,
+.landing main details,
+.landing main :focus {
+  scroll-margin-top: 88px;
+}
+.landing main :is(summary, input):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+.landing main :is(button, summary):not(:disabled) {
+  cursor: pointer;
+}
+.lp-wrap {
+  width: min(1200px, 100% - 96px);
+  margin: auto;
+}
+.lp-block {
+  padding-block: clamp(64px, 7vw, 104px);
+}
+.lp-band {
+  background: #0d1626;
+  border-block: 1px solid #1c2a40;
+}
+.lp-hero,
+.lp-preview,
+.lp-split,
+.lp-founder {
+  display: grid;
+  align-items: center;
+  gap: clamp(40px, 6vw, 96px);
+  grid-template-columns: 1.08fr 1fr;
+}
+.lp-hero > *,
+.lp-preview > *,
+.lp-split > * {
+  min-width: 0;
+}
+#home {
+  background: radial-gradient(ellipse at 78% 40%, #162943 0, transparent 48%);
+}
+.lp-hero {
+  padding-block: clamp(130px, 11vw, 175px) 76px;
+}
+.landing h1,
+.landing :is(.lp-chart, .lp-preview, .lp-split, .lp-founder, .lp-final) h2 {
+  font-family: Outfit, Inter, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.landing h1 {
+  font-size: clamp(48px, 4.85vw, 70px);
+  margin-block: 20px 24px;
+}
+.landing h1 span {
+  display: block;
+  color: var(--gold);
+}
+.lp-kicker,
+.lp-note,
+.lp-btn,
+.lp-link,
+.lp-strip span,
+.lp-chart figcaption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.lp-kicker,
+.lp-chart figcaption {
+  color: #ffc467;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lp-lead,
+.lp-preview p:not([class]),
+.lp-founder p:not([class]),
+.lp-split p:not([class]),
+.lp-more p,
+.lp-final p:not([class]) {
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.72;
+  max-width: 54ch;
+  margin-block: 16px;
+}
+.lp-lead {
+  font-size: 19px;
+}
+.lp-note {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 16px;
+  line-height: 1.6;
+}
+.lp-note svg {
+  color: #6ee7b7;
+}
+.lp-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+.lp-btn,
+.lp-link {
+  display: inline-flex;
+  justify-content: center;
+  font-weight: 650;
+  font-size: 16px;
+  min-height: 48px;
+}
+.lp-btn {
+  background: var(--gold);
+  color: #101521;
+  border-radius: 12px;
+  padding: 15px 24px;
+  transition: background 0.2s;
+}
+.lp-btn:hover {
+  background: #ffc362;
+}
+.lp-btn:disabled {
+  background: #293952;
+  color: #c1cce0;
+}
+.lp-link {
+  color: #ecf2ff;
+  text-decoration: underline;
+  text-decoration-color: #51617a;
+  text-underline-offset: 6px;
+}
+.lp-link:hover {
+  color: var(--gold);
+}
+.lp-chart,
+.lp-quiz {
+  border-radius: 24px;
+  border: 1px solid #34465e;
+  padding: clamp(24px, 2.5vw, 38px);
+  background: linear-gradient(140deg, #192942, #0e1829 75%);
+  box-shadow: 0 26px 68px #02071555;
+}
+.lp-chart figcaption {
+  border-bottom: 1px solid #34435a;
+  padding-bottom: 18px;
+}
+.landing .lp-chart h2 {
+  font-size: clamp(24px, 2vw, 30px);
+  margin: 22px 0 10px;
+  letter-spacing: -0.025em;
+}
+.lp-chart p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.lp-chart output,
+.lp-chart label,
+.lp-axis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lp-chart output {
+  margin-top: 18px;
+  line-height: 1.25;
+}
+.lp-chart strong {
+  font:
+    700 clamp(32px, 3.1vw, 44px) Outfit,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.lp-chart small {
+  font:
+    500 14px Inter,
+    sans-serif;
+  color: var(--muted);
+}
+.lp-chart output span {
+  color: #ffd08a;
+  background: #ffad291a;
+  padding: 4px 9px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+.lp-chart > svg {
+  margin: 14px auto 0;
+  width: 97%;
+  overflow: visible;
+}
+.lp-axis {
+  font-size: 13px;
+  color: var(--muted);
+}
+.lp-chart label {
+  margin-top: 20px;
+  font-size: 15px;
+}
+.lp-chart label b {
+  color: var(--gold);
+  font-size: 18px;
+}
+.lp-chart input {
+  display: block;
+  accent-color: var(--gold);
+  cursor: pointer;
+  width: 100%;
+  height: 44px;
+  margin-bottom: -12px;
+}
+.lp-strip {
+  border-block: 1px solid var(--line);
+  padding: 26px 0;
+  display: flex;
+  justify-content: space-evenly;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: #d1dceb;
+  font-weight: 500;
+}
+.lp-strip svg {
+  width: 20px;
+  color: #89baff;
+}
+.landing :is(.lp-preview, .lp-split, .lp-founder, .lp-final) h2 {
+  font-size: clamp(34px, 3.5vw, 48px);
+  margin-block: 14px 20px;
+}
+.lp-quiz {
+  background: var(--surface);
+  box-shadow: none;
+}
+.lp-quiz legend {
+  font-size: 19px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.lp-quiz label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
+  padding: 13px 15px;
+  border: 1px solid #37465d;
+  margin-top: 10px;
+  cursor: pointer;
+}
+.lp-quiz label:hover,
+.lp-quiz label:has(:checked) {
+  border-color: var(--gold);
+  background: #ffad290a;
+}
+.lp-quiz input {
+  accent-color: var(--gold);
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.lp-quiz .lp-btn {
+  margin-top: 20px;
+  width: 100%;
+}
+.lp-split {
+  grid-template-columns: 0.8fr 1.2fr;
+  align-items: start;
+}
+.lp-split .lp-btn {
+  margin-top: 10px;
+}
+.landing :is(.lp-split, #pricing) summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 16px 0;
+  list-style: none;
+  font-weight: 600;
+}
+.landing summary::-webkit-details-marker {
+  display: none;
+}
+.landing summary svg {
+  flex: none;
+}
+.landing summary svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.landing details[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.landing summary:hover {
+  color: var(--gold);
+}
+.lp-split details,
+.lp-more {
+  border-top: 1px solid var(--line);
+}
+.lp-level {
+  padding: 6px 0;
+}
+.lp-level > summary {
+  font-size: 21px;
+}
+.lp-level small {
+  font-size: 14px;
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+.lp-index {
+  font-size: 15px;
+  color: var(--gold);
+  font-weight: 600;
+  align-self: flex-start;
+  margin-top: 5px;
+}
+.lp-module {
+  margin-left: 34px;
+}
+.lp-module summary svg:first-child {
+  color: #95b8e6;
+}
+.lp-module ol {
+  padding: 0 0 14px 30px;
+}
+.lp-module li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  color: #c2cfe2;
+  font-size: 15px;
+}
+.lp-module small {
+  flex: none;
+}
+.lp-founder {
+  grid-template-columns: 1fr 2fr;
+  max-width: 980px;
+}
+.lp-founder img {
+  width: 100%;
+  border-radius: 24px;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.lp-founder .lp-actions {
+  margin-top: 12px;
+}
+#pricing .container {
+  max-width: 1248px;
+}
+#pricing h2 {
+  font-size: clamp(34px, 3.5vw, 48px);
+  font-weight: 700;
+}
+.lp-more {
+  max-width: 700px;
+  width: calc(100% - 48px);
+  margin: 32px auto 0;
+}
+.lp-final {
+  text-align: center;
+  padding-inline: 24px;
+  background: radial-gradient(ellipse at 50% 100%, #23324c, #101b30 80%);
+}
+.lp-final p {
+  margin-inline: auto !important;
+  justify-content: center;
+}
+.lp-final button {
+  margin-top: 10px;
+}
+@media (max-width: 1050px) {
+  .lp-wrap {
+    width: calc(100% - 64px);
+  }
+  .lp-actions {
+    gap: 16px;
+  }
+}
+@media (max-width: 959px) {
+  .lp-wrap {
+    width: min(640px, 100% - 48px);
+  }
+  .lp-hero,
+  .lp-preview,
+  .lp-split,
+  .lp-founder {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .lp-hero {
+    padding-block: 118px 42px;
+  }
+  .lp-founder img {
+    width: 154px;
+  }
+  .lp-strip {
+    justify-content: flex-start;
+    font-size: 14px;
+    column-gap: 24px;
+  }
+  .landing h1 {
+    font-size: clamp(34px, 8.9vw, 56px);
+  }
+  .lp-chart > svg {
+    max-height: 180px;
+  }
+  .lp-lead,
+  .lp-preview p:not([class]),
+  .lp-founder p:not([class]),
+  .lp-split p:not([class]),
+  .lp-more p,
+  .lp-final p:not([class]) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 540px) {
+  .lp-wrap {
+    width: calc(100% - 40px);
+  }
+  .lp-kicker,
+  .lp-chart figcaption {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .lp-hero .lp-actions {
+    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lp-hero .lp-note {
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .lp-chart,
+  .lp-quiz {
+    padding: 20px;
+    border-radius: 18px;
+  }
+  .lp-chart label,
+  .lp-chart p {
+    font-size: 14px;
+  }
+  .lp-chart strong {
+    font-size: 28px;
+  }
+  .lp-chart small {
+    font-size: 12px;
+  }
+  .lp-chart output span {
+    font-size: 13px;
+  }
+  .lp-module {
+    margin-left: 0;
+  }
+  .lp-module ol {
+    padding-left: 0;
+  }
+  .lp-level > summary {
+    font-size: 18px;
+  }
+  .lp-level small {
+    font-size: 13px;
+  }
+  .lp-quiz legend {
+    font-size: 17px;
+  }
+  .lp-quiz label {
+    font-size: 15px;
+  }
+  .lp-strip {
+    display: grid;
+    gap: 10px;
+  }
+  .landing #pricing .container {
+    padding-inline: 20px;
+  }
+}
+.lp-plan-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #accdfc;
+  margin-bottom: 6px;
+}
+.lp-more table {
+  width: 100%;
+  font-size: 15px;
+  table-layout: fixed;
+}
+.lp-more :is(th, td) {
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.lp-more th:first-child {
+  width: 34%;
+  text-align: left;
+}
+.lp-more tbody th {
+  font-weight: 500;
+  color: var(--muted);
+}
+#reader {
+  scroll-margin-top: 90px;
+}
+#reader:focus,
+#preview:focus {
+  outline: none;
+}
+@media (max-width: 600px) {
+  .lp-more table {
+    font-size: 13px;
+    table-layout: auto;
+    overflow-wrap: normal;
+  }
+  .lp-more :is(th, td) {
+    padding: 10px 2px;
+  }
+  .lp-more th:first-child {
+    width: 36%;
+  }
+  .lp-more {
+    width: calc(100% - 32px);
+  }
+  .landing #pricing .grid > div > div.relative {
+    padding: 20px;
+  }
+  .landing #pricing ul {
+    margin-bottom: 18px;
+  }
+  .landing #pricing li {
+    margin-bottom: 8px;
+  }
+  .landing footer .grid {
+    gap: 24px;
+  }
+}

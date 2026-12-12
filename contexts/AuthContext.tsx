@@ -77,13 +77,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Pass full_name + newsletter intent through user_metadata; the
     // handle_new_user() trigger reads these to create the profile rows and
     // (when newsletter is true) add the email to newsletter_subscribers.
-    const data: Record<string, unknown> = {};
-    if (trimmedName) data.full_name = trimmedName;
-    if (newsletter) data.newsletter = true;
+    const metadata: Record<string, unknown> = {};
+    if (trimmedName) metadata.full_name = trimmedName;
+    if (newsletter) metadata.newsletter = true;
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: Object.keys(data).length ? { data } : undefined,
+      options: Object.keys(metadata).length ? { data: metadata } : undefined,
     });
     // With email confirmation on, an existing address comes back as a success
     // and an empty identities list. A real new account has one identity.

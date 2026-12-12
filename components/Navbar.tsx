@@ -5,7 +5,7 @@ import AuthModal from './AuthModal';
 import Logo from './ui/Logo';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-const Navbar: React.FC = () => {
+const Navbar = ({ onPreview }: { onPreview?: () => void }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -13,6 +13,28 @@ const Navbar: React.FC = () => {
   const { user, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [showShortcut, setShowShortcut] = useState(false);
+  useEffect(() => {
+    if (!onPreview || user) return;
+    const hero = document.getElementById('home');
+    if (!hero) return;
+    const visible = new Set<Element>();
+    let pastHero = false;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === hero) pastHero = entry.boundingClientRect.bottom <= 0;
+        else if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      setShowShortcut(pastHero && visible.size === 0);
+    });
+    observer.observe(hero);
+    document
+      .querySelectorAll('#preview, #courses, #pricing, .lp-final, #resources, footer')
+      .forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [onPreview, user]);
+  const shortcut = showShortcut && !isMobileMenuOpen && !user && !!onPreview;
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
 
@@ -31,7 +53,9 @@ const Navbar: React.FC = () => {
     } else {
       document.body.style.overflow = '';
     }
-    return () => { document.body.style.overflow = ''; };
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [isMobileMenuOpen]);
 
   // Close mobile menu on route change — idiomatic React pattern for resetting
@@ -55,8 +79,8 @@ const Navbar: React.FC = () => {
 
       const focusable = Array.from(
         mobileMenuRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
       );
       if (focusable.length === 0) return;
 
@@ -78,27 +102,39 @@ const Navbar: React.FC = () => {
     };
   }, [isMobileMenuOpen]);
 
-  const handleScrollToSection = useCallback((sectionId: string) => {
-    setIsMobileMenuOpen(false);
-    if (location.pathname !== '/') {
-      navigate('/');
-      // Use requestAnimationFrame to wait for DOM update after navigation
-      const waitForElement = (attempts = 0) => {
-        requestAnimationFrame(() => {
-          const element = document.getElementById(sectionId);
-          if (element) {
-            element.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-          } else if (attempts < 10) {
-            waitForElement(attempts + 1);
-          }
-        });
-      };
-      waitForElement();
-    } else {
-      const element = document.getElementById(sectionId);
-      if (element) element.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }
-  }, [location.pathname, navigate]);
+  const handleScrollToSection = useCallback(
+    (sectionId: string) => {
+      setIsMobileMenuOpen(false);
+      if (location.pathname !== '/') {
+        navigate('/');
+        // Use requestAnimationFrame to wait for DOM update after navigation
+        const waitForElement = (attempts = 0) => {
+          requestAnimationFrame(() => {
+            const element = document.getElementById(sectionId);
+            if (element) {
+              element.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'auto'
+                  : 'smooth',
+              });
+            } else if (attempts < 10) {
+              waitForElement(attempts + 1);
+            }
+          });
+        };
+        waitForElement();
+      } else {
+        const element = document.getElementById(sectionId);
+        if (element)
+          element.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+              ? 'auto'
+              : 'smooth',
+          });
+      }
+    },
+    [location.pathname, navigate]
+  );
 
   // Give OAuth a return target before opening the modal: signInWithGoogle does a
   // full-page redirect, so onLoginSuccess never fires on the way back — the
@@ -113,6 +149,7 @@ const Navbar: React.FC = () => {
   }, []);
 
   const handleStartFree = useCallback(() => {
+    if (!user && onPreview) return onPreview();
     if (user) {
       navigate('/education');
       return;
@@ -120,12 +157,11 @@ const Navbar: React.FC = () => {
     sessionStorage.setItem('redirectAfterLogin', '/education');
     setAuthView('signup');
     setIsAuthModalOpen(true);
-  }, [user, navigate]);
+  }, [user, navigate, onPreview]);
 
   const navLinks: { name: string; action: () => void }[] = [
-    { name: 'Inicio', action: () => handleScrollToSection('home') },
+    { name: 'Plan de estudio', action: () => handleScrollToSection('courses') },
     { name: 'Sobre CBas', action: () => handleScrollToSection('about') },
-    { name: 'Cursos', action: () => handleScrollToSection('courses') },
     { name: 'Precios', action: () => handleScrollToSection('pricing') },
     { name: 'Recursos', action: () => handleScrollToSection('resources') },
   ];
@@ -133,14 +169,22 @@ const Navbar: React.FC = () => {
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 w-full z-50 border-b transition-[background-color,padding,backdrop-filter,box-shadow] duration-500 ${isScrolled || isMobileMenuOpen
-          ? 'bg-navy-950/90 backdrop-blur-xl border-white/5 shadow-glass py-3'
-          : 'bg-transparent border-transparent py-6'
-          }`}
+        className={`fixed top-0 left-0 w-full z-50 border-b transition-[background-color,padding,backdrop-filter,box-shadow] duration-500 ${
+          isScrolled || isMobileMenuOpen
+            ? 'bg-navy-950/90 backdrop-blur-xl border-white/5 shadow-glass py-3'
+            : 'bg-transparent border-transparent py-6'
+        }`}
       >
         <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
           {/* Logo */}
-          <Logo size="md" className="z-50" />
+          <Logo
+            onClick={() => {
+              if (!user) handleScrollToSection('home');
+            }}
+            size="md"
+            wordmarkClassName={shortcut ? 'max-sm:hidden' : ''}
+            className="z-50"
+          />
 
           {/* Desktop Menu */}
           <div className="hidden lg:flex items-center gap-10">
@@ -150,7 +194,7 @@ const Navbar: React.FC = () => {
                   <button
                     type="button"
                     onClick={link.action}
-                    className="text-[13px] font-bold uppercase tracking-widest text-navy-300 hover:text-white transition-colors relative group"
+                    className="text-sm font-semibold text-navy-300 hover:text-white transition-colors relative group"
                   >
                     {link.name}
                     <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-1 bg-brand-500 transition-all group-hover:w-full opacity-0 group-hover:opacity-100 rounded-full" />
@@ -200,6 +244,14 @@ const Navbar: React.FC = () => {
             )}
           </div>
 
+          {shortcut && (
+            <button
+              onClick={handleStartFree}
+              className="lg:hidden bg-brand-500 text-navy-950 rounded-xl text-sm font-bold px-4 py-3"
+            >
+              Empezar gratis
+            </button>
+          )}
           {/* Mobile Toggle */}
           <button
             ref={mobileToggleRef}
@@ -257,7 +309,7 @@ const Navbar: React.FC = () => {
                     <button
                       type="button"
                       onClick={link.action}
-                      className="block w-full text-left py-4 px-6 text-sm font-bold uppercase tracking-[0.2em] text-navy-300 hover:text-white hover:bg-navy-900 rounded-2xl border border-transparent hover:border-white/5 transition-all"
+                      className="block w-full text-left py-4 px-6 text-base font-semibold text-navy-300 hover:text-white hover:bg-navy-900 rounded-2xl border border-transparent hover:border-white/5 transition-all"
                     >
                       {link.name}
                     </button>
@@ -296,8 +348,8 @@ const Navbar: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        handleStartFree();
                         setIsMobileMenuOpen(false);
+                        requestAnimationFrame(handleStartFree);
                       }}
                       className="flex items-center justify-center w-full bg-brand-500 hover:bg-brand-400 text-navy-950 font-bold py-4 px-6 rounded-2xl transition-colors shadow-glow-brand"
                     >

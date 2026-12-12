@@ -424,11 +424,11 @@ export default function AuthModal({
                         <div className="flex items-baseline justify-between gap-3">
                           <span className="text-white font-bold">{plan.name}</span>
                           <span className="text-white font-black tabular-nums">
-                            ${plan.priceUsd} USD
+                            COP {formatCop(plan.priceCopCents)}
                           </span>
                         </div>
                         <p className="text-xs text-navy-300 mt-1">
-                          {formatCop(plan.priceCopCents)} · Pago único · Acceso de por vida
+                          ≈ US${plan.priceUsd} · Pago único · Acceso de por vida
                         </p>
                       </div>
                     </>
