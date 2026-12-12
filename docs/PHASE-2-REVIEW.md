@@ -1,6 +1,6 @@
 # Phase 2 · Curriculum review
 
-13 December 2026 · Local implementation for founder review. [Discovery](PHASE-2-DISCOVERY.md) · [Decisions](DESIGN-DECISIONS.md) · [Roadmap](REDESIGN-ROADMAP.md)
+13 December 2026 · Founder approved · Final curriculum and search refinements included. [Discovery](PHASE-2-DISCOVERY.md) · [Decisions](DESIGN-DECISIONS.md) · [Roadmap](REDESIGN-ROADMAP.md)
 
 **The same student can finish Intermedio, open the certificate, start Avanzado and still have all five optional lessons available to explore.** The two screenshots below use the same seven intermediate passes and no optional passes. The primary action changes by context. The desk leads to Seguridad Operacional Avanzada. The level offers the existing certificate first.
 
@@ -123,7 +123,7 @@ The command prints a temporary capture directory. Compare the same account, widt
 - Existing authorization is unchanged. Dashboard certificate actions retain their original completion check. The level view still checks entitlements. A historical record under changed access conditions requires the [separate policy task](REDESIGN-ROADMAP.md#future-dedicated-task--academic-history-and-certificate-records). No historical date, permanent identifier or verification service was created.
 - For noncontiguous saved histories, the reader and outline retain the immediate predecessor check. Search and continuation retain the full-chain check. Eligibility still requires all main passes in the level. Reconcile any historical gaps explicitly before changing those rules.
 
-## Local record
+## Implementation record
 
 | Revision | Scope |
 |---|---|
@@ -140,4 +140,16 @@ Refinements during review included reducing repeated requirement links, removing
 
 [First visit](classroom-evidence/phase-2-after/new390.png) · [Reading return](classroom-evidence/phase-2-after/reading390.png) · [Quiz draft](classroom-evidence/phase-2-after/draft390.png) · [Restored question](classroom-evidence/phase-2-after/restore390.png) · [Intermediate milestone after save retry](classroom-evidence/phase-2-after/savedMilestone390.png)
 
-No deployment or tag publication is part of this review.
+## Final approval and verification
+
+The founder approved the curriculum and the [three permanent chapter illustrations](#the-three-plates). The release uses `classroom-before-phase-2` and `classroom-after-phase-2` as its boundaries. The final check covers the production build, full ESLint, TypeScript, Node tests and the four-width synthetic Chromium matrix. These are engineering checks. Learner research remains separate.
+
+The supporting line under Ruta principal now distinguishes new, partially complete, finished and unavailable records. Last confirmed data can describe completion without making a fresh availability promise. The browser checks include all three completed levels, a singular remaining lesson and both failed and delayed reads. The Node tests also cover plural agreement and a hypothetical single-lesson level.
+
+| Principiante | Intermedio | Avanzado |
+|---|---|---|
+| <img width="220" alt="20 of 20 complete" src="classroom-evidence/phase-2-after/beginnerDone320.png"> | <img width="248" alt="7 of 7 complete with certificate available" src="classroom-evidence/phase-2-after/seven390.png"> | <img width="248" alt="10 of 10 complete" src="classroom-evidence/phase-2-after/expertPartial390.png"> |
+
+[One lesson remaining](classroom-evidence/phase-2-after/oneLeft390.png) · [Next lesson in search](classroom-evidence/phase-2-after/searchNext390.png) · [Available elective](classroom-evidence/phase-2-after/optional390.png)
+
+Keep the [prerequisite history review and Phase 3 handoff](REDESIGN-ROADMAP.md#pre-launch-technical-review--inconsistent-prerequisite-history) on the roadmap. Phase 5 owns further progress-sheet visual refinement. Historical dates and verifiable records require dedicated policy and service work.

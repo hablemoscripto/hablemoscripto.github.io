@@ -121,6 +121,8 @@ export async function checkCurriculum({ p, width, go, shot, body, click, output 
   await p.getByText('Nivel completado', { exact: true }).first().waitFor();
   await snap('free');
   for (const [name, url] of Object.entries({
+    beginnerDone: '/beginner?n=20',
+    oneLeft: '/intermediate?paid&n=26',
     mid: '/beginner?n=10',
     start: '/intermediate?paid&n=20',
     seven: '/intermediate?paid&n=27',
@@ -137,6 +139,24 @@ export async function checkCurriculum({ p, width, go, shot, body, click, output 
   })) {
     await go(url);
     await snap(name);
+    const description = p.locator('.map-group > p').first();
+    if (['beginnerDone', 'seven', 'expertPartial', 'partial'].includes(name)) {
+      const title = await p.locator('h1').innerText();
+      assert.equal(
+        await description.innerText(),
+        `Has completado la ruta principal de ${title}. Tu certificado está disponible.`
+      );
+      await button('Ver certificado').waitFor();
+    }
+    if (name === 'mid') assert.match(await description.innerText(), /Te faltan 10 lecciones/);
+    if (name === 'oneLeft') assert.match(await description.innerText(), /Te falta 1 lección /);
+    if (name === 'start') assert.match(await description.innerText(), /Completa estas 7 lecciones/);
+    if (name === 'staleLevel') assert.doesNotMatch(await description.innerText(), /disponible/);
+    if (name === 'failed' || name === 'loading')
+      assert.equal(
+        await description.innerText(),
+        'Estas 20 lecciones forman la ruta principal de Principiante.'
+      );
     if (['mid', 'start', 'advanced'].includes(name)) {
       const plate = p.locator('.level-art');
       await plate.screenshot({ path: output + '/art' + '/' + name + width + '.png' });
@@ -270,7 +290,14 @@ export async function checkCurriculum({ p, width, go, shot, body, click, output 
   await go('/lesson/13?n=20');
   assert.doesNotMatch(await body(), /Actividad de prueba/);
   await go('?paid&n=27');
-  await search('velas');
+  await search('seguridad');
+  await p
+    .locator('#search-result-34')
+    .getByText(/Siguiente/)
+    .waitFor();
+  await snap('searchNext');
+  await box.fill('velas');
+  assert.match(await p.locator('#search-result-13').innerText(), /Contenido opcional · Disponible/);
   await snap('optional');
   await p.keyboard.press('Enter');
   await p.waitForURL('**/lesson/13');

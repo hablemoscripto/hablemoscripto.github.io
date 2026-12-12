@@ -56,7 +56,7 @@ Design and curriculum own the illustration language. Frontend owns recovery, res
 
 Design, curriculum and frontend · Complete D05 across the desk, level index, outline, navigation, search, progress sheet and certificate entry points. Use required counts for progression, show elective work separately and reserve total coverage for labeled catalog detail. The [same-account comparison](PHASE-2-DISCOVERY.md) shows 58% beside a valid certificate. Review the action hierarchy, access edge cases and illustration concepts with CBas before implementation. Revisit if learners cannot explain eligibility, locate electives or resume their chosen activity. D12 remains in force.
 
-### D14 · 2026-12-12 · Direction approved, implementation under review
+### D14 · 2026-12-12 · Direction approved, ratified in D17
 
 Founder, design and frontend · Adopts D13 with [permanent information architecture](PRODUCT-VISION.md#permanent-classroom-information-architecture) and [terminology](DESIGN-SYSTEM.md#vocabulary). Use “Ruta principal”, “Contenido opcional” and “Progreso del catálogo”. Finishing Intermedio prioritizes Avanzado on the desk and the existing certificate inside Intermedio. An intentional elective interruption can still take precedence. See the [seven-pass comparison](PHASE-2-REVIEW.md). Revisit if a student feels obliged to complete electives, cannot resume or cannot explain the certificate.
 
@@ -64,6 +64,12 @@ Founder, design and frontend · Adopts D13 with [permanent information architect
 
 Founder and engineering · Preserve the current course, payment gates and certificate rules. Separate educational history from transient access failures. The UI can provide the existing certificate view without claiming a recorded issuance date. The browser date is labeled “Fecha de consulta”. No extra certificate for electives or catalog completion. [Future academic records work](REDESIGN-ROADMAP.md#future-dedicated-task--academic-history-and-certificate-records) requires explicit policy review. Revisit on historical record, refund or revocation changes.
 
-### D16 · 2026-12-12 · Design recommendation implemented locally
+### D16 · 2026-12-12 · Illustration proposal ratified in D17
 
 Design and curriculum · Extend D12 with a related series. A wheat stamp echoes the surrounding grain. A proposal and a separate ledger invite comparison. Independent lighthouses signal across the water. The alternate identical archives read as financial institutions at small size in design review. [Compare both](PHASE-2-REVIEW.md#the-three-plates). This interpretation awaits participant feedback. Revisit if the middle tower suggests a central authority or the lens suggests financial prediction.
+
+### D17 · 2026-12-13 · Phase 2 founder approval
+
+Founder, design, curriculum and frontend · Approves D14–D16, the editorial course index, expandable modules, illustrated level introductions and optional paths. The three chapter plates are permanent references. Retain Ruta principal for certification, Contenido opcional for elective study and Progreso del catálogo for total coverage. The supporting sentence must agree with the count, including singular, complete, stale and unavailable states. Search uses text and a single status icon, with selection independent of progress.
+
+See the [final review](PHASE-2-REVIEW.md). Revisit on misleading completion claims or inaccessible status text. Keep the [pre-launch prerequisite review](REDESIGN-ROADMAP.md#pre-launch-technical-review--inconsistent-prerequisite-history), historical academic records work and Phase 5 progress-sheet refinement separate. Approval records founder judgment. Participant testing is still open.

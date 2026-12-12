@@ -1,15 +1,15 @@
 # Classroom redesign roadmap
 
-Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0 and 1 are complete. Phase 2 is implemented locally for review. Later milestones remain proposed.
+Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0–2 are complete. Later milestones remain proposed.
 
 | Order | Deliverable | Exit test |
 |---|---|---|
 | 0 · Discovery completed | Current journey, evidence gaps, research and design direction | Every priority has evidence, an owner role and a way to evaluate it |
 | 1 · First visit and return · approved | Shipped dashboard and restored quiz, including failed progress and unknown access (A1–A4) | A novice starts the right lesson unaided and recovers the current question after reload without seeing a false zero |
-| 2 · Navigation and progress · [local implementation under review](PHASE-2-REVIEW.md) | Level outline, required and optional paths, search, prerequisites, completion and certificate states | A learner can explain why a level is complete while optional lessons remain |
+| 2 · Navigation and progress · [founder approved](PHASE-2-REVIEW.md) | Level outline, required and optional paths, search, prerequisites, completion and certificate states | A learner can explain why a level is complete while optional lessons remain |
 | 3 · Lesson reader | One representative free lesson with section navigation, interruption recovery and one interactive visual | Learner can leave mid-section, resume and explain the visual on a phone |
 | 4 · Assessment | Checkpoint, final quiz, draft, failed save, retry and next lesson | Wrong answers lead to targeted review. Retrying a save preserves answers and awards credit once |
-| 5 · Return and retention | Review, achievements and reminder hierarchy | A returning learner can distinguish a review from the next lesson and apply a concept to a new example |
+| 5 · Return and retention | Progress-sheet visual refinement, review, achievements and reminder hierarchy | A returning learner can distinguish a review from the next lesson and apply a concept to a new example |
 | 6 · Paid journey | Plan comparison, purchase handoff, pending confirmation, already-owned plan and support | Test purchases in a test environment. No duplicate charge prompts or promises of unavailable services |
 | 7 · Release review | Integrated free and paid journeys, accessibility, performance and content checks | Resolve blockers, record remaining limits and identify the rollback commit |
 
@@ -39,7 +39,24 @@ Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The w
 
 ## Subsequent sessions
 
-Phase 2 [discovery](PHASE-2-DISCOVERY.md) and D14–D15 received direction approval. The [local implementation](PHASE-2-REVIEW.md) awaits visual and functional review. Local checkpoint `classroom-before-phase-2` identifies `42a1e01`. Keep it local until authorized. No migration or changes to education data, access rules, payment services or pricing. A source rollback cannot restore browser state. Retest two accounts, deep links and the current deployment cache before release. Run the moderated tasks separately before treating the comprehension goal as measured.
+Phase 2 [founder approval](PHASE-2-REVIEW.md) covers the editorial curriculum, three plates, optional navigation, search and progress model. The before checkpoint is `classroom-before-phase-2` at `42a1e01`. The release checkpoint is `classroom-after-phase-2`. No data migration or change to eligibility, entitlement policy or pricing. In Phase 5 refine the visual hierarchy of Mi progreso, especially long labels at larger text sizes. Keep the [three progress meanings](DESIGN-SYSTEM.md#vocabulary) intact.
+
+## Pre-launch technical review · Inconsistent prerequisite history
+
+Frontend and curriculum must reconcile gaps before launch. LevelDetail and LessonView check the immediate predecessor. Search and continuation walk the entire chain. The difference is observable with incomplete historical records. No Phase 2 policy change was made. Record the intended behavior with the founder before changing access or repairing any records.
+
+| Synthetic saved history | Regression scenario |
+|---|---|
+| Lesson 2 saved, 1 missing | Target 3 passes the immediate check. Search and continuation identify 1 as the earliest gap. Compare direct URL, outline, search and saved draft recovery. |
+| Principiante complete and paid, 14 saved without 13 | Target 15 passes the immediate check. The full chain points to 13. Check review of 14 separately. |
+| Principiante complete and paid, Intermedio main passes except 19, including 24 | Targets 34 and 25 follow 24 directly. Check the level index, direct reader and both branches against the full chain. Intermedio must remain ineligible for certification. |
+| Complete main path through 24, no electives | Positive control. Both 34 and 25 open with confirmed paid access. Electives cannot block the main path. |
+
+Repeat with progress unavailable, access unknown, confirmed free and a second account. Keep missing data distinct from a genuine gap. Never infer a paid entitlement from a pass. Test saved and unsaved attempts independently.
+
+## Phase 3 handoff
+
+Reader density, focus mode, long titles, tutor overlap, physical keyboards and assistive technology still need dedicated review. Browser Back restores a row, not every expanded module. Preserve explicit section and quiz hashes, branch-local ordinals, optional return links, and the distinction between page position and saved completion. Test on real phones with the software keyboard and at 400% browser zoom. Paid lesson bodies in Phase 2 browser tests were synthetic. Verify representative real content in an authorized test environment.
 
 For the reader and assessment phases, preserve intentional section links, check heading identity after editorial changes and exercise interrupted saves and retries. The [mid-lesson checkpoint](../components/education/CheckpointQuiz.tsx) still uses a checkpoint ID without an account ID. Test same-tab account changes and isolate that state before extending recovery guarantees to checkpoints. For retention, carry forward [quiet gamification and the engraving standard](DESIGN-SYSTEM.md#engraved-educational-illustrations). Test review discovery alongside continuation.
 

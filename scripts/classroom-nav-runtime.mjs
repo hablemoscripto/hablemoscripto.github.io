@@ -3,6 +3,7 @@
  * Prints HELPERS_OK on success; non-zero exit on failure.
  */
 import assert from 'node:assert/strict';
+import { mainRouteDescription } from '../components/education/chapters.ts';
 import {
   getAllLessonsOrdered,
   courseProgress,
@@ -122,3 +123,26 @@ assert.equal(courseProgress((id) => id !== 24).level('intermediate').eligible, f
 assert.equal(getSequentialSuccessor(20), null);
 assert.equal(getSequentialSuccessor(27), null);
 assert.equal(getSequentialPredecessor(27), 26);
+
+for (const level of courseProgress(null).levels) {
+  const { total } = level.main;
+  const title = level.data.title.replace('Nivel ', '');
+  const describe = (done, confirmed = false) =>
+    mainRouteDescription(title, { done, total }, confirmed);
+  assert.equal(describe(null), `Estas ${total} lecciones forman la ruta principal de ${title}.`);
+  assert.equal(
+    describe(0),
+    `Completa estas ${total} lecciones para obtener tu certificado de ${title}.`
+  );
+  assert.equal(describe(total - 3), 'Te faltan 3 lecciones para completar la ruta principal.');
+  assert.equal(describe(total - 1), 'Te falta 1 lección para completar la ruta principal.');
+  assert.equal(describe(total), `Has completado la ruta principal de ${title}.`);
+  assert.equal(
+    describe(total, true),
+    `Has completado la ruta principal de ${title}. Tu certificado está disponible.`
+  );
+}
+assert.equal(
+  mainRouteDescription('Prueba', { done: 0, total: 1 }, false),
+  'Completa esta lección para obtener tu certificado de Prueba.'
+);

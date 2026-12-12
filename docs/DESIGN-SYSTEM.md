@@ -102,6 +102,8 @@ Follow the [three classroom purposes](PRODUCT-VISION.md#permanent-classroom-info
 
 ### Vocabulary
 
+These three meanings are permanent across the dashboard, curriculum, search, reader and progress sheet. The founder approved them with Phase 2 on 13 December 2026.
+
 - **Ruta principal** counts confirmed passes on the certification path. Explain that every lesson on this path in a level is needed for that level's certificate. A check and a text label mark completion.
 - **Contenido opcional** has its own fraction. The branch can begin after the previous level's main path and the usual access check. Lessons inside each module retain their sequence. Make return to the main route explicit.
 - **Progreso del catálogo** counts both groups. Show this in the progress sheet after per-level results. Reserve “Catálogo completo” for coverage of every lesson. Catalog achievements may require optional work. They never confer certificate eligibility.
@@ -109,6 +111,8 @@ Follow the [three classroom purposes](PRODUCT-VISION.md#permanent-classroom-info
 Use the [shared summary](../utils/courseUtils.ts) for confirmed numbers. A missing snapshot has no personal fraction. Distinguish loading, retry, last confirmed data, paid restriction, payment confirmation and the next lesson prerequisite. Avoid estimating XP from lesson counts.
 
 ### Illustration collection
+
+**Founder approved · 13 December 2026.** The [grain and ledger, magnifying lens and lighthouse plates](classroom-evidence/phase-2-after/collection.png) are permanent visual references for future curriculum artwork alongside the Phase 1 barter scene.
 
 [LevelPlate](../components/education/LevelPlate.tsx) shares the sun, orbit, radiating ticks, stars, engraved waves and wheat of [LessonPlate](../components/education/LessonPlate.tsx). React scopes each engraving's paint references. The market's token repeats the grain engraved on it. The ledger returns in the investigation scene, now read against a separate proposal. The third scene uses independent beacons with matching signals. The learner question and outcome carry the meaning in HTML. These are analogies, with no data values, historical dating or consensus threshold implied. Keep recognition seals separate.
 

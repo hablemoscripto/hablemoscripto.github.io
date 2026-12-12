@@ -1,6 +1,17 @@
 import { useAuth } from '../contexts/AuthContext';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { Search, ChevronRight, BookOpen, X } from 'lucide-react';
+import {
+  Search,
+  ChevronRight,
+  BookOpen,
+  X,
+  CircleCheck,
+  PlayCircle,
+  LockKeyhole,
+  Circle,
+  Clock,
+  CreditCard,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Modal } from './ui/Modal';
 
@@ -363,6 +374,33 @@ export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchP
         ) : (
           enrichedResults.map((result, idx) => {
             const { checking, restricted, blocker } = describe(result);
+            const current = !pending && continueTarget?.id === result.lessonId;
+            const optional = isOptionalLesson(result.lessonId);
+            const states = [];
+            if (known && result.completed)
+              states.push({ label: 'Completada', Icon: CircleCheck, tone: 'text-teal-300' });
+            if (checking)
+              states.push({
+                label:
+                  entitlementsStatus === 'loading' ? 'Verificando acceso…' : 'Acceso sin confirmar',
+                Icon: Clock,
+                tone: 'text-navy-300',
+              });
+            if (restricted)
+              states.push({ label: 'De pago', Icon: CreditCard, tone: 'text-amber-200' });
+            if (blocker)
+              states.push({ label: 'Bloqueada', Icon: LockKeyhole, tone: 'text-navy-300' });
+            if (known && !states.length)
+              states.push(
+                current
+                  ? {
+                      label: continueTarget.resuming ? 'En curso' : 'Siguiente',
+                      Icon: PlayCircle,
+                      tone: 'text-brand-400',
+                    }
+                  : { label: 'Disponible', Icon: Circle, tone: 'text-navy-200' }
+              );
+            const primary = states[0];
             return (
               <button
                 key={result.lessonId}
@@ -386,25 +424,25 @@ export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchP
                   {LEVEL_LABELS[result.levelId]} ·{' '}
                   {result.moduleName.replace(/ \(opcional\)$/i, '')} · {result.duration}
                 </span>
-                <span className="block text-sm text-amber-200">
-                  {[
-                    isOptionalLesson(result.lessonId) ? 'Contenido opcional' : 'Ruta principal',
-                    known && result.completed && 'Completada',
-                    checking &&
-                      (entitlementsStatus === 'loading'
-                        ? 'Verificando acceso…'
-                        : 'Acceso sin confirmar'),
-                    restricted && 'De pago',
-                    blocker && 'Bloqueada',
-                    known &&
-                      !result.completed &&
-                      !checking &&
-                      !restricted &&
-                      !blocker &&
-                      'Disponible',
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
+                <span className="flex items-start gap-2 text-sm">
+                  {primary && (
+                    <primary.Icon
+                      size={16}
+                      className={'shrink-0 mt-0.5 ' + primary.tone}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>
+                    <span className={optional ? 'text-sky-200' : 'text-navy-300'}>
+                      {optional ? 'Contenido opcional' : 'Ruta principal'}
+                    </span>
+                    {states.map(({ label, tone }) => (
+                      <span className={tone} key={label}>
+                        {' '}
+                        · {label}
+                      </span>
+                    ))}
+                  </span>
                 </span>
                 {blocker && (
                   <span className="block text-sm text-navy-200">

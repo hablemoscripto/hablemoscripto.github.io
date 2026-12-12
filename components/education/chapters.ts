@@ -30,3 +30,25 @@ export const chapters = {
     ],
   },
 };
+
+export function mainRouteDescription(
+  title: string,
+  { done, total }: { done: number | null; total: number },
+  certificateAvailable: boolean
+) {
+  const lessons = total === 1 ? 'esta lección' : `estas ${total} lecciones`;
+  if (done === null)
+    return total === 1
+      ? `Esta lección forma la ruta principal de ${title}.`
+      : `Estas ${total} lecciones forman la ruta principal de ${title}.`;
+  if (done === 0) return `Completa ${lessons} para obtener tu certificado de ${title}.`;
+  const remaining = total - done;
+  if (remaining === 0)
+    return (
+      `Has completado la ruta principal de ${title}.` +
+      (certificateAvailable ? ' Tu certificado está disponible.' : '')
+    );
+  return remaining === 1
+    ? 'Te falta 1 lección para completar la ruta principal.'
+    : `Te faltan ${remaining} lecciones para completar la ruta principal.`;
+}

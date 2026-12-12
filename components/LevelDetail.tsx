@@ -21,7 +21,7 @@ import LessonSearch from './LessonSearch';
 import Certificate from './ui/Certificate';
 import ProgressSheet from './ui/ProgressSheet';
 import LevelPlate from './education/LevelPlate';
-import { chapters } from './education/chapters';
+import { chapters, mainRouteDescription } from './education/chapters';
 import './education/learningDesk.css';
 import './education/curriculum.css';
 
@@ -350,9 +350,7 @@ export default function LevelDetail({ levelData }: { levelData: LevelData }) {
           </header>
           <section className="map-group">
             <h2>Ruta principal</h2>
-            <p>
-              Completa estas {main.total} lecciones para obtener el certificado de {title}.
-            </p>
+            <p>{mainRouteDescription(title, main, eligible && !stale && visible)}</p>
             {group(false)}
           </section>
           {!!optional.total && (
