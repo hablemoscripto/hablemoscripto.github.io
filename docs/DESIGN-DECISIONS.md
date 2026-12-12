@@ -1,0 +1,32 @@
+# Design decisions
+
+[Product brief](PRODUCT-VISION.md) · [Current audit](CLASSROOM-AUDIT.md) · [Roadmap](REDESIGN-ROADMAP.md)
+
+These entries distinguish founder direction, shipped behavior and recommendations awaiting evaluation. The December review changed documentation only.
+
+| ID | Date | Status | Decision and reason | Revisit when |
+|---|---|---|---|---|
+| D01 | 2026-12-12 | Founder direction | Keep CBas pseudonymous. Describe informal teaching accurately and demonstrate the course directly | CBas supplies public analysis or learners consent to publication |
+| D02 | 2026-12-12 | Shipped | Preserve the interactive public preview, first lesson and enrollment destinations from [0d8b39f](https://github.com/hablemoscripto/hablemoscripto.github.io/commit/0d8b39f) | Learners lose context during registration |
+| D03 | 2026-12-12 | Shipped | Keep plan names and the shared paid curriculum. Community benefits are described as future availability | Founder confirms actual operations and terms |
+| D04 | 2026-12-12 | Proposed | Put a valid unfinished attempt or next lesson before optional practice. A1 and A3 document recovery and visibility issues | First usability round measures both continuation and review |
+| D05 | 2026-12-12 | Proposed | Hide unconfirmed counts and separate required progress from catalog coverage. A2 and A5 explain current ambiguity | Error and certificate comprehension tests pass |
+| D06 | 2026-12-12 | Proposed | Keep existing scoring while testing targeted feedback and alternate examples | Delayed transfer study identifies remaining misconceptions |
+| D07 | 2026-12-12 | Proposed | Defer mandatory onboarding questions, public rankings and broad visual rewrites | Evidence shows a learner need that the simpler flow cannot address |
+
+## Release checkpoints
+
+- [Before landing redesign](https://github.com/hablemoscripto/hablemoscripto.github.io/tree/landing-before-redesign) · `74d9fc0`
+- [After landing redesign](https://github.com/hablemoscripto/hablemoscripto.github.io/tree/landing-after-redesign) · `0d8b39f`
+
+These tags identify tracked repository versions. Database state, service configuration and live entitlements have separate histories.
+
+## How to continue
+
+Append an entry with date, status, evidence, decision, affected screens, owner role, verification and a revisit condition. Mark replaced entries as superseded and link their replacements. Keep personal contact information and unpublished identity details outside public documentation.
+
+### D08 · 2026-12-12 · Proposed for review
+
+Design and frontend · Dashboard and lesson return. Refine D04 using the [Phase 1 observation](CLASSROOM-AUDIT.md#phase-1-follow-up--2026-12-12). Keep one stable lesson panel. Prefer an eligible, account-matched attempt with a valid response or deliberate question navigation over an automatic section marker. Opening question one alone should not displace reading on the dashboard. Honor explicit links. Revisit if readers lose their place after intentional review or quiz starters cannot find the attempt.
+
+Next experiment — compare baseline and proposal with identical fixtures and fixed review content. Include opening then leaving question one, answering then returning via dashboard, direct reload, explicit section detour, account switch, progress failure and unknown access. Check first action, actual destination, keyboard focus, restored answers and what learners believe was saved. Apply the [research thresholds](CLASSROOM-STRATEGY.md#first-research-round).

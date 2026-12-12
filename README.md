@@ -1,5 +1,7 @@
 # Hablemos Cripto
 
+[Product design brief and classroom roadmap](docs/PRODUCT-VISION.md)
+
 Plataforma educativa en español sobre Bitcoin y criptomonedas. Aprende desde los fundamentos del dinero hasta conceptos avanzados de blockchain y DeFi.
 
 ## Tech Stack
