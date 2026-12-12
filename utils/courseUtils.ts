@@ -246,3 +246,44 @@ export function getContinueTarget(
   }
   return null;
 }
+
+// A missing snapshot is different from a confirmed empty account.
+// Counts describe educational history only. Access remains a separate decision.
+export const courseLevels = LEVEL_SEQUENCE.map(({ id, data }) => ({ id, data }));
+export const isOptionalLesson = (id: number) => PLACED_BY_ID.get(id)?.optional === true;
+
+export function courseProgress(completed: ((id: number) => boolean) | null) {
+  const count = (ids: number[]) => {
+    const unique = [...new Set(ids)];
+    const done = completed ? unique.filter(completed).length : null;
+    const total = unique.length;
+    return {
+      done,
+      total,
+      complete: total > 0 && done === total,
+      percent: done === null || !total ? null : Math.round((done * 100) / total),
+    };
+  };
+  const summarize = (items: PlacedLesson[]) => ({
+    main: count(items.filter((l) => !l.optional).map((l) => l.id)),
+    optional: count(items.filter((l) => l.optional).map((l) => l.id)),
+    catalog: count(items.map((l) => l.id)),
+  });
+  const levels = courseLevels.map(({ id, data }) => ({
+    id,
+    data,
+    ...summarize(PLACED.filter((l) => l.levelId === id)),
+    eligible: completed ? isLevelComplete(id, completed) : false,
+    modules: data.modules.map((module) => ({
+      ...module,
+      progress: count(module.lessons.map((l) => l.id)),
+      minutes: module.lessons.reduce((sum, l) => sum + parseInt(l.duration, 10), 0),
+    })),
+  }));
+  return {
+    ...summarize(PLACED),
+    levels,
+    level: (id: CourseLevelId) => levels.find((l) => l.id === id)!,
+  };
+}
+export type LevelSummary = ReturnType<typeof courseProgress>['levels'][number];

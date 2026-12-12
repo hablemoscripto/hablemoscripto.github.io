@@ -5,6 +5,8 @@
 import assert from 'node:assert/strict';
 import {
   getAllLessonsOrdered,
+  courseProgress,
+  isOptionalLesson,
   getBeginnerLessonIds,
   getContinueTarget,
   getCoreLessonIdsForLevel,
@@ -87,3 +89,36 @@ assert.equal(
 assert.equal(isLevelComplete('advanced', through34), false);
 
 console.log('HELPERS_OK');
+
+assert.equal(courseProgress(null).main.done, null);
+assert.equal(courseProgress(null).level('intermediate').eligible, false);
+const mainIds = ordered.filter((l) => !isOptionalLesson(l.id)).map((l) => l.id);
+assert.equal(new Set(mainIds).size, 37);
+for (const [ids, main, extra] of [
+  [[], 0, 0],
+  [beginnerIds, 20, 0],
+  [mainIds.slice(0, 27), 27, 0],
+  [[...mainIds.slice(0, 27), 13, 14, 14, 999], 27, 2],
+  [mainIds, 37, 0],
+  [ordered.map((l) => l.id), 37, 8],
+]) {
+  const snapshot = courseProgress((id) => ids.includes(id));
+  assert.deepEqual(
+    snapshot.levels.map((l) => [l.main.total, l.optional.total]),
+    [
+      [20, 0],
+      [7, 5],
+      [10, 3],
+    ]
+  );
+  assert.equal(snapshot.main.done, main);
+  assert.equal(snapshot.optional.done, extra);
+  assert.equal(snapshot.catalog.done, main + extra);
+  assert.equal(snapshot.catalog.complete, main + extra === 45);
+  assert.equal(snapshot.level('intermediate').eligible, main >= 27);
+  assert.equal(snapshot.level('advanced').eligible, main === 37);
+}
+assert.equal(courseProgress((id) => id !== 24).level('intermediate').eligible, false);
+assert.equal(getSequentialSuccessor(20), null);
+assert.equal(getSequentialSuccessor(27), null);
+assert.equal(getSequentialPredecessor(27), 26);
