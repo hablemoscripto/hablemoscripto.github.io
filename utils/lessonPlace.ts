@@ -6,16 +6,16 @@ export interface LessonPlace {
   sectionTitle: string;
 }
 
-export function readLessonPlace(): LessonPlace | null {
-  if (typeof window === 'undefined') return null;
+export function readLessonPlace(owner?: string): LessonPlace | null {
+  if (!owner || typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem(LESSON_PLACE_KEY);
+    const raw = window.localStorage.getItem(LESSON_PLACE_KEY + ':' + owner);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<LessonPlace>;
     if (
       typeof parsed.lessonId !== 'number' ||
       typeof parsed.sectionId !== 'string' ||
-      !parsed.sectionId ||
+      !/^seccion-\d+$/.test(parsed.sectionId) ||
       typeof parsed.sectionTitle !== 'string'
     ) {
       return null;
@@ -30,11 +30,11 @@ export function readLessonPlace(): LessonPlace | null {
   }
 }
 
-export function writeLessonPlace(place: LessonPlace): void {
-  if (typeof window === 'undefined') return;
+export function writeLessonPlace(place: LessonPlace, owner?: string): void {
+  if (!owner || typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(LESSON_PLACE_KEY, JSON.stringify(place));
-    window.localStorage.setItem('last_lesson_id', String(place.lessonId));
+    window.localStorage.setItem(LESSON_PLACE_KEY + ':' + owner, JSON.stringify(place));
+    window.localStorage.setItem('last_lesson_id:' + owner, String(place.lessonId));
   } catch {
     /* */
   }

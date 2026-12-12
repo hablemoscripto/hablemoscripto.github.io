@@ -1,3 +1,4 @@
+import { useProgress } from '../contexts/ProgressContext';
 import React, { useState, useEffect, useRef } from 'react';
 import { Menu, X, BarChart3, LogOut, BookOpen, Zap, Trophy, Search } from 'lucide-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
@@ -77,6 +78,7 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [onOpenSearch]);
 
+  const { status } = useProgress();
   const { xp, streak } = useGamification();
   const { signOut } = useAuth();
   const { entitlements } = useEntitlements();
@@ -139,7 +141,9 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
                 <span className="text-[10px] text-navy-400 uppercase tracking-wider">
                   Progreso General
                 </span>
-                <span className="text-sm font-bold text-brand-500">{globalProgress}%</span>
+                <span className="text-sm font-bold text-brand-500">
+                  {status === 'ready' ? globalProgress + '%' : '—'}
+                </span>
               </div>
               <div className="w-8 h-8 rounded-full bg-navy-800 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
                 <BarChart3 size={16} className="text-navy-300 group-hover:text-brand-500" />
@@ -211,11 +215,11 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
 
       {/* Course progress. Hidden on lesson pages so the reading bar is the
           single hairline under this nav. */}
-      {currentView !== 'lesson' && (
+      {status === 'ready' && currentView !== 'lesson' && (
         <div className="h-0.5 bg-navy-900 w-full">
           <div
             className="h-full bg-gradient-to-r from-brand-500 to-brand-400 shadow-[0_0_10px_rgba(245,158,11,0.5)] transition-all duration-1000 ease-out"
-            style={{ width: `${globalProgress}%` }}
+            style={{ width: `${status === 'ready' ? globalProgress + '%' : '—'}` }}
           ></div>
         </div>
       )}
@@ -264,7 +268,9 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
               className="w-full flex items-center justify-between p-3 rounded-lg bg-navy-800 text-left"
             >
               <span className="text-navy-300">Mi Progreso</span>
-              <span className="font-bold text-brand-500">{globalProgress}%</span>
+              <span className="font-bold text-brand-500">
+                {status === 'ready' ? globalProgress + '%' : '—'}
+              </span>
             </button>
             {showCommunity && (
               <a

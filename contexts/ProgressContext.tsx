@@ -28,6 +28,7 @@ interface ProgressContextType {
   progress: LessonProgress[];
   loading: boolean;
   status: ProgressStatus;
+  stale: boolean;
   reload: () => Promise<void>;
   isLessonCompleted: (lessonId: number) => boolean;
   getQuizScore: (lessonId: number) => number | null;
@@ -70,6 +71,7 @@ function buildAchievementSnapshot(
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<LessonProgress[]>([]);
+  const [stale, setStale] = useState(false);
   const [status, setStatus] = useState<ProgressStatus>('loading');
   const loading = status === 'loading';
   const { user } = useAuth();
@@ -94,6 +96,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     if (!requested) return;
 
     const seq = ++requestSeq.current;
+    setStale(false);
     setStatus('loading');
 
     try {
@@ -106,6 +109,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
       if (error) {
         reportError(error, { component: 'ProgressContext', action: 'loadProgress' });
+        setStale(confirmedUserIdRef.current === requested);
         setStatus(confirmedUserIdRef.current === requested ? 'ready' : 'error');
         return;
       }
@@ -130,6 +134,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       if (seq !== requestSeq.current) return;
       reportError(error, { component: 'ProgressContext', action: 'loadProgress' });
+      setStale(confirmedUserIdRef.current === requested);
       setStatus(confirmedUserIdRef.current === requested ? 'ready' : 'error');
     }
     // Keyed on user.id (not the object): auth events mint fresh user objects,
@@ -303,6 +308,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       progress,
       loading,
       status,
+      stale,
       reload: loadProgress,
       isLessonCompleted,
       getQuizScore,
@@ -315,6 +321,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       progress,
       loading,
       status,
+      stale,
       loadProgress,
       isLessonCompleted,
       getQuizScore,

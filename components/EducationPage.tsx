@@ -40,14 +40,13 @@ import { useAuth } from '../contexts/AuthContext';
 import { useEntitlements } from '../contexts/EntitlementsContext';
 import {
   getAllLessonsOrdered,
-  getContinueTarget,
   getCoreLessonIdsForLevel,
   getLevelForLesson,
   isLevelComplete,
-  isSequentiallyLocked,
   type CourseLevelId,
 } from '../utils/courseUtils';
-import { lessonPath, readLessonPlace } from '../utils/lessonPlace';
+import { useContinuation } from '../hooks/useContinuation';
+import { lessonPath } from '../utils/lessonPlace';
 import {
   getUserEntitlements,
   hasCommunityAccess,
@@ -114,7 +113,6 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   const { user } = useAuth();
   const {
     entitlements,
-    loading: entitlementsLoading,
     status: entitlementsStatus,
     refresh: refreshEntitlements,
   } = useEntitlements();
@@ -178,37 +176,44 @@ const EducationPage: React.FC<EducationPageProps> = () => {
     next.delete('upgrade');
     setSearchParams(next, { replace: true });
     if (courseTierRank(entitlements.courseTier) >= needed) return;
-    /* eslint-disable react-hooks/set-state-in-effect */
+     
     setSelectedPlan(upgrade);
     setShowPaymentModal(true);
-    /* eslint-enable react-hooks/set-state-in-effect */
+     
   }, [searchParams, setSearchParams, entitlementsStatus, entitlements.courseTier]);
 
   const {
     progress: supabaseProgress,
     isLessonCompleted,
     status: progressStatus,
+    stale,
     reload: reloadProgress,
   } = useProgress();
   const { achievements, achievementDefinitions, xp, streak } = useGamification();
-  const [progress, setProgress] = useState<ProgressData>({});
-  // Resume learning: read last visited lesson from localStorage once on mount.
-  // Computed via a lazy initializer so no effect is needed — the value is
-  // derived synchronously from storage and never changes for this view. The
-  // title comes from continueTarget below, which also handles the case where
-  // the last visited lesson is already completed.
-  const [lastLessonId] = useState<number | null>(() => {
-    try {
-      const stored = localStorage.getItem('last_lesson_id');
-      if (!stored) return null;
-      const id = parseInt(stored, 10);
-      if (isNaN(id)) return null;
-      return getAllLessonsOrdered().some((l) => l.id === id) ? id : null;
-    } catch {
-      // localStorage may be unavailable in private browsing
-      return null;
-    }
+  const known = progressStatus === 'ready';
+  const catalog = getAllLessonsOrdered();
+  const progress = useMemo(() => {
+    const progress: ProgressData = {};
+    if (known)
+      for (const { id } of getAllLessonsOrdered()) {
+        if (isLessonCompleted(id)) (progress[getLevelForLesson(id)] ??= []).push(id);
+      }
+    return progress;
+  }, [known, isLessonCompleted]);
+  const {
+    target: continueTarget,
+    quiz,
+    place,
+    lesson,
+    pending,
+  } = useContinuation(user?.id, known, isLessonCompleted, (id) => {
+    const level = getLevelForLesson(id);
+    return (
+      level === 'beginner' ||
+      (entitlementsStatus === 'ready' && canAccessLevel(entitlements, level))
+    );
   });
+  const sessionMeta = { duration: lesson?.duration, sectionTitle: place?.sectionTitle };
 
   const fetchLevels = useCallback(async () => {
     setLevelsError(false);
@@ -225,98 +230,9 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     fetchLevels();
   }, [fetchLevels]);
-
-  useEffect(() => {
-    const fetchProgressByLevel = async () => {
-      // A failed fetch leaves progress [] until the first success. Do not
-      // treat that as an empty account or wipe the guest cache.
-      if (progressStatus !== 'ready') return;
-      if (levels.length === 0) return;
-
-      const newProgress: ProgressData = {};
-      levels.forEach((level) => {
-        newProgress[level.id] = [];
-      });
-
-      if (supabaseProgress.length > 0) {
-        // Fetch lessons with their level associations
-        const { data: lessonsData, error } = await supabase.from('lessons').select(`
-            id,
-            modules!inner(
-              level_id
-            )
-          `);
-
-        if (error) {
-          reportError(error, { component: 'EducationPage', action: 'fetchLessonsForProgress' });
-          return;
-        }
-
-        // Create a map of lesson ID to level ID. PostgREST returns the to-one
-        // `modules` embed as an object, but can return an array depending on
-        // relationship detection — handle both so progress always maps.
-        const lessonToLevel: Record<number, string> = {};
-        lessonsData?.forEach(
-          (lesson: { id: number; modules: { level_id: string } | { level_id: string }[] }) => {
-            const m = lesson.modules;
-            const levelId = Array.isArray(m) ? m[0]?.level_id : m?.level_id;
-            if (levelId) lessonToLevel[lesson.id] = levelId;
-          }
-        );
-
-        // Map completed lessons to their levels
-        supabaseProgress.forEach((p) => {
-          if (p.completed && p.lessonId) {
-            const levelId = lessonToLevel[p.lessonId];
-            if (levelId && newProgress[levelId]) {
-              newProgress[levelId].push(p.lessonId);
-            }
-          }
-        });
-
-        setProgress(newProgress);
-        localStorage.setItem('hablemos-progress', JSON.stringify(newProgress));
-      } else if (user) {
-        // Authenticated user with no Supabase progress = fresh account
-        // Clear any stale localStorage data and use empty progress
-        localStorage.removeItem('hablemos-progress');
-        setProgress(newProgress);
-      } else {
-        // Guest user: fall back to localStorage for offline progress
-        const savedProgress = localStorage.getItem('hablemos-progress');
-        if (savedProgress) {
-          setProgress(JSON.parse(savedProgress));
-        }
-      }
-    };
-
-    fetchProgressByLevel();
-  }, [supabaseProgress, levels, user, progressStatus]);
-
-  // "Continuar aprendiendo" target: resume the last visited lesson while it's
-  // unfinished; once it's completed, advance to the next uncompleted lesson in
-  // course order instead of pointing back at finished work.
-  const continueTarget = useMemo(() => {
-    if (progressStatus !== 'ready') return null;
-    const canRead = (lid: number) =>
-      !isSequentiallyLocked(lid, isLessonCompleted) &&
-      (entitlementsLoading || canAccessLevel(entitlements, getLevelForLesson(lid)));
-    return getContinueTarget(lastLessonId, isLessonCompleted, canRead);
-  }, [progressStatus, lastLessonId, isLessonCompleted, entitlements, entitlementsLoading]);
-
-  const sessionMeta = useMemo(() => {
-    if (!continueTarget) return { duration: '', sectionTitle: '' };
-    const catalog = getAllLessonsOrdered().find((l) => l.id === continueTarget.id);
-    const place = readLessonPlace();
-    return {
-      duration: catalog?.duration || '',
-      sectionTitle:
-        place?.lessonId === continueTarget.id && place.sectionTitle ? place.sectionTitle : '',
-    };
-  }, [continueTarget]);
 
   // Snapshot for rendering partial progress on locked achievement cards.
   // Mirrors the shape ProgressContext feeds checkAchievements.
@@ -334,17 +250,14 @@ const EducationPage: React.FC<EducationPageProps> = () => {
     };
   }, [supabaseProgress, xp, streak]);
 
-  const getLevelProgress = useCallback(
-    (levelId: string) => {
-      const level = levels.find((l) => l.id === levelId);
-      if (!level || !progress[levelId]) return 0;
+  const getLevelProgress = (levelId: string) => {
+    const level = levels.find((l) => l.id === levelId);
+    if (!level || !progress[levelId]) return 0;
 
-      const completed = progress[levelId].length;
-      const total = level.lessons_count;
-      return Math.round((completed / total) * 100);
-    },
-    [progress, levels]
-  );
+    const completed = progress[levelId].length;
+    const total = level.lessons_count;
+    return Math.round((completed / total) * 100);
+  };
 
   const isLevelLocked = useCallback(
     (levelId: string) => {
@@ -387,7 +300,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   );
 
   const totalCompletedLessons = Object.values(progress).reduce((acc, val) => acc + val.length, 0);
-  const totalLessons = levels.reduce((acc, level) => acc + level.lessons_count, 0);
+  const totalLessons = catalog.length;
   const globalPercentage =
     totalLessons > 0 ? Math.round((totalCompletedLessons / totalLessons) * 100) : 0;
 
@@ -473,7 +386,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
               </div>
               <div className="flex flex-col leading-none">
                 <span className="text-white font-black text-sm tracking-tight">
-                  {totalCompletedLessons}
+                  {known ? totalCompletedLessons : '—'}
                 </span>
                 <span className="text-[10px] text-navy-400 font-bold uppercase tracking-tighter">
                   Lecciones
@@ -542,7 +455,20 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                   </div>
                 </div>
               )}
-            <DailyReviewCard />
+            {known && <DailyReviewCard />}
+            {(progressStatus === 'loading' || pending) && (
+              <p className="mx-auto max-w-7xl px-6 py-12" role="status">
+                Consultando tu avance…
+              </p>
+            )}
+            {stale && (
+              <p className="mx-auto max-w-7xl px-6 mt-4" role="status">
+                Último avance confirmado.{' '}
+                <button className="underline min-h-11" onClick={reloadProgress}>
+                  Actualizar
+                </button>
+              </p>
+            )}
             {progressStatus === 'error' && (
               <div className="container mx-auto mb-6 mt-6 max-w-7xl px-6">
                 <div
@@ -550,7 +476,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                   className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/10 bg-navy-900 p-5 sm:flex-row sm:items-center"
                 >
                   <p className="text-sm text-navy-200">
-                    No pudimos cargar tu progreso. Tus lecciones siguen en tu cuenta.
+                    No pudimos cargar tu avance. Inténtalo de nuevo para ver dónde te quedaste.
                   </p>
                   <button
                     type="button"
@@ -564,11 +490,16 @@ const EducationPage: React.FC<EducationPageProps> = () => {
               </div>
             )}
             {progressStatus === 'ready' &&
-              (lastLessonId || totalCompletedLessons > 0) &&
+              !pending &&
+              (continueTarget?.resuming || totalCompletedLessons > 0) &&
               continueTarget && (
                 <div className="container mx-auto mb-6 mt-6 max-w-7xl px-6">
                   <button
-                    onClick={() => navigate(lessonPath(continueTarget.id, readLessonPlace()))}
+                    onClick={() =>
+                      navigate(
+                        lessonPath(continueTarget.id, quiz ? null : place) + (quiz ? '#quiz' : '')
+                      )
+                    }
                     className="group flex w-full items-center justify-between rounded-2xl border border-brand-500/25 bg-brand-500/10 p-4 transition-colors hover:bg-brand-500/15"
                   >
                     <div className="flex items-center gap-3">
@@ -577,13 +508,24 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                       </div>
                       <div className="text-left">
                         <p className="text-xs font-bold uppercase tracking-wide text-brand-400">
-                          {continueTarget.resuming ? 'Continuar aprendiendo' : 'Siguiente lección'}
+                          {quiz
+                            ? 'Retomar el quiz'
+                            : continueTarget.resuming
+                              ? 'Continuar aprendiendo'
+                              : 'Siguiente lección'}
                         </p>
                         <p className="text-sm font-medium text-white">{continueTarget.title}</p>
-                        {(sessionMeta.duration || sessionMeta.sectionTitle) && (
+                        {quiz && (
+                          <p>
+                            Pregunta {quiz.number} de {quiz.total} · {quiz.answered}{' '}
+                            {quiz.answered === 1 ? 'respuesta guardada' : 'respuestas guardadas'} en
+                            esta pestaña
+                          </p>
+                        )}
+                        {!quiz && (sessionMeta.duration || sessionMeta.sectionTitle) && (
                           <p className="mt-1 text-xs text-navy-400">
                             {[
-                              sessionMeta.duration,
+                              sessionMeta.duration + ' en total',
                               sessionMeta.sectionTitle
                                 ? `Retomas en: ${sessionMeta.sectionTitle}`
                                 : '',
@@ -602,34 +544,36 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                   </button>
                 </div>
               )}
-            {progressStatus === 'ready' && !lastLessonId && totalCompletedLessons === 0 && (
-              <div className="container mx-auto mb-2 mt-6 max-w-7xl px-6">
-                <div className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-brand-500/30 bg-brand-500/10 p-6 sm:flex-row sm:items-center">
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-500/20">
-                      <PlayCircle size={24} className="text-brand-400" aria-hidden="true" />
+            {progressStatus === 'ready' &&
+              !continueTarget?.resuming &&
+              totalCompletedLessons === 0 && (
+                <div className="container mx-auto mb-2 mt-6 max-w-7xl px-6">
+                  <div className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-brand-500/30 bg-brand-500/10 p-6 sm:flex-row sm:items-center">
+                    <div className="flex items-start gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-500/20">
+                        <PlayCircle size={24} className="text-brand-400" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <p className="mb-1 text-xs font-bold uppercase tracking-wide text-brand-400">
+                          Empieza aquí
+                        </p>
+                        <h2 className="text-lg font-bold text-white">
+                          Tu primera lección te toma {sessionMeta.duration}
+                        </h2>
+                        <p className="text-sm text-navy-300">
+                          Comienza por el principio: qué es el dinero y por qué Bitcoin importa.
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="mb-1 text-xs font-bold uppercase tracking-wide text-brand-400">
-                        Empieza aquí
-                      </p>
-                      <h2 className="text-lg font-bold text-white">
-                        Tu primera lección te toma ~15 minutos
-                      </h2>
-                      <p className="text-sm text-navy-300">
-                        Comienza por el principio: qué es el dinero y por qué Bitcoin importa.
-                      </p>
-                    </div>
+                    <button
+                      onClick={() => navigate('/education/lesson/1')}
+                      className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-500 px-6 py-3 text-sm font-bold text-navy-950 transition-colors hover:bg-brand-400"
+                    >
+                      Empezar Lección 1 <ArrowRight size={16} aria-hidden="true" />
+                    </button>
                   </div>
-                  <button
-                    onClick={() => navigate('/education/lesson/1')}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-500 px-6 py-3 text-sm font-bold text-navy-950 transition-colors hover:bg-brand-400"
-                  >
-                    Empezar Lección 1 <ArrowRight size={16} aria-hidden="true" />
-                  </button>
                 </div>
-              </div>
-            )}
+              )}
             <div className="container mx-auto max-w-7xl px-6 pb-20 pt-14">
               <div className="mb-12 max-w-4xl">
                 <h1 className="mb-4 font-heading text-4xl font-bold tracking-tight text-white md:text-5xl">
@@ -725,18 +669,15 @@ const EducationPage: React.FC<EducationPageProps> = () => {
               ) : (
                 <div className="grid lg:grid-cols-3 gap-10 mt-8">
                   {levels.map((level, index) => {
-                    const isCompleted = isLevelComplete(
-                      level.id as CourseLevelId,
-                      isLessonCompleted
-                    );
+                    const isCompleted =
+                      known && isLevelComplete(level.id as CourseLevelId, isLessonCompleted);
                     // Payment gate takes precedence over the progress gate: a free
                     // user can't reach paid levels regardless of progress. Treat as
                     // accessible while entitlements are still loading to avoid a flash.
                     // Unknown is not a free account: paid levels stay closed and the
                     // card does not offer another charge.
-                    const accessUnknown = entitlementsStatus === 'unknown';
-                    const paidAndUnconfirmed =
-                      accessUnknown && !canAccessLevel(entitlements, level.id);
+                    const accessUnknown = entitlementsStatus !== 'ready';
+                    const paidAndUnconfirmed = accessUnknown && level.id !== 'beginner';
                     const requiresUpgrade =
                       entitlementsStatus === 'ready' && !canAccessLevel(entitlements, level.id);
                     const isProgressLocked =
@@ -745,6 +686,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                     return (
                       <div key={level.id} className="relative">
                         <LevelCard
+                          progressKnown={known}
                           levelNumber={`0${index + 1}`}
                           title={level.title}
                           subtitle={LOCAL_LEVEL_COPY[level.id]?.subtitle ?? level.subtitle}
@@ -787,103 +729,106 @@ const EducationPage: React.FC<EducationPageProps> = () => {
               )}
             </div>
 
-            {/* Achievements Section */}
-            <div className="container max-w-7xl mx-auto px-6 py-24 border-y border-white/5">
-              <h2 className="text-3xl font-heading font-black text-white mb-12 flex items-center gap-4 tracking-tighter uppercase">
-                <div className="p-3 rounded-2xl bg-navy-900 border border-white/5">
-                  <Trophy size={32} className="text-brand-500" />
-                </div>
-                Tus Logros
-              </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-                {achievementDefinitions.map((def) => {
-                  const unlocked = achievements.find((a) => a.id === def.id);
-                  const Icon = ACHIEVEMENT_ICONS[def.icon] || Trophy;
-                  return (
-                    <div
-                      key={def.id}
-                      className={`relative rounded-2xl p-6 text-center transition-all duration-500 group ${
-                        unlocked
-                          ? 'bg-navy-900 border border-brand-500/20 shadow-[0_0_30px_rgba(245,158,11,0.08)]'
-                          : 'bg-navy-950 border border-white/5 hover:border-white/10'
-                      }`}
-                    >
+            {known && (
+              <div className="container max-w-7xl mx-auto px-6 py-24 border-y border-white/5">
+                <h2 className="text-3xl font-heading font-black text-white mb-12 flex items-center gap-4 tracking-tighter uppercase">
+                  <div className="p-3 rounded-2xl bg-navy-900 border border-white/5">
+                    <Trophy size={32} className="text-brand-500" />
+                  </div>
+                  Tus Logros
+                </h2>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                  {achievementDefinitions.map((def) => {
+                    const unlocked = achievements.find((a) => a.id === def.id);
+                    const Icon = ACHIEVEMENT_ICONS[def.icon] || Trophy;
+                    return (
                       <div
-                        className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 transition-all duration-500 ${
+                        key={def.id}
+                        className={`relative rounded-2xl p-6 text-center transition-all duration-500 group ${
                           unlocked
-                            ? 'bg-gradient-to-br from-brand-400 to-brand-600 shadow-lg shadow-brand-500/20 rotate-3'
-                            : 'bg-navy-900 border border-white/5 grayscale'
+                            ? 'bg-navy-900 border border-brand-500/20 shadow-[0_0_30px_rgba(245,158,11,0.08)]'
+                            : 'bg-navy-950 border border-white/5 hover:border-white/10'
                         }`}
                       >
+                        <div
+                          className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 transition-all duration-500 ${
+                            unlocked
+                              ? 'bg-gradient-to-br from-brand-400 to-brand-600 shadow-lg shadow-brand-500/20 rotate-3'
+                              : 'bg-navy-900 border border-white/5 grayscale'
+                          }`}
+                        >
+                          {unlocked ? (
+                            <Icon size={28} className="text-white" />
+                          ) : (
+                            <div className="relative">
+                              <Icon size={24} className="text-navy-400 opacity-50" />
+                              <Lock
+                                size={12}
+                                className="absolute -bottom-1 -right-1 text-navy-400"
+                              />
+                            </div>
+                          )}
+                        </div>
+                        <p
+                          className={`text-sm font-bold mb-2 ${unlocked ? 'text-white' : 'text-navy-400'}`}
+                        >
+                          {def.title}
+                        </p>
                         {unlocked ? (
-                          <Icon size={28} className="text-white" />
-                        ) : (
-                          <div className="relative">
-                            <Icon size={24} className="text-navy-400 opacity-50" />
-                            <Lock size={12} className="absolute -bottom-1 -right-1 text-navy-400" />
+                          <div className="inline-block px-3 py-1 rounded-full bg-brand-500/10 text-brand-400 text-[10px] font-bold">
+                            {unlocked.unlockedAt
+                              ? new Date(unlocked.unlockedAt).toLocaleDateString('es-CO', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                })
+                              : 'Desbloqueado'}
                           </div>
+                        ) : (
+                          <>
+                            <p className="text-[11px] text-navy-400 leading-tight">
+                              {def.description}
+                            </p>
+                            {def.progress &&
+                              (() => {
+                                const {
+                                  current,
+                                  target,
+                                  suffix = '',
+                                } = def.progress(achievementSnapshot);
+                                const capped = Math.min(current, target);
+                                return (
+                                  <div className="mt-3 space-y-1.5">
+                                    <div
+                                      className="h-1 bg-navy-800 rounded-full overflow-hidden"
+                                      role="progressbar"
+                                      aria-valuenow={capped}
+                                      aria-valuemin={0}
+                                      aria-valuemax={target}
+                                      aria-label={`Progreso hacia ${def.title}`}
+                                    >
+                                      <div
+                                        className="h-full bg-brand-500/60 rounded-full transition-all duration-500"
+                                        style={{
+                                          width: `${target > 0 ? (capped / target) * 100 : 0}%`,
+                                        }}
+                                      />
+                                    </div>
+                                    <p className="text-[10px] text-navy-400 font-medium">
+                                      {capped}
+                                      {suffix === '%' ? '%' : ''} / {target}
+                                      {suffix}
+                                    </p>
+                                  </div>
+                                );
+                              })()}
+                          </>
                         )}
                       </div>
-                      <p
-                        className={`text-sm font-bold mb-2 ${unlocked ? 'text-white' : 'text-navy-400'}`}
-                      >
-                        {def.title}
-                      </p>
-                      {unlocked ? (
-                        <div className="inline-block px-3 py-1 rounded-full bg-brand-500/10 text-brand-400 text-[10px] font-bold">
-                          {unlocked.unlockedAt
-                            ? new Date(unlocked.unlockedAt).toLocaleDateString('es-CO', {
-                                day: 'numeric',
-                                month: 'short',
-                              })
-                            : 'Desbloqueado'}
-                        </div>
-                      ) : (
-                        <>
-                          <p className="text-[11px] text-navy-400 leading-tight">
-                            {def.description}
-                          </p>
-                          {def.progress &&
-                            (() => {
-                              const {
-                                current,
-                                target,
-                                suffix = '',
-                              } = def.progress(achievementSnapshot);
-                              const capped = Math.min(current, target);
-                              return (
-                                <div className="mt-3 space-y-1.5">
-                                  <div
-                                    className="h-1 bg-navy-800 rounded-full overflow-hidden"
-                                    role="progressbar"
-                                    aria-valuenow={capped}
-                                    aria-valuemin={0}
-                                    aria-valuemax={target}
-                                    aria-label={`Progreso hacia ${def.title}`}
-                                  >
-                                    <div
-                                      className="h-full bg-brand-500/60 rounded-full transition-all duration-500"
-                                      style={{
-                                        width: `${target > 0 ? (capped / target) * 100 : 0}%`,
-                                      }}
-                                    />
-                                  </div>
-                                  <p className="text-[10px] text-navy-400 font-medium">
-                                    {capped}
-                                    {suffix === '%' ? '%' : ''} / {target}
-                                    {suffix}
-                                  </p>
-                                </div>
-                              );
-                            })()}
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-
+            )}
             {/* Pricing stays off the day-zero classroom. Free users see it after
                 they have started (3+ completions) or already hold a paid tier.
                 Unlock buttons on locked cards still open PaymentModal. */}

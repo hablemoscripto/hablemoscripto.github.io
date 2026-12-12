@@ -1,3 +1,4 @@
+import { useProgress } from '../../contexts/ProgressContext';
 import React from 'react';
 import { Modal } from './Modal';
 import {
@@ -20,6 +21,24 @@ interface ProgressSheetProps {
 }
 
 const ProgressSheet: React.FC<ProgressSheetProps> = ({ isOpen, onClose, isLessonCompleted }) => {
+  const { status, stale, reload } = useProgress();
+  if (status !== 'ready')
+    return (
+      <Modal isOpen={isOpen} onClose={onClose} title="Tu progreso" maxWidth="max-w-md">
+        <div role="status">
+          {status === 'loading' ? (
+            'Consultando tu avance…'
+          ) : (
+            <>
+              No pudimos cargar tu avance.{' '}
+              <button className="underline min-h-11" onClick={reload}>
+                Reintentar
+              </button>
+            </>
+          )}
+        </div>
+      </Modal>
+    );
   const allLessons = getAllLessonsOrdered();
   const completedCount = allLessons.filter((l) => isLessonCompleted(l.id)).length;
   const globalPercentage = allLessons.length
@@ -29,6 +48,7 @@ const ProgressSheet: React.FC<ProgressSheetProps> = ({ isOpen, onClose, isLesson
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Tu progreso" maxWidth="max-w-md">
       <div className="space-y-6">
+        {stale && <p>Último avance confirmado</p>}
         <div className="text-center p-6 bg-navy-950 rounded-xl border border-navy-800">
           <div className="relative w-28 h-28 mx-auto mb-4">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">

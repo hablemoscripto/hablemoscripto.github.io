@@ -1,3 +1,4 @@
+import { readDraft, quizKey } from '../utils/quizDraft';
 import { trackLessonStart } from '../utils/analytics';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -22,7 +23,7 @@ import ImageLightbox from './lesson/ImageLightbox';
 import SelectionTooltip from './lesson/SelectionTooltip';
 import SectionRenderer, { sectionHeadingId } from './lesson/SectionRenderer';
 import { useProgress } from '../contexts/ProgressContext';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Quiz from './education/Quiz';
 import {
@@ -64,17 +65,6 @@ const REFERRAL_DISCLOSURE =
 const LESSON_DISCLAIMER =
   'Contenido educativo, no asesoría financiera. Precios, rendimientos y productos cambian: verifica la información actual antes de usar dinero real.';
 
-// An in-progress quiz attempt saved by Quiz (sessionStorage). When one exists
-// the quiz opens directly so the restored answers are visible.
-function hasQuizDraft(key: string | undefined): boolean {
-  if (!key || typeof window === 'undefined') return false;
-  try {
-    return window.sessionStorage.getItem(key) !== null;
-  } catch {
-    return false;
-  }
-}
-
 declare global {
   interface Window {
     __currentLesson?: { title: string; level: string; id: number } | null;
@@ -111,10 +101,9 @@ const LessonView: React.FC = () => {
 
   // `setActiveSection` is used to reset scroll-spy state on lesson change.
   const [, setActiveSection] = useState(0);
-  const quizStorageKey = Number.isNaN(id) ? undefined : `hc_quiz_draft_${id}`;
-  // Reopen the quiz automatically when an in-progress attempt survived a
-  // reload; otherwise the restored answers hide behind "Comenzar Quiz".
-  const [showQuiz, setShowQuiz] = useState(() => hasQuizDraft(quizStorageKey));
+  const quizStorageKey = quizKey(user?.id, id);
+  const { hash } = useLocation();
+  const [showQuiz, setShowQuiz] = useState(false);
   const [quizPassed, setQuizPassed] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
   const [showCert, setShowCert] = useState(false);
@@ -244,7 +233,7 @@ const LessonView: React.FC = () => {
       trackLessonStart(id);
     }
     try {
-      localStorage.setItem('last_lesson_id', String(lesson.id));
+      if (user) localStorage.setItem('last_lesson_id:' + user.id, String(lesson.id));
     } catch {
       /* */
     }
@@ -256,34 +245,68 @@ const LessonView: React.FC = () => {
     lesson,
     isLocked,
     entitlements,
+    user,
     id,
   ]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setActiveSection(0);
-    setShowQuiz(hasQuizDraft(Number.isNaN(id) ? undefined : `hc_quiz_draft_${id}`));
+    setShowQuiz(false);
     setQuizPassed(false);
-  }, [id]);
+  }, [id, quizStorageKey]);
 
-  // Restore the last section after the body is in the DOM. Skip the hero
-  // reset when we have a hash or a saved place for this lesson.
   useEffect(() => {
-    if (!lesson || isLocked || lessonLoading) return;
-    const hash = typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : '';
-    const place = readLessonPlace();
-    const targetId = hash || (place?.lessonId === id ? place.sectionId : '');
-    if (!targetId) {
-      window.scrollTo(0, 0);
+    if (
+      !lesson ||
+      lesson.id !== id ||
+      isLocked ||
+      lessonLoading ||
+      loading ||
+      entitlementsLoading ||
+      progressStatus !== 'ready'
+    )
       return;
-    }
-    const frame = requestAnimationFrame(() => {
-      const el = document.getElementById(targetId);
-      if (el) el.scrollIntoView({ block: 'start' });
-      else window.scrollTo(0, 0);
+    const place = readLessonPlace(user?.id);
+    const requested = hash.slice(1);
+    const section = (value: string) =>
+      /^seccion-\d+$/.test(value) && document.getElementById(value);
+    const explicit = section(requested);
+    const draft = readDraft(quizStorageKey, lesson.quiz?.questions || []);
+    const resumeQuiz = !explicit && (requested === 'quiz' || !!draft);
+    let frame = requestAnimationFrame(() => {
+      if (resumeQuiz) {
+        setShowQuiz(true);
+        frame = requestAnimationFrame(position);
+      } else position();
     });
+    const position = () => {
+      const el =
+        explicit ||
+        (resumeQuiz
+          ? document.getElementById('quiz')
+          : place?.lessonId === id && section(place.sectionId));
+      if (!el) {
+        window.scrollTo(0, 0);
+        return;
+      }
+      el.tabIndex = -1;
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
     return () => cancelAnimationFrame(frame);
-  }, [lesson, id, isLocked, lessonLoading]);
+  }, [
+    lesson,
+    id,
+    isLocked,
+    lessonLoading,
+    loading,
+    entitlementsLoading,
+    progressStatus,
+    hash,
+    quizStorageKey,
+    user?.id,
+  ]);
 
   useEffect(() => {
     if (!lesson || isLocked || lessonLoading || showQuiz) return;
@@ -311,11 +334,14 @@ const LessonView: React.FC = () => {
         const node = index >= 0 ? nodes[index] : null;
         if (!node?.id || recordedSectionId.current === node.id) return;
         recordedSectionId.current = node.id;
-        writeLessonPlace({
-          lessonId: id,
-          sectionId: node.id,
-          sectionTitle: (node.textContent || '').trim(),
-        });
+        writeLessonPlace(
+          {
+            lessonId: id,
+            sectionId: node.id,
+            sectionTitle: (node.textContent || '').trim(),
+          },
+          user?.id
+        );
       } catch {
         /* leave the last saved place in place */
       }
@@ -343,7 +369,7 @@ const LessonView: React.FC = () => {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [lesson, id, isLocked, lessonLoading, showQuiz]);
+  }, [lesson, id, isLocked, lessonLoading, showQuiz, user?.id]);
 
   // Clean up body overflow on unmount (in case lightbox was open)
   useEffect(() => {
@@ -622,7 +648,7 @@ const LessonView: React.FC = () => {
     .filter((item): item is { id: string; title: string } => Boolean(item.title));
   const quizReviewSection = (() => {
     if (!showQuiz) return null;
-    const place = readLessonPlace();
+    const place = readLessonPlace(user?.id);
     if (place?.lessonId === id && place.sectionId) {
       return { id: place.sectionId, title: place.sectionTitle };
     }
@@ -698,7 +724,7 @@ const LessonView: React.FC = () => {
         <div
           className="pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top,0px)] z-[60] h-0.5 bg-white/15"
           role="progressbar"
-          aria-label="Progreso de lectura"
+          aria-label="Posición en la página"
           aria-valuenow={Math.round(scrollProgress * 100)}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -902,7 +928,7 @@ const LessonView: React.FC = () => {
             {!isFocusMode && <p className="mt-8 text-xs text-navy-400">{LESSON_DISCLAIMER}</p>}
 
             {/* Quiz Section */}
-            <div id="quiz" className="scroll-mt-28 mt-12 pt-8 border-t border-white/10">
+            <div id="quiz" className="scroll-mt-36 mt-12 pt-8 border-t border-white/10">
               {!showQuiz ? (
                 <div className="text-center py-8">
                   <h3 className="text-2xl font-bold text-white mb-4">
@@ -922,6 +948,7 @@ const LessonView: React.FC = () => {
               ) : (
                 <>
                   <Quiz
+                    key={quizStorageKey}
                     questions={lesson.quiz?.questions || []}
                     onComplete={handleQuizComplete}
                     storageKey={quizStorageKey}
@@ -1096,7 +1123,7 @@ const LessonView: React.FC = () => {
                 <p className="text-sm text-navy-400">
                   {isCompleted
                     ? 'Lección completada'
-                    : `${Math.round(scrollProgress * 100)}% leído`}
+                    : `${Math.round(scrollProgress * 100)}% de la página`}
                 </p>
                 {isCompleted && getQuizScore(id) !== null && (
                   <p className="text-xs text-navy-400 mt-2">

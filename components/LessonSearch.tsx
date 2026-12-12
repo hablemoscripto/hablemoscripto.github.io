@@ -1,3 +1,4 @@
+import { useAuth } from '../contexts/AuthContext';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Search, Clock, ChevronRight, BookOpen, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -76,6 +77,7 @@ export default function LessonSearch({ isOpen, onClose }: LessonSearchProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const navigate = useNavigate();
+  const { user } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
   const resultListRef = useRef<HTMLDivElement>(null);
   const { isLessonCompleted } = useProgress();
@@ -127,7 +129,7 @@ export default function LessonSearch({ isOpen, onClose }: LessonSearchProps) {
   // response to an external prop change.
   useEffect(() => {
     if (isOpen) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+       
       setQuery('');
 
       setSelectedIndex(0);
@@ -156,7 +158,7 @@ export default function LessonSearch({ isOpen, onClose }: LessonSearchProps) {
   const continueTarget = useMemo(() => {
     let lastLessonId: number | null = null;
     try {
-      const stored = localStorage.getItem('last_lesson_id');
+      const stored = localStorage.getItem('last_lesson_id:' + user?.id);
       if (stored) {
         const parsed = parseInt(stored, 10);
         if (!Number.isNaN(parsed) && allLessons.some((l) => l.lessonId === parsed)) {
@@ -170,7 +172,7 @@ export default function LessonSearch({ isOpen, onClose }: LessonSearchProps) {
       !isSequentiallyLocked(lid, isLessonCompleted) &&
       canAccessLevel(entitlements, getLevelForLesson(lid));
     return getContinueTarget(lastLessonId, isLessonCompleted, canRead);
-  }, [allLessons, entitlements, isLessonCompleted]);
+  }, [allLessons, entitlements, isLessonCompleted, user]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
@@ -242,7 +244,7 @@ export default function LessonSearch({ isOpen, onClose }: LessonSearchProps) {
                 type="button"
                 onClick={() => {
                   onClose();
-                  navigate(lessonPath(continueTarget.id, readLessonPlace()));
+                  navigate(lessonPath(continueTarget.id, readLessonPlace(user?.id)));
                 }}
                 className="w-full text-left px-3 py-3 rounded-lg flex items-start gap-3 bg-navy-800 ring-1 ring-brand-500/30 hover:bg-navy-700/80 transition-colors"
               >

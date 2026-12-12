@@ -12,6 +12,7 @@ interface LevelCardProps {
   lessonCount: number;
   completedCount: number;
   progress: number;
+  progressKnown?: boolean;
   color: 'brand' | 'emerald' | 'gold';
   icon: LucideIcon;
   isLocked: boolean;
@@ -35,6 +36,7 @@ const LevelCard: React.FC<LevelCardProps> = ({
   description,
   tags,
   lessonCount,
+  progressKnown = true,
   completedCount,
   progress,
   color,
@@ -78,29 +80,46 @@ const LevelCard: React.FC<LevelCardProps> = ({
               requiresUpgrade ? 'text-navy-400' : iconColor[color]
             )}
           >
-            {requiresUpgrade ? <Lock size={22} aria-hidden="true" /> : <Icon size={24} aria-hidden="true" />}
+            {requiresUpgrade ? (
+              <Lock size={22} aria-hidden="true" />
+            ) : (
+              <Icon size={24} aria-hidden="true" />
+            )}
           </div>
 
-          <div className="relative flex h-12 w-12 items-center justify-center">
-            <svg className="h-full w-full -rotate-90 transform" viewBox="0 0 48 48" aria-hidden="true">
-              <circle cx="24" cy="24" r="20" className="stroke-navy-950" strokeWidth="4" fill="none" />
-              <circle
-                cx="24"
-                cy="24"
-                r="20"
-                className={cn(
-                  'transition-all duration-700 ease-out',
-                  requiresUpgrade ? 'stroke-navy-800' : 'stroke-current'
-                )}
-                strokeWidth="4"
-                fill="none"
-                strokeDasharray={125.6}
-                strokeDashoffset={125.6 - (125.6 * progress) / 100}
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="absolute text-[11px] font-bold text-white">{progress}%</span>
-          </div>
+          {progressKnown && (
+            <div className="relative flex h-12 w-12 items-center justify-center">
+              <svg
+                className="h-full w-full -rotate-90 transform"
+                viewBox="0 0 48 48"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="24"
+                  cy="24"
+                  r="20"
+                  className="stroke-navy-950"
+                  strokeWidth="4"
+                  fill="none"
+                />
+                <circle
+                  cx="24"
+                  cy="24"
+                  r="20"
+                  className={cn(
+                    'transition-all duration-700 ease-out',
+                    requiresUpgrade ? 'stroke-navy-800' : 'stroke-current'
+                  )}
+                  strokeWidth="4"
+                  fill="none"
+                  strokeDasharray={125.6}
+                  strokeDashoffset={125.6 - (125.6 * progress) / 100}
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="absolute text-[11px] font-bold text-white">{progress}%</span>
+            </div>
+          )}
         </div>
 
         <div className="mb-3 flex flex-col">
@@ -128,9 +147,13 @@ const LevelCard: React.FC<LevelCardProps> = ({
 
         <div className="mb-6 flex items-center justify-between rounded-xl border border-white/5 bg-navy-950/50 px-4 py-3">
           <span className="text-xs font-semibold text-navy-200">
-            {completedCount} / {lessonCount} completadas
+            {progressKnown
+              ? completedCount + ' / ' + lessonCount + ' completadas'
+              : lessonCount + ' lecciones'}
           </span>
-          {progress === 100 && <CheckCircle size={18} className="text-accent-500" aria-hidden="true" />}
+          {progress === 100 && (
+            <CheckCircle size={18} className="text-accent-500" aria-hidden="true" />
+          )}
         </div>
 
         <div className="mt-auto">
@@ -151,9 +174,14 @@ const LevelCard: React.FC<LevelCardProps> = ({
           ) : isLocked && prerequisiteTitle ? (
             <div className="space-y-4 rounded-xl border border-brand-500/15 bg-navy-950 p-5">
               <div className="flex items-start gap-3 text-xs text-navy-300">
-                <PlayCircle size={16} className="mt-0.5 shrink-0 text-brand-400" aria-hidden="true" />
+                <PlayCircle
+                  size={16}
+                  className="mt-0.5 shrink-0 text-brand-400"
+                  aria-hidden="true"
+                />
                 <span className="leading-relaxed font-semibold">
-                  Disponible al completar <span className="text-brand-400">{prerequisiteTitle}</span>
+                  Disponible al completar{' '}
+                  <span className="text-brand-400">{prerequisiteTitle}</span>
                 </span>
               </div>
 
@@ -202,7 +230,8 @@ const LevelCard: React.FC<LevelCardProps> = ({
                 </>
               ) : (
                 <>
-                  <PlayCircle size={16} aria-hidden="true" /> Comenzar
+                  <PlayCircle size={16} aria-hidden="true" />{' '}
+                  {progressKnown ? 'Comenzar' : 'Ver temario'}
                 </>
               )}
             </button>

@@ -1,3 +1,4 @@
+import { readDraft, quizRevision, type QuizAnswer } from '../../utils/quizDraft';
 import React, { useState, useMemo, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import {
@@ -42,37 +43,6 @@ function normalizeQuestion(q: Question | LegacyQuestion): Question {
     options: (q as LegacyQuestion).options,
     correctAnswer: (q as LegacyQuestion).correctAnswer,
   } as MultipleChoiceQuestion;
-}
-
-type QuizAnswer = number | boolean | number[] | string | null | undefined;
-
-interface QuizDraft {
-  answers: Record<string, QuizAnswer>;
-  index: number;
-}
-
-function loadQuizDraft(key: string | undefined, questions: Question[]): QuizDraft {
-  const empty: QuizDraft = { answers: {}, index: 0 };
-  if (!key || typeof window === 'undefined') return empty;
-  try {
-    const raw = window.sessionStorage.getItem(key);
-    if (!raw) return empty;
-    const parsed = JSON.parse(raw);
-    // Only restore answers whose question ids still exist, so a stale draft
-    // after a content edit can't inflate the answered count.
-    const ids = new Set(questions.map((q) => q.id));
-    const answers: Record<string, QuizAnswer> = {};
-    for (const [id, a] of Object.entries(parsed?.answers ?? {})) {
-      if (ids.has(id)) answers[id] = a as QuizAnswer;
-    }
-    const index =
-      Number.isInteger(parsed?.index) && parsed.index >= 0 && parsed.index < questions.length
-        ? (parsed.index as number)
-        : 0;
-    return { answers, index };
-  } catch {
-    return empty;
-  }
 }
 
 function clearQuizDraft(key: string | undefined) {
@@ -632,7 +602,8 @@ const Quiz: React.FC<QuizProps> = ({
   const questions = useMemo(() => rawQuestions.map(normalizeQuestion), [rawQuestions]);
 
   // Restore an in-progress attempt (reload, back-swipe) from sessionStorage.
-  const [draft] = useState(() => loadQuizDraft(storageKey, questions));
+  const [stored, setStored] = useState<Record<string, QuizAnswer> | null>();
+  const [draft] = useState(() => readDraft(storageKey, questions) ?? { index: 0, answers: {} });
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(draft.index);
   const [answers, setAnswers] = useState<Record<string, QuizAnswer>>(draft.answers);
   const [submitted, setSubmitted] = useState(false);
@@ -660,12 +631,13 @@ const Quiz: React.FC<QuizProps> = ({
     try {
       window.sessionStorage.setItem(
         storageKey,
-        JSON.stringify({ answers, index: currentQuestionIndex })
+        JSON.stringify({ answers, index: currentQuestionIndex, revision: quizRevision(questions) })
       );
+      queueMicrotask(() => setStored(answers));
     } catch {
-      // Quota or disabled storage — persistence is best-effort
+      queueMicrotask(() => setStored(null));
     }
-  }, [storageKey, answers, currentQuestionIndex, submitted]);
+  }, [storageKey, answers, currentQuestionIndex, submitted, questions]);
 
   const answeredCount = Object.keys(answers).filter((key) => {
     const answer = answers[key];
@@ -927,6 +899,19 @@ const Quiz: React.FC<QuizProps> = ({
           </div>
         </div>
 
+        {!submitted && (
+          <p role="status" className="text-sm mb-3 text-navy-200">
+            Pregunta {currentQuestionIndex + 1} de {questions.length}
+            {stored === null
+              ? ' · No pudimos guardar tus respuestas en esta pestaña.'
+              : stored === answers && answeredCount > 0
+                ? ' · ' +
+                  answeredCount +
+                  (answeredCount === 1 ? ' respuesta guardada' : ' respuestas guardadas') +
+                  ' en esta pestaña.'
+                : ''}
+          </p>
+        )}
         {/* Progress Bar */}
         {showProgressBar && !submitted && (
           <div className="space-y-2">
