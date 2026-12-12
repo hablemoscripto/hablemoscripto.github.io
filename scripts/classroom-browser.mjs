@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)(
   process.env.PLAYWRIGHT_CORE || 'playwright-core'
 );
+const curriculum = process.argv.includes('--curriculum');
 const baseline = process.argv.includes('--baseline');
 const root = process.cwd();
 const output = fs.mkdtempSync(path.join(os.tmpdir(), 'classroom-review-'));
@@ -24,27 +25,39 @@ const fixtures = {
     const user={id:query.get('account')||'sample',user_metadata:{full_name:query.get('name')}}
     export const useAuth=()=>({user,loading:false})
   `,
+  'components/PaymentModal.tsx': `
+    export default function Payment({isOpen,onSuccess}){return isOpen?<button onClick={()=>onSuccess('REFERENCIA-LOCAL')}>Confirmar simulación</button>:null}
+  `,
   'contexts/EntitlementsContext.tsx': `
     import {ANONYMOUS_ENTITLEMENTS} from '../services/paymentService'
     export const EntitlementsProvider=({children})=>children
-    const entitlements={...ANONYMOUS_ENTITLEMENTS,courseTier:location.search.includes('paid')?'inversor':'free'}
-    export const useEntitlements=()=>({entitlements,status:location.search.includes('unknown')?'unknown':'ready',loading:false})
+    const entitlements={...ANONYMOUS_ENTITLEMENTS,courseTier:location.search.includes('expert')?'experto':location.search.includes('paid')?'inversor':'free'}
+    export const useEntitlements=()=>({entitlements,refresh:()=>Promise.resolve(),status:location.search.includes('checking')?'loading':location.search.includes('unknown')?'unknown':'ready',loading:location.search.includes('checking')})
   `,
   'contexts/ProgressContext.tsx': `
-    import {getAllLessonsOrdered} from '../utils/courseUtils'
+    import {getAllLessonsOrdered,isOptionalLesson} from '../utils/courseUtils'
     export const ProgressProvider=({children})=>children
     const catalog=getAllLessonsOrdered()
     const query=new URLSearchParams(location.search)
-    const progress=catalog.slice(0,Number(query.get('n'))||0).map(l=>({lessonId:l.id,completed:true,completedAt:'2026-10-10'}))
+    const progress=catalog.filter(l=>!query.has("core")||!isOptionalLesson(l.id)).slice(0,Number(query.get('n'))||0).map(l=>({lessonId:l.id,completed:true,completedAt:'2026-10-10'}))
     const isLessonCompleted=id=>progress.some(p=>p.lessonId===id)
-    export const useProgress=()=>({progress,isLessonCompleted,getQuizScore:()=>0,stale:query.has('stale'),
-      reload:()=>location.assign('/education?n=3'),status:query.has('slow')?'loading':query.has('error')?'error':'ready',loading:false})
+    let fail=query.has('saveerror');
+    async function markLessonComplete(lessonId){
+     if(fail){fail=false;return false}
+     if(!isLessonCompleted(lessonId))progress.push({lessonId,completed:true});
+     return true
+    }
+    export const useProgress=()=>({progress,markLessonComplete,isLessonCompleted,getQuizScore:()=>0,stale:query.has('stale'),
+      reload:()=>location.assign('/education?n=3'),status:query.has('slow')?'loading':query.has('error')?'error':'ready',loading:query.has('slow')})
   `,
   'lib/supabase.ts': `
     import {BEGINNER_LEVEL,INTERMEDIATE_LEVEL,ADVANCED_LEVEL} from '../data/levels';
     const levels=[BEGINNER_LEVEL,INTERMEDIATE_LEVEL,ADVANCED_LEVEL].map(l=>({...l,lessons_count:l.stats.lessons,icon_name:'Shield',color:'blue'}))
     const lessons=levels.flatMap(l=>l.modules.flatMap(m=>m.lessons.map(v=>({id:v.id,modules:{level_id:l.id}}))))
-    export const supabase={from:name=>({select:()=>name==='levels'?{order:()=>({data:levels})}:{data:lessons}})}
+    export const supabase={functions:{invoke:async(_, {body:{lessonId}})=>{
+     const l=levels.flatMap(l=>l.modules.flatMap(m=>m.lessons)).find(l=>l.id===lessonId)
+     return {data:{content:{...l,sections:[{type:'text',title:'Ejemplo local',content:'Actividad de prueba'}],quiz:{questions:[1,2].map(i=>({id:'item'+i,question:'Prueba '+i,options:['Opción correcta','Otra opción'],correctAnswer:'a'}))}}}}
+    }},from:name=>({select:()=>name==='user_profiles'?{eq:()=>({single:()=>({data:{is_premium:false}})})}:name==='levels'?{order:()=>({data:levels})}:{data:lessons}})}
   `,
 };
 const fonts = process.env.CLASSROOM_FONTS;
@@ -138,6 +151,14 @@ try {
       await p.addInitScript(() => (Math.random = () => 0.32));
       const desk = p.locator('.desk-start');
       const body = () => p.locator('body').innerText();
+      if (curriculum) {
+        const { checkCurriculum } = await import('./curriculum-browser.mjs');
+        await checkCurriculum({ p, width, go, shot, body, click, output });
+        await p.evaluate(() => {
+          localStorage.clear();
+          sessionStorage.clear();
+        });
+      }
       for (const [name, url] of [
         ['new', ''],
         ['next', '?n=3'],
@@ -184,7 +205,7 @@ try {
           await p.keyboard.press('Control+k');
           await p.locator('input[aria-label="Buscar lecciones"]').waitFor();
           await p.keyboard.press('Escape');
-          await p.waitForTimeout(400);
+          if (!baseline) await p.getByRole('dialog').waitFor({ state: 'detached' });
         }
         if (name === 'boundary') {
           await click('Ver mi certificado');
