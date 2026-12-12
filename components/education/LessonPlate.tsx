@@ -1,10 +1,11 @@
+import { useId, type ReactNode } from 'react';
 // A small illustrated plate for the opening story. The orbit, sun and
 // engraved waves recur throughout the course, with a different central motif.
 import { Bitcoin, type LucideIcon } from 'lucide-react';
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-function Wheat() {
+export function Wheat() {
   return (
     <g stroke="#382817" strokeWidth="1.1" strokeLinejoin="round">
       <path d="M0 34Q-8 116 0 249" fill="none" stroke="#e89934" strokeWidth="4" />
@@ -78,13 +79,47 @@ function Fish() {
 export default function LessonPlate({ id, icon }: { id: number; icon: LucideIcon }) {
   const Mark = id === 4 ? Bitcoin : icon;
   return (
-    <svg aria-hidden="true" viewBox="0 0 420 400" className="lesson-plate" fill="none">
+    <Engraving>
+      {id === 1 ? (
+        <>
+          {[
+            [-14, 200, 65],
+            [9, 290, 51],
+            [25, 375, 94],
+          ].map(([a, x, y]) => (
+            <g key={x} transform={`translate(${x} ${y}) rotate(${a})`}>
+              <Wheat />
+            </g>
+          ))}
+          <Fish />
+        </>
+      ) : (
+        <>
+          <circle cx="206" cy="193" r="97" stroke="#603411" strokeWidth="2" />
+          <circle cx="206" cy="193" r="92" stroke="#ffe69a" strokeWidth="4" strokeDasharray="1 5" />
+          <circle cx="206" cy="193" r="82" fill="#ffb536" stroke="#9d561b" strokeWidth="2" />
+          <Mark x="146" y="133" width="120" height="120" stroke="#10263d" strokeWidth="1.65" />
+        </>
+      )}
+    </Engraving>
+  );
+}
+export function Engraving({
+  children,
+  className = 'lesson-plate',
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const key = useId();
+  return (
+    <svg aria-hidden="true" viewBox="0 0 420 400" className={className} fill="none">
       <defs>
-        <linearGradient id="plate-sun" x2="0" y2="1">
+        <linearGradient id={key + 'sun'} x2="0" y2="1">
           <stop stopColor="#ffdd83" />
           <stop offset="1" stopColor="#de691a" />
         </linearGradient>
-        <pattern id="plate-hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+        <pattern id={key + 'hatch'} width="5" height="5" patternUnits="userSpaceOnUse">
           <path d="M0 4.5H5" stroke="#8d4519" strokeWidth=".8" />
         </pattern>
       </defs>
@@ -98,8 +133,8 @@ export default function LessonPlate({ id, icon }: { id: number; icon: LucideIcon
         strokeWidth="2"
         opacity=".5"
       />
-      <circle cx="206" cy="193" r="115" fill="url(#plate-sun)" />
-      <path d="M91 193a115 115 0 0 0 230 0" fill="url(#plate-hatch)" />
+      <circle cx="206" cy="193" r="115" fill={'url(#' + key + 'sun)'} />
+      <path d="M91 193a115 115 0 0 0 230 0" fill={'url(#' + key + 'hatch)'} />
       {range(27).map((i) => (
         <path
           key={i}
@@ -134,27 +169,7 @@ export default function LessonPlate({ id, icon }: { id: number; icon: LucideIcon
           opacity={1 - i * 0.095}
         />
       ))}
-      {id === 1 ? (
-        <>
-          {[
-            [-14, 200, 65],
-            [9, 290, 51],
-            [25, 375, 94],
-          ].map(([a, x, y]) => (
-            <g key={x} transform={`translate(${x} ${y}) rotate(${a})`}>
-              <Wheat />
-            </g>
-          ))}
-          <Fish />
-        </>
-      ) : (
-        <>
-          <circle cx="206" cy="193" r="97" stroke="#603411" strokeWidth="2" />
-          <circle cx="206" cy="193" r="92" stroke="#ffe69a" strokeWidth="4" strokeDasharray="1 5" />
-          <circle cx="206" cy="193" r="82" fill="#ffb536" stroke="#9d561b" strokeWidth="2" />
-          <Mark x="146" y="133" width="120" height="120" stroke="#10263d" strokeWidth="1.65" />
-        </>
-      )}
+      {children}
     </svg>
   );
 }
