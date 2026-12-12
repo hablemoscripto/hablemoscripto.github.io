@@ -239,7 +239,7 @@ const TrueFalseRenderer: React.FC<QuestionComponentProps> = ({
       <div role="radiogroup" aria-label="Verdadero o Falso" className="grid grid-cols-2 gap-4">
         {options.map(({ value, label, icon }, optIdx) => {
           let optionClass =
-            'p-6 rounded-xl border-2 transition-all flex flex-col items-center gap-2 ';
+            'p-3 sm:p-6 rounded-xl border-2 transition-all flex flex-col items-center gap-2 ';
 
           if (submitted) {
             if (value === q.correctAnswer) {
@@ -877,10 +877,10 @@ const Quiz: React.FC<QuizProps> = ({
   };
 
   return (
-    <div className="bg-navy-900 rounded-2xl border border-navy-800 overflow-hidden mt-16 shadow-2xl">
+    <div className="bg-navy-900 rounded-2xl border border-navy-800 overflow-hidden shadow-2xl">
       {/* Header */}
-      <div className="p-6 bg-navy-800 border-b border-navy-700">
-        <div className="flex justify-between items-center mb-4">
+      <div className="p-4 sm:p-6 bg-navy-800 border-b border-navy-700">
+        <div className="flex flex-wrap gap-2 justify-between items-center mb-2">
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
             <Target className="text-brand-500" /> Verifica tu conocimiento
           </h2>
@@ -893,7 +893,7 @@ const Quiz: React.FC<QuizProps> = ({
                 {viewMode === 'single' ? 'Ver todas' : 'Una a la vez'}
               </button>
             )}
-            <span className="text-xs font-bold bg-navy-900 text-navy-400 px-3 py-1 rounded-full border border-navy-700">
+            <span className="hidden sm:block text-xs font-bold bg-navy-900 text-navy-400 px-3 py-1 rounded-full border border-navy-700">
               {questions.length} Preguntas
             </span>
           </div>
@@ -974,7 +974,7 @@ const Quiz: React.FC<QuizProps> = ({
       </div>
 
       {/* Questions */}
-      <div className="p-8">
+      <div className="p-4 sm:p-8">
         {viewMode === 'single' && !submitted ? (
           <div className="space-y-8">
             {renderQuestion(currentQuestion, currentQuestionIndex)}

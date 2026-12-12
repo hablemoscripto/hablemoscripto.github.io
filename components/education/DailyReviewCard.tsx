@@ -38,6 +38,7 @@ const DailyReviewCard: React.FC = () => {
     dismissUntilTomorrow,
   } = useDailyReview();
 
+  const [expanded, setExpanded] = React.useState(false);
   if (status === 'hidden') return null;
 
   // Teaser for users with 1-2 completions: the feature exists, here's how to
@@ -45,7 +46,7 @@ const DailyReviewCard: React.FC = () => {
   // should be forming.
   if (status === 'locked-teaser') {
     return (
-      <div className="container max-w-7xl mx-auto px-6 mt-6">
+      <div className="desk-review">
         <div className="flex items-center gap-3 px-4 py-3 bg-navy-900/60 border border-brand-500/20 rounded-2xl">
           <div className="w-8 h-8 rounded-lg bg-brand-500/15 flex items-center justify-center shrink-0">
             <Sparkles size={16} className="text-brand-400" aria-hidden="true" />
@@ -66,7 +67,7 @@ const DailyReviewCard: React.FC = () => {
   // Compact "already reviewed today" banner
   if (status === 'done-today') {
     return (
-      <div className="container max-w-7xl mx-auto px-6 mt-6">
+      <div className="desk-review">
         <div className="flex items-center gap-3 px-4 py-3 bg-navy-900/60 border border-emerald-500/20 rounded-2xl">
           <div className="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center shrink-0">
             <Trophy size={16} className="text-emerald-400" />
@@ -90,8 +91,29 @@ const DailyReviewCard: React.FC = () => {
   if (!question) return null;
 
   return (
-    <div className="container max-w-7xl mx-auto px-6 mt-6">
-      <div className="rounded-2xl border border-brand-500/30 bg-gradient-to-br from-brand-500/10 to-brand-500/5 overflow-hidden">
+    <div className="desk-review">
+      <button
+        className="review-button"
+        type="button"
+        aria-expanded={expanded}
+        aria-controls="daily-question"
+        onClick={() => setExpanded(!expanded)}
+      >
+        <RotateCw className="text-teal-300 shrink-0" size={22} aria-hidden />
+        <span>
+          <strong>Repaso opcional</strong>
+          <small>1 pregunta · {question.lessonTitle}</small>
+        </span>
+        <span>
+          {expanded ? 'Ocultar' : 'Practicar'}
+          <ArrowRight aria-hidden size={16} />
+        </span>
+      </button>
+      <div
+        id="daily-question"
+        hidden={!expanded}
+        className="mt-3 rounded-2xl border border-brand-500/30 bg-gradient-to-br from-brand-500/10 to-brand-500/5 overflow-hidden"
+      >
         {/* Header */}
         <div className="px-5 py-4 flex items-center gap-3 bg-brand-500/10 border-b border-brand-500/20">
           <div className="w-9 h-9 rounded-lg bg-brand-500/20 flex items-center justify-center shrink-0">
@@ -120,7 +142,7 @@ const DailyReviewCard: React.FC = () => {
               <span className="font-bold">
                 {streak} {streak === 1 ? 'día' : 'días'}
               </span>{' '}
-              se pierde hoy si no repasas. Esta pregunta la mantiene viva.
+              también cuenta si practicas con esta pregunta.
             </p>
           </div>
         )}

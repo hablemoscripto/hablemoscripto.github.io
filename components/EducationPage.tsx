@@ -1,3 +1,4 @@
+import LearningDesk from './education/LearningDesk';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import EducationNavbar from './EducationNavbar';
 import LessonSearch from './LessonSearch';
@@ -20,8 +21,7 @@ import {
   Activity,
   Calendar,
   Lock,
-  PlayCircle,
-  ArrowRight,
+  ListTree,
   AlertTriangle,
   RefreshCw,
 } from 'lucide-react';
@@ -176,10 +176,9 @@ const EducationPage: React.FC<EducationPageProps> = () => {
     next.delete('upgrade');
     setSearchParams(next, { replace: true });
     if (courseTierRank(entitlements.courseTier) >= needed) return;
-     
+
     setSelectedPlan(upgrade);
     setShowPaymentModal(true);
-     
   }, [searchParams, setSearchParams, entitlementsStatus, entitlements.courseTier]);
 
   const {
@@ -200,20 +199,17 @@ const EducationPage: React.FC<EducationPageProps> = () => {
       }
     return progress;
   }, [known, isLessonCompleted]);
-  const {
-    target: continueTarget,
-    quiz,
-    place,
-    lesson,
-    pending,
-  } = useContinuation(user?.id, known, isLessonCompleted, (id) => {
+  const continuation = useContinuation(user?.id, known, isLessonCompleted, (id) => {
     const level = getLevelForLesson(id);
     return (
       level === 'beginner' ||
       (entitlementsStatus === 'ready' && canAccessLevel(entitlements, level))
     );
   });
-  const sessionMeta = { duration: lesson?.duration, sectionTitle: place?.sectionTitle };
+  const { target: continueTarget, place, quiz, pending } = continuation;
+  const givenName = user?.user_metadata?.full_name?.trim?.().split(/\s+/)[0];
+  const name =
+    typeof givenName === 'string' && /^[\p{L}’-]{2,18}$/u.test(givenName) ? givenName : '';
 
   const fetchLevels = useCallback(async () => {
     setLevelsError(false);
@@ -230,7 +226,6 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   }, []);
 
   useEffect(() => {
-     
     fetchLevels();
   }, [fetchLevels]);
 
@@ -327,7 +322,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   };
 
   return (
-    <div className="bg-navy-950 min-h-screen pb-20">
+    <div className="classroom pb-20">
       <EducationNavbar
         globalProgress={globalPercentage}
         onOpenProgress={() => setShowProgress(true)}
@@ -341,62 +336,39 @@ const EducationPage: React.FC<EducationPageProps> = () => {
         isLessonCompleted={isLessonCompleted}
       />
 
-      <div className="bg-navy-900/50 border-b border-white/5 py-5 sticky top-16 z-30 backdrop-blur-xl">
-        <div className="container max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="flex items-center text-xs font-black uppercase tracking-widest text-navy-400">
-            <span className="text-brand-500">Plataforma educativa</span>
+      {entitlementsStatus === 'ready' && entitlements.courseTier !== 'free' && (
+        <div className="desk-wrap flex flex-wrap items-center gap-4 pt-4">
+          <div
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-500/10 border border-brand-500/30"
+            aria-label="Miembro Fundador"
+          >
+            <Award size={12} className="text-brand-400" aria-hidden="true" />
+            <span className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-300">
+              Fundador
+            </span>
           </div>
-
-          <div className="flex items-center gap-4 sm:gap-6">
-            {entitlements.courseTier !== 'free' && (
-              <div
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-500/10 border border-brand-500/30"
-                aria-label="Miembro Fundador"
-              >
-                <Award size={12} className="text-brand-400" aria-hidden="true" />
-                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-300">
-                  Fundador
-                </span>
-              </div>
-            )}
-
-            {hasCommunityAccess(entitlements) && (
-              <div
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-500/10 border border-brand-500/30"
-                aria-label="Miembro de la Comunidad"
-              >
-                <Award size={12} className="text-brand-400" aria-hidden="true" />
-                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-300">
-                  Comunidad Activa
-                </span>
-              </div>
-            )}
-
-            {hasCommunityAccess(entitlements) && (
-              <button
-                onClick={() => setShowMentoriaModal(true)}
-                className="min-h-11 text-xs font-bold px-3 py-2 rounded-lg border border-brand-500/40 text-brand-400 hover:bg-brand-500/10 transition-colors"
-              >
-                Pedir Mentoría
-              </button>
-            )}
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-navy-950 border border-white/5 flex items-center justify-center">
-                <GraduationCap size={16} className="text-brand-500" aria-hidden="true" />
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className="text-white font-black text-sm tracking-tight">
-                  {known ? totalCompletedLessons : '—'}
-                </span>
-                <span className="text-[10px] text-navy-400 font-bold uppercase tracking-tighter">
-                  Lecciones
-                </span>
-              </div>
+          {hasCommunityAccess(entitlements) && (
+            <div
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-500/10 border border-brand-500/30"
+              aria-label="Miembro de la Comunidad"
+            >
+              <Award size={12} className="text-brand-400" aria-hidden="true" />
+              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-300">
+                Comunidad Activa
+              </span>
             </div>
-          </div>
-        </div>
-      </div>
+          )}
 
+          {hasCommunityAccess(entitlements) && (
+            <button
+              onClick={() => setShowMentoriaModal(true)}
+              className="min-h-11 text-xs font-bold px-3 py-2 rounded-lg border border-brand-500/40 text-brand-400 hover:bg-brand-500/10 transition-colors"
+            >
+              Pedir Mentoría
+            </button>
+          )}
+        </div>
+      )}
       {/* Certificate Modal */}
       {activeCertificate && (
         <Certificate
@@ -412,6 +384,13 @@ const EducationPage: React.FC<EducationPageProps> = () => {
       <main id="contenido" tabIndex={-1} className="outline-none">
         {isDashboard ? (
           <>
+            <header className="desk-wrap desk-intro">
+              <h1>{name ? 'Hola, ' + name : 'Tu espacio de aprendizaje'}</h1>
+              <a href="#niveles">
+                <ListTree size={18} aria-hidden />
+                Explorar niveles
+              </a>
+            </header>
             {entitlementsStatus === 'unknown' && (
               <div className="container mx-auto mt-6 max-w-7xl px-6">
                 <div
@@ -419,8 +398,8 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                   className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/10 bg-navy-900 p-5 sm:flex-row sm:items-center"
                 >
                   <p className="text-sm text-navy-200">
-                    No pudimos confirmar tu acceso. Tus lecciones gratis siguen disponibles. El
-                    contenido de pago queda cerrado hasta confirmar.
+                    No pudimos confirmar tu acceso de pago. Puedes seguir con las lecciones
+                    gratuitas.
                   </p>
                   <button
                     type="button"
@@ -455,9 +434,9 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                   </div>
                 </div>
               )}
-            {known && <DailyReviewCard />}
+
             {(progressStatus === 'loading' || pending) && (
-              <p className="mx-auto max-w-7xl px-6 py-12" role="status">
+              <p className="desk-wrap min-h-[380px] bg-navy-900 rounded-2xl p-8" role="status">
                 Consultando tu avance…
               </p>
             )}
@@ -489,102 +468,28 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                 </div>
               </div>
             )}
-            {progressStatus === 'ready' &&
-              !pending &&
-              (continueTarget?.resuming || totalCompletedLessons > 0) &&
-              continueTarget && (
-                <div className="container mx-auto mb-6 mt-6 max-w-7xl px-6">
-                  <button
-                    onClick={() =>
-                      navigate(
-                        lessonPath(continueTarget.id, quiz ? null : place) + (quiz ? '#quiz' : '')
-                      )
-                    }
-                    className="group flex w-full items-center justify-between rounded-2xl border border-brand-500/25 bg-brand-500/10 p-4 transition-colors hover:bg-brand-500/15"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/20">
-                        <PlayCircle size={20} className="text-brand-400" aria-hidden="true" />
-                      </div>
-                      <div className="text-left">
-                        <p className="text-xs font-bold uppercase tracking-wide text-brand-400">
-                          {quiz
-                            ? 'Retomar el quiz'
-                            : continueTarget.resuming
-                              ? 'Continuar aprendiendo'
-                              : 'Siguiente lección'}
-                        </p>
-                        <p className="text-sm font-medium text-white">{continueTarget.title}</p>
-                        {quiz && (
-                          <p>
-                            Pregunta {quiz.number} de {quiz.total} · {quiz.answered}{' '}
-                            {quiz.answered === 1 ? 'respuesta guardada' : 'respuestas guardadas'} en
-                            esta pestaña
-                          </p>
-                        )}
-                        {!quiz && (sessionMeta.duration || sessionMeta.sectionTitle) && (
-                          <p className="mt-1 text-xs text-navy-400">
-                            {[
-                              sessionMeta.duration + ' en total',
-                              sessionMeta.sectionTitle
-                                ? `Retomas en: ${sessionMeta.sectionTitle}`
-                                : '',
-                            ]
-                              .filter(Boolean)
-                              .join(' · ')}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <ArrowRight
-                      size={20}
-                      className="text-brand-400 transition-transform group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </button>
-                </div>
-              )}
-            {progressStatus === 'ready' &&
-              !continueTarget?.resuming &&
-              totalCompletedLessons === 0 && (
-                <div className="container mx-auto mb-2 mt-6 max-w-7xl px-6">
-                  <div className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-brand-500/30 bg-brand-500/10 p-6 sm:flex-row sm:items-center">
-                    <div className="flex items-start gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-500/20">
-                        <PlayCircle size={24} className="text-brand-400" aria-hidden="true" />
-                      </div>
-                      <div>
-                        <p className="mb-1 text-xs font-bold uppercase tracking-wide text-brand-400">
-                          Empieza aquí
-                        </p>
-                        <h2 className="text-lg font-bold text-white">
-                          Tu primera lección te toma {sessionMeta.duration}
-                        </h2>
-                        <p className="text-sm text-navy-300">
-                          Comienza por el principio: qué es el dinero y por qué Bitcoin importa.
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => navigate('/education/lesson/1')}
-                      className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-500 px-6 py-3 text-sm font-bold text-navy-950 transition-colors hover:bg-brand-400"
-                    >
-                      Empezar Lección 1 <ArrowRight size={16} aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            <div className="container mx-auto max-w-7xl px-6 pb-20 pt-14">
-              <div className="mb-12 max-w-4xl">
-                <h1 className="mb-4 font-heading text-4xl font-bold tracking-tight text-white md:text-5xl">
-                  Tu ruta
-                </h1>
-                <p className="max-w-2xl text-lg leading-relaxed text-navy-300">
-                  Sigue el plan de estudios estructurado. Desde conceptos fundamentales hasta
-                  estrategias de mercado avanzado.
-                </p>
+            {known && !pending && continueTarget && (
+              <LearningDesk
+                {...continuation}
+                completed={isLessonCompleted}
+                path={lessonPath(continueTarget.id, quiz ? null : place) + (quiz ? '#quiz' : '')}
+                review={<DailyReviewCard />}
+              />
+            )}
+            {known && !continueTarget && (
+              <div className="desk-wrap">
+                {entitlementsStatus === 'ready' && (
+                  <h2>
+                    {entitlements.courseTier === 'free'
+                      ? 'Completaste el nivel principiante'
+                      : 'Completaste las lecciones obligatorias'}
+                  </h2>
+                )}
+                <DailyReviewCard />
               </div>
-
+            )}
+            <div id="niveles" tabIndex={-1} className="desk-wrap desk-catalog">
+              <h2>Niveles del curso</h2>
               {levels.length === 0 && levelsError ? (
                 /* Fetch failed — offer a retry instead of an endless skeleton */
                 <div className="text-center max-w-md mx-auto bg-navy-900/50 p-8 rounded-3xl border border-white/10 mt-8">
@@ -609,7 +514,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
               ) : levels.length === 0 ? (
                 /* Skeleton loading state */
                 <div className="animate-pulse">
-                  <div className="grid lg:grid-cols-3 gap-10 mt-8">
+                  <div className="grid lg:grid-cols-3 gap-5 mt-6">
                     {[0, 1, 2].map((i) => (
                       <div
                         key={i}
@@ -652,7 +557,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                       <div className="w-14 h-14 bg-navy-900 rounded-2xl"></div>
                       <div className="w-48 h-8 bg-navy-900 rounded-lg"></div>
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-6">
                       {[...Array(10)].map((_, i) => (
                         <div
                           key={i}
@@ -667,7 +572,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                   </div>
                 </div>
               ) : (
-                <div className="grid lg:grid-cols-3 gap-10 mt-8">
+                <div className="grid lg:grid-cols-3 gap-5 mt-6">
                   {levels.map((level, index) => {
                     const isCompleted =
                       known && isLevelComplete(level.id as CourseLevelId, isLessonCompleted);
@@ -730,21 +635,21 @@ const EducationPage: React.FC<EducationPageProps> = () => {
             </div>
 
             {known && (
-              <div className="container max-w-7xl mx-auto px-6 py-24 border-y border-white/5">
-                <h2 className="text-3xl font-heading font-black text-white mb-12 flex items-center gap-4 tracking-tighter uppercase">
+              <div className="desk-wrap py-12 border-y border-white/5">
+                <h2 className="text-white mb-8 flex items-center gap-4">
                   <div className="p-3 rounded-2xl bg-navy-900 border border-white/5">
                     <Trophy size={32} className="text-brand-500" />
                   </div>
-                  Tus Logros
+                  Tus logros
                 </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-6">
                   {achievementDefinitions.map((def) => {
                     const unlocked = achievements.find((a) => a.id === def.id);
                     const Icon = ACHIEVEMENT_ICONS[def.icon] || Trophy;
                     return (
                       <div
                         key={def.id}
-                        className={`relative rounded-2xl p-6 text-center transition-all duration-500 group ${
+                        className={`relative rounded-2xl px-3 py-5 md:p-6 text-center transition-all duration-500 group ${
                           unlocked
                             ? 'bg-navy-900 border border-brand-500/20 shadow-[0_0_30px_rgba(245,158,11,0.08)]'
                             : 'bg-navy-950 border border-white/5 hover:border-white/10'
@@ -785,9 +690,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                           </div>
                         ) : (
                           <>
-                            <p className="text-[11px] text-navy-400 leading-tight">
-                              {def.description}
-                            </p>
+                            <p className="text-sm text-navy-400 leading-snug">{def.description}</p>
                             {def.progress &&
                               (() => {
                                 const {

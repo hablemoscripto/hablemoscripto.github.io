@@ -87,7 +87,7 @@ const LevelCard: React.FC<LevelCardProps> = ({
             )}
           </div>
 
-          {progressKnown && (
+          {progressKnown && completedCount > 0 && (
             <div className="relative flex h-12 w-12 items-center justify-center">
               <svg
                 className="h-full w-full -rotate-90 transform"
@@ -147,7 +147,7 @@ const LevelCard: React.FC<LevelCardProps> = ({
 
         <div className="mb-6 flex items-center justify-between rounded-xl border border-white/5 bg-navy-950/50 px-4 py-3">
           <span className="text-xs font-semibold text-navy-200">
-            {progressKnown
+            {progressKnown && completedCount > 0
               ? completedCount + ' / ' + lessonCount + ' completadas'
               : lessonCount + ' lecciones'}
           </span>

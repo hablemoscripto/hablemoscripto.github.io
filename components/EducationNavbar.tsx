@@ -1,6 +1,6 @@
 import { useProgress } from '../contexts/ProgressContext';
 import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, BarChart3, LogOut, BookOpen, Zap, Trophy, Search } from 'lucide-react';
+import { Menu, X, BarChart3, LogOut, Zap, Trophy, Search } from 'lucide-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import Logo from './ui/Logo';
 import { useGamification } from '../contexts/GamificationContext';
@@ -91,34 +91,24 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
 
   return (
     <nav className="sticky top-0 z-40 bg-navy-950 border-b border-white/5">
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-[1200px] mx-auto w-[92%]">
         <div className="flex items-center justify-between h-16">
           {/* Logo Area */}
           <div className="flex items-center gap-8">
-            <Logo size="sm" wordmarkClassName="hidden sm:inline" />
-
-            {/* Mini Context Badge */}
-            <div className="hidden md:flex items-center px-3 py-1 rounded-full bg-navy-900 border border-navy-800 text-xs font-medium text-navy-400">
-              <BookOpen size={12} className="mr-2" />
-              {currentView === 'lesson' ? 'Modo Aprendizaje' : 'Plataforma Educativa'}
-            </div>
+            <Logo size="sm" wordmarkClassName="hidden min-[360px]:inline" />
           </div>
 
           {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-6">
-            {/* Gamification Stats — streak in amber (flame), Nivel in white so the
-                two don't read as one amber block. */}
-            <div className="flex items-center gap-4 mr-4 border-r border-navy-800 pr-6">
-              <div className="flex items-center gap-2 text-amber-400" title="Racha de días">
-                <Zap size={18} className="fill-amber-400" />
-                <span className="font-bold">{streak}</span>
-              </div>
-              <div className="flex items-center gap-2 text-navy-100" title="Experiencia">
-                <Trophy size={18} className="text-brand-500" />
-                <span className="font-bold">{xp} XP</span>
-              </div>
-            </div>
-
+          <div className="hidden lg:flex items-center gap-5">
+            {status === 'ready' && (xp > 0 || streak > 0) && (
+              <button
+                className="text-sm font-medium text-navy-300 flex items-center gap-2 min-h-11"
+                onClick={onOpenProgress}
+              >
+                <Trophy size={16} aria-hidden />
+                {xp} XP · {streak} {streak === 1 ? 'día' : 'días'}
+              </button>
+            )}
             {onOpenSearch && (
               <button
                 onClick={onOpenSearch}
@@ -137,17 +127,8 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
               onClick={onOpenProgress}
               className="flex items-center gap-3 px-4 py-2 rounded-full bg-navy-900 border border-navy-800 hover:border-brand-500/30 transition-all group"
             >
-              <div className="flex flex-col items-end leading-none">
-                <span className="text-[10px] text-navy-400 uppercase tracking-wider">
-                  Progreso General
-                </span>
-                <span className="text-sm font-bold text-brand-500">
-                  {status === 'ready' ? globalProgress + '%' : '—'}
-                </span>
-              </div>
-              <div className="w-8 h-8 rounded-full bg-navy-800 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
-                <BarChart3 size={16} className="text-navy-300 group-hover:text-brand-500" />
-              </div>
+              <BarChart3 size={18} className="text-brand-400" aria-hidden />
+              <span className="text-sm font-medium">Mi progreso</span>
             </button>
 
             <div className="h-6 w-px bg-navy-800"></div>
@@ -180,24 +161,14 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
             </button>
           </div>
 
-          {/* Mobile: streak + level always visible — the habit signal can't live
-              only inside the hamburger on the audience's primary device. */}
-          <div className="flex lg:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center">
             <button
               onClick={onOpenProgress}
-              className="flex items-center gap-3 min-h-11 px-3 rounded-full bg-navy-900 border border-navy-800 text-sm"
-              aria-label={`Racha de ${streak} días, ${xp} XP. Ver mi progreso`}
+              className="grid place-items-center min-h-11 min-w-11"
+              aria-label="Mi progreso"
             >
-              <span className="flex items-center gap-1 text-amber-400">
-                <Zap size={15} className="fill-amber-400" aria-hidden="true" />
-                <span className="font-bold">{streak}</span>
-              </span>
-              <span className="flex items-center gap-1 text-navy-100">
-                <Trophy size={15} className="text-brand-500" aria-hidden="true" />
-                <span className="font-bold">{xp} XP</span>
-              </span>
+              <BarChart3 size={21} className="text-brand-400" aria-hidden />
             </button>
-
             {/* Mobile Toggle */}
             <button
               ref={mobileToggleRef}
@@ -215,11 +186,11 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
 
       {/* Course progress. Hidden on lesson pages so the reading bar is the
           single hairline under this nav. */}
-      {status === 'ready' && currentView !== 'lesson' && (
+      {status === 'ready' && globalProgress > 0 && currentView !== 'lesson' && (
         <div className="h-0.5 bg-navy-900 w-full">
           <div
             className="h-full bg-gradient-to-r from-brand-500 to-brand-400 shadow-[0_0_10px_rgba(245,158,11,0.5)] transition-all duration-1000 ease-out"
-            style={{ width: `${status === 'ready' ? globalProgress + '%' : '—'}` }}
+            style={{ width: globalProgress + '%' }}
           ></div>
         </div>
       )}
@@ -264,7 +235,10 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
               </button>
             )}
             <button
-              onClick={onOpenProgress}
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                onOpenProgress();
+              }}
               className="w-full flex items-center justify-between p-3 rounded-lg bg-navy-800 text-left"
             >
               <span className="text-navy-300">Mi Progreso</span>
