@@ -30,10 +30,8 @@ import {
   getSequentialPredecessor,
   getFirstIncompletePrerequisite,
   getLevelForLesson,
-  getBeginnerLessonIds,
-  getIntermediateLessonIds,
-  getAllLessonsOrdered,
-  isLevelComplete,
+  courseProgress,
+  isOptionalLesson,
 } from '../utils/courseUtils';
 import ProgressSheet from './ui/ProgressSheet';
 import { INTERMEDIATE_LEVEL, ADVANCED_LEVEL } from '../data/levels';
@@ -119,12 +117,10 @@ const LessonView: React.FC = () => {
     isLessonCompleted
   );
 
-  const allLessonsOrdered = getAllLessonsOrdered();
-  const globalCompleted = allLessonsOrdered.filter((l) => isLessonCompleted(l.id)).length;
-  const globalProgress = allLessonsOrdered.length
-    ? Math.round((globalCompleted / allLessonsOrdered.length) * 100)
-    : 0;
-
+  const summary = courseProgress(progressStatus === 'ready' ? isLessonCompleted : null);
+  const globalProgress = summary.main.percent ?? 0;
+  const elective = isOptionalLesson(id);
+  const [newMilestone, setNewMilestone] = useState(false);
   // Image lightbox state
   const [lightboxImage, setLightboxImage] = useState<{ src: string; alt: string } | null>(null);
 
@@ -254,6 +250,7 @@ const LessonView: React.FC = () => {
     setActiveSection(0);
     setShowQuiz(false);
     setQuizPassed(false);
+    setNewMilestone(false);
   }, [id, quizStorageKey]);
 
   useEffect(() => {
@@ -447,6 +444,12 @@ const LessonView: React.FC = () => {
     intermediate: 'Nivel Intermedio',
     advanced: 'Nivel Avanzado',
   };
+  if (lessonLevel !== 'beginner' && entitlementsLoading)
+    return classroomChrome(
+      <main id="contenido" className="p-8">
+        <p role="status">Verificando tu acceso…</p>
+      </main>
+    );
   if (entitlementsStatus === 'unknown' && !canAccessLevel(entitlements, lessonLevel)) {
     return classroomChrome(<AccessUnconfirmed onRetry={() => void refreshEntitlements()} />);
   }
@@ -456,29 +459,15 @@ const LessonView: React.FC = () => {
     !entitlementsLoading &&
     !canAccessLevel(entitlements, lessonLevel)
   ) {
-    // Celebrate-then-offer: when the visitor just finished every lesson of
-    // the previous level, this paywall is their graduation moment, not a
-    // generic lock screen.
-    const prevLevelIds =
-      lessonLevel === 'intermediate'
-        ? getBeginnerLessonIds()
-        : lessonLevel === 'advanced'
-          ? getIntermediateLessonIds()
-          : [];
-    const graduated =
-      !loading && prevLevelIds.length > 0 && prevLevelIds.every((lid) => isLessonCompleted(lid));
+    const previous = summary.levels[summary.levels.indexOf(summary.level(lessonLevel)) - 1];
     const targetLevel = lessonLevel === 'advanced' ? ADVANCED_LEVEL : INTERMEDIATE_LEVEL;
     return classroomChrome(
       <UpgradePaywall
         levelTitle={LEVEL_TITLES[lessonLevel] ?? 'Este nivel'}
         teaser={targetLevel.modules.map((m) => m.title)}
         completedContext={
-          graduated
-            ? {
-                completedLevelTitle:
-                  lessonLevel === 'advanced' ? LEVEL_TITLES.intermediate : LEVEL_TITLES.beginner,
-                lessonsCompleted: prevLevelIds.length,
-              }
+          previous?.eligible
+            ? { completedLevelTitle: previous.data.title, lessonsCompleted: previous.main.total }
             : undefined
         }
         onUpgrade={() => navigate('/education?upgrade=inversor')}
@@ -554,6 +543,12 @@ const LessonView: React.FC = () => {
     );
   }
 
+  if (loading)
+    return classroomChrome(
+      <main id="contenido" className="p-8">
+        <p role="status">Consultando tu avance…</p>
+      </main>
+    );
   if (lessonLoading) {
     return classroomChrome(
       <main
@@ -664,6 +659,12 @@ const LessonView: React.FC = () => {
     );
   }
 
+  const lessonPosition =
+    summary
+      .level(lessonLevel)
+      .modules.filter((m) => !!m.optional === elective)
+      .flatMap((m) => m.lessons)
+      .findIndex((l) => l.id === id) + 1;
   const isCompleted = isLessonCompleted(id);
   const outlineItems = lesson.sections
     .map((section, idx) => ({ id: sectionHeadingId(idx), title: section.title }))
@@ -680,14 +681,16 @@ const LessonView: React.FC = () => {
     return outlineItems[0] ?? null;
   })();
 
-  // Did finishing this lesson complete the whole level? (Sequential locking
-  // guarantees the others are done.) Drives the in-flow certificate moment.
-  const levelJustCompleted = quizPassed && isLevelComplete(lessonLevel, isLessonCompleted);
+  const levelJustCompleted = newMilestone && summary.level(lessonLevel).eligible;
+  const mapPath = '/education/' + lessonLevel;
   const studentName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Estudiante';
 
   const handleQuizComplete = async (score: number): Promise<boolean> => {
     const saved = await markLessonComplete(id, score);
-    if (saved) setQuizPassed(true);
+    if (saved) {
+      setNewMilestone(!elective && !isCompleted && !summary.level(lessonLevel).eligible);
+      setQuizPassed(true);
+    }
     return saved;
   };
 
@@ -695,7 +698,7 @@ const LessonView: React.FC = () => {
     if (nextLesson) {
       navigate(`/education/lesson/${nextLesson.id}`);
     } else {
-      navigate('/education');
+      navigate(elective ? mapPath + '#opcional' : '/education');
     }
   };
 
@@ -769,7 +772,7 @@ const LessonView: React.FC = () => {
         >
           <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
             <button
-              onClick={() => navigate(`/education/${getLevelForLesson(id)}`)}
+              onClick={() => navigate(mapPath + '#leccion-' + id)}
               className="flex items-center justify-center gap-1 px-3 min-h-[44px] shrink-0 text-navy-400 hover:text-white hover:bg-navy-800 rounded-lg transition-colors"
             >
               <ChevronLeft size={18} aria-hidden="true" />
@@ -778,12 +781,12 @@ const LessonView: React.FC = () => {
 
             {isFocusMode ? (
               <h1 className="font-medium text-navy-200 truncate min-w-0 flex-1 text-center text-sm sm:text-base">
-                <span className="hidden sm:inline">{lesson.number?.split(' ')[0] || id}. </span>
+                <span className="hidden sm:inline">{lessonPosition}. </span>
                 {lesson.title}
               </h1>
             ) : (
               <span className="font-medium text-navy-200 truncate min-w-0 flex-1 text-center text-sm sm:text-base">
-                <span className="hidden sm:inline">{lesson.number?.split(' ')[0] || id}. </span>
+                <span className="hidden sm:inline">{lessonPosition}. </span>
                 {lesson.title}
               </span>
             )}
@@ -814,12 +817,20 @@ const LessonView: React.FC = () => {
           </div>
         </nav>
 
+        {elective && (
+          <div className="mx-auto max-w-5xl px-4 py-2 text-sm text-navy-200">
+            Contenido opcional · No se requiere para el certificado.{' '}
+            <button onClick={() => navigate(mapPath)} className="min-h-11 underline text-brand-300">
+              Volver a la ruta principal
+            </button>
+          </div>
+        )}
         {!isFocusMode && (
           <section className="bg-navy-900 border-b border-white/5 py-5 md:py-12">
             <div className="container max-w-7xl mx-auto px-6">
               <div className="hidden md:flex items-center gap-2 text-sm text-brand-500 font-bold uppercase tracking-wider mb-4">
                 <span className="px-2 py-1 bg-brand-500/10 rounded border border-brand-500/20">
-                  Lección {lesson.number?.split(' ')[0] || id}
+                  {elective ? 'Contenido opcional' : 'Ruta principal'} · Lección {lessonPosition}
                 </span>
               </div>
               <h1 className="text-2xl md:text-5xl font-heading font-bold text-white mb-3 md:mb-6 leading-tight">
@@ -1000,8 +1011,7 @@ const LessonView: React.FC = () => {
                           Completaste el {LEVEL_TITLES[lessonLevel] ?? 'nivel'}
                         </div>
                         <p className="text-navy-200 text-sm max-w-sm">
-                          Terminaste todas las lecciones de este nivel. Reclama tu certificado y
-                          compártelo.
+                          Completaste la ruta principal. Ya puedes ver tu certificado.
                         </p>
                         <div className="flex flex-col sm:flex-row gap-3">
                           <button
@@ -1030,13 +1040,18 @@ const LessonView: React.FC = () => {
                       <div className="inline-flex flex-col items-center gap-3 p-6 rounded-2xl bg-green-500/10 border border-green-500/20">
                         <div className="flex items-center gap-2 text-green-400 text-sm font-bold">
                           <CheckCircle size={18} aria-hidden="true" />
-                          ¡Lección completada! +100 XP
+                          {elective ? 'Lección opcional completada' : 'Lección completada'}
                         </div>
                         <button
                           onClick={handleNextLesson}
                           className="px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-400 hover:to-emerald-400 text-white font-bold rounded-xl transition-all shadow-lg shadow-green-500/20 inline-flex items-center gap-2 hover:scale-105 active:scale-[0.98]"
                         >
-                          Siguiente Lección <ArrowRight size={20} />
+                          {nextLesson
+                            ? 'Siguiente lección'
+                            : elective
+                              ? 'Volver al contenido opcional'
+                              : 'Volver a mi aula'}{' '}
+                          <ArrowRight size={20} />
                         </button>
                       </div>
                     </div>
@@ -1047,6 +1062,14 @@ const LessonView: React.FC = () => {
 
             {/* Bottom Lesson Navigation */}
             <div className="mt-12 pt-8 border-t border-white/10">
+              {elective && (
+                <button
+                  className="text-amber-300 underline min-h-11 mb-4"
+                  onClick={() => navigate(mapPath)}
+                >
+                  Volver a la ruta principal
+                </button>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Previous Lesson Card */}
                 {prevLesson ? (

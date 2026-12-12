@@ -1,16 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Check, Clock3, LockKeyhole, ListTree } from 'lucide-react';
-import { BEGINNER_LEVEL, INTERMEDIATE_LEVEL, ADVANCED_LEVEL } from '../../data/levels';
-import { getLevelForLesson, isSequentiallyLocked } from '../../utils/courseUtils';
+
+import { courseProgress, getLevelForLesson, isSequentiallyLocked } from '../../utils/courseUtils';
 import type { useContinuation } from '../../hooks/useContinuation';
 import LessonPlate from './LessonPlate';
 import './learningDesk.css';
 
-const levels = {
-  beginner: BEGINNER_LEVEL,
-  intermediate: INTERMEDIATE_LEVEL,
-  advanced: ADVANCED_LEVEL,
-};
 const prompts: Record<number, string> = {
   1: '¿Cómo comprarías unas sandalias si solo tuvieras pescado y el zapatero quisiera trigo?',
   2: 'Si tu sueldo aumenta, ¿cómo sabes si ahora puedes comprar más?',
@@ -32,11 +27,19 @@ export default function LearningDesk({
   review,
 }: Props) {
   if (!lesson || !target) return null;
-  const level = levels[getLevelForLesson(lesson.id)];
-  const lessons = level.modules.flatMap((m) => m.lessons);
+  const {
+    main,
+    optional,
+    data: level,
+  } = courseProgress(completed).level(getLevelForLesson(lesson.id));
+
   const module = level.modules.find((m) => m.lessons.some((l) => l.id === lesson.id))!;
-  const number = (id: number) => lessons.findIndex((l) => l.id === id) + 1;
-  const count = lessons.filter((l) => completed(l.id)).length;
+  const branch = level.modules
+    .filter((m) => !!m.optional === !!module.optional)
+    .flatMap((m) => m.lessons);
+  const number = (id: number) => branch.findIndex((l) => l.id === id) + 1;
+
+  const count = main.done ?? 0;
   const label = quiz
     ? 'Quiz en curso'
     : target.resuming
@@ -54,7 +57,10 @@ export default function LearningDesk({
       <section aria-labelledby="current-title" className="current-lesson">
         <LessonPlate id={lesson.id} icon={module.icon} />
         <div className="lesson-copy">
-          <p className="desk-eyebrow">{label}</p>
+          <p className="desk-eyebrow">
+            {label}
+            {module.optional ? ' · Contenido opcional' : ''}
+          </p>
           <h2 id="current-title">{lesson.id === 1 ? 'Breve historia del dinero' : lesson.title}</h2>
           {quiz ? (
             <div className="lesson-question">
@@ -111,15 +117,18 @@ export default function LearningDesk({
         <div className="outline-heading">
           <h2>{level.title.replace('Nivel ', '')}</h2>
           <span>
-            {count
-              ? count + ' de ' + lessons.length + ' completadas'
-              : lessons.length + ' lecciones'}
+            Ruta principal · {count} de {main.total}
           </span>
         </div>
         {count > 0 && (
           <div className="route-track">
-            <div style={{ width: (100 * count) / lessons.length + '%' }} />
+            <div style={{ width: main.percent + '%' }} />
           </div>
+        )}
+        {optional.total > 0 && (
+          <p className="text-sm text-navy-300 mt-2">
+            Contenido opcional · {optional.done} de {optional.total}
+          </p>
         )}
         <p className="module-name">{module.title}</p>
         <ol>
@@ -154,7 +163,7 @@ export default function LearningDesk({
         </ol>
         <Link className="desk-text" to={'/education/' + level.id}>
           <ListTree size={18} aria-hidden />
-          Ver el temario completo
+          {module.optional ? 'Volver a la ruta principal' : 'Ver el temario completo'}
           <ArrowRight size={16} aria-hidden />
         </Link>
       </aside>

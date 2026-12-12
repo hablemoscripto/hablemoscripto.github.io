@@ -194,7 +194,7 @@ const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'halfway',
     title: 'Medio Camino',
-    description: 'Alcanza el 50% del curso',
+    description: 'Alcanza el 50% del catálogo',
     icon: 'Flag',
     condition: (d) => d.progressPercentage >= 50,
     progress: (d) => ({ current: d.progressPercentage, target: 50, suffix: '%' }),
@@ -218,8 +218,8 @@ const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   },
   {
     id: 'intermediate_complete',
-    title: 'Analista Certificado',
-    description: 'Completa todas las lecciones de Intermedio',
+    title: 'Analista integral',
+    description: 'Completa Intermedio con todo su contenido opcional',
     icon: 'TrendingUp',
     condition: (d) => {
       const ids = getIntermediateLessonIds();
@@ -236,7 +236,7 @@ const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'advanced_complete',
     title: 'Experto Cripto',
-    description: 'Completa todas las lecciones de Avanzado',
+    description: 'Completa Avanzado con todo su contenido opcional',
     icon: 'Crown',
     condition: (d) => {
       const ids = getAdvancedLessonIds();
@@ -253,7 +253,7 @@ const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: 'all_complete',
     title: 'Maestro Absoluto',
-    description: 'Completa todas las lecciones del curso',
+    description: 'Completa todas las lecciones del catálogo',
     icon: 'Gem',
     condition: (d) => d.totalLessons > 0 && d.completedCount === d.totalLessons,
     progress: (d) => ({ current: d.completedCount, target: d.totalLessons }),

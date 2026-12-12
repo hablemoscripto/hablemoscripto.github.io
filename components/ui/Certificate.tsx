@@ -124,6 +124,7 @@ const Certificate: React.FC<CertificateProps> = ({
   };
 
   useEffect(() => {
+    const trigger = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -147,8 +148,11 @@ const Certificate: React.FC<CertificateProps> = ({
     };
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
-    requestAnimationFrame(() => closeButtonRef.current?.focus());
+    const frame = requestAnimationFrame(() => closeButtonRef.current?.focus());
     return () => {
+      cancelAnimationFrame(frame);
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus({ preventScroll: true });
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -326,7 +330,9 @@ const Certificate: React.FC<CertificateProps> = ({
             <div className="mx-auto flex max-w-md flex-col items-center justify-between gap-5 sm:flex-row sm:items-end">
               <div className="text-center">
                 <p className="text-white font-semibold text-sm">{date}</p>
-                <p className="text-navy-400 text-xs uppercase tracking-widest mt-1">Fecha</p>
+                <p className="text-navy-400 text-xs uppercase tracking-widest mt-1">
+                  Fecha de consulta
+                </p>
               </div>
 
               <div

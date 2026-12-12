@@ -72,9 +72,15 @@ export default function LevelDetail({ levelData }: { levelData: LevelData }) {
   const catalog = getAllLessonsOrdered();
   const route = (lessonId: number) =>
     lessonId === current?.id ? resume.path : '/education/lesson/' + lessonId;
-  const remember = (lessonId: number) => {
+  const remember = (event: React.MouseEvent, lessonId: number) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0)
+      return;
     // Keep the origin in this history entry for browser Back, including elective rows.
-    window.history.replaceState(window.history.state, '', '#leccion-' + lessonId);
+    try {
+      window.history.replaceState(window.history.state, '', '#leccion-' + lessonId);
+    } catch {
+      // Browsers may limit history updates. The explicit reader return still works.
+    }
   };
   const group = (elective: boolean) =>
     modules.map((m, i) => {
@@ -83,6 +89,11 @@ export default function LevelDetail({ levelData }: { levelData: LevelData }) {
       const open =
         expanded[m.id] ??
         (m.lessons.some((l) => l.id === focusId) || (!focusId && known && selected));
+      const lockedBy = (lessonId: number) => {
+        const prev = getSequentialPredecessor(lessonId);
+        return known && !done(lessonId) && prev !== null && !done(prev) ? prev : null;
+      };
+      const firstLocked = m.lessons.find((l) => lockedBy(l.id) !== null);
       const label = m.title.replace(/ \(opcional\)$/i, '');
       return (
         <section className="syllabus-module" key={m.id}>
@@ -107,7 +118,8 @@ export default function LevelDetail({ levelData }: { levelData: LevelData }) {
                 {known
                   ? m.progress.done + ' de ' + m.progress.total
                   : m.progress.total + (m.progress.total === 1 ? ' lección' : ' lecciones')}{' '}
-                · {m.minutes} min
+                · {m.minutes >= 60 ? Math.floor(m.minutes / 60) + ' h ' : ''}
+                {m.minutes % 60 > 0 ? (m.minutes % 60) + ' min' : ''}
               </span>
               <ChevronDown size={20} aria-hidden />
             </button>
@@ -115,18 +127,18 @@ export default function LevelDetail({ levelData }: { levelData: LevelData }) {
           <ol id={'modulo-' + m.id} hidden={!open}>
             {m.lessons.map((l) => {
               const complete = known && done(l.id);
-              const prev = getSequentialPredecessor(l.id);
-              const locked = known && !complete && prev !== null && !done(prev);
-              const action = locked ? getFirstIncompletePrerequisite(l.id, done) : null;
+              const prev = lockedBy(l.id);
+              const locked = prev !== null;
+              const action = l === firstLocked ? getFirstIncompletePrerequisite(l.id, done) : null;
               const selected = known && active?.id === l.id;
               const state = complete
                 ? 'Completada'
                 : locked
                   ? 'Bloqueada'
                   : selected
-                    ? resume.quiz
+                    ? current && resume.quiz
                       ? 'Quiz en curso'
-                      : resume.target?.resuming
+                      : current && resume.target?.resuming
                         ? 'En curso'
                         : 'Siguiente'
                     : 'Disponible';
@@ -142,7 +154,7 @@ export default function LevelDetail({ levelData }: { levelData: LevelData }) {
                       {elective && ' · Opcional'}
                     </small>
                     {selected && <span className="row-outcome">{l.description}</span>}
-                    {locked && (
+                    {locked && !action && (
                       <small>
                         Primero completa «{catalog.find((item) => item.id === prev)?.title}».
                       </small>
@@ -163,7 +175,7 @@ export default function LevelDetail({ levelData }: { levelData: LevelData }) {
                     <Link
                       id={'leccion-' + l.id}
                       to={route(l.id)}
-                      onClick={() => remember(l.id)}
+                      onClick={(event) => remember(event, l.id)}
                       aria-current={selected ? 'step' : undefined}
                     >
                       {row}
@@ -172,7 +184,7 @@ export default function LevelDetail({ levelData }: { levelData: LevelData }) {
                   )}
                   {action && (
                     <Link className="blocker-link" to={'/education/lesson/' + action.id}>
-                      Ir a {action.title}
+                      Primero completa «{action.title}»
                     </Link>
                   )}
                 </li>
@@ -265,7 +277,11 @@ export default function LevelDetail({ levelData }: { levelData: LevelData }) {
                   <div className="map-actions">
                     {eligible ? (
                       <>
-                        <button className="desk-start" onClick={() => setCertificate(true)}>
+                        <button
+                          id="certificado"
+                          className="desk-start"
+                          onClick={() => setCertificate(true)}
+                        >
                           <Award size={19} aria-hidden /> Ver certificado
                         </button>
                         {next && allowed(next.id) && (
@@ -284,7 +300,7 @@ export default function LevelDetail({ levelData }: { levelData: LevelData }) {
                         <Link
                           className="desk-start"
                           to={route(first.id)}
-                          onClick={() => remember(first.id)}
+                          onClick={(event) => remember(event, first.id)}
                         >
                           {first.id === current?.id && resume.quiz
                             ? 'Retomar el quiz'

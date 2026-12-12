@@ -32,16 +32,10 @@ import MentoriaModal from './MentoriaModal';
 import LessonPlate from './education/LessonPlate';
 import DailyReviewCard from './education/DailyReviewCard';
 import { useNavigate, Outlet, useLocation, useSearchParams } from 'react-router-dom';
-import { ADVANCED_LEVEL, BEGINNER_LEVEL, INTERMEDIATE_LEVEL } from '../data/levels';
+
 import { useAuth } from '../contexts/AuthContext';
 import { useEntitlements } from '../contexts/EntitlementsContext';
-import {
-  getAllLessonsOrdered,
-  getCoreLessonIdsForLevel,
-  courseProgress,
-  isLevelComplete,
-  type CourseLevelId,
-} from '../utils/courseUtils';
+import { getAllLessonsOrdered, courseProgress } from '../utils/courseUtils';
 import { useContinuation } from '../hooks/useContinuation';
 import {
   getUserEntitlements,
@@ -86,9 +80,18 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   // Pricing / payment state
   const [selectedPlan, setSelectedPlan] = useState<'inversor' | 'experto' | null>(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  // Set when a charge was approved in the widget but the target rank never
-  // landed. Keeps the reference on screen instead of going quiet.
-  const [upgradeHold, setUpgradeHold] = useState<{ reference: string; rank: number } | null>(null);
+  // Suppress duplicate purchase actions while this account awaits confirmation.
+  const [pendingUpgrade, setUpgradeHold] = useState<{
+    owner: string;
+    reference: string;
+    rank: number;
+  } | null>(null);
+  const upgradeHold =
+    pendingUpgrade &&
+    pendingUpgrade.owner === user?.id &&
+    courseTierRank(entitlements.courseTier) < pendingUpgrade.rank
+      ? pendingUpgrade
+      : null;
 
   // After a successful Wompi payment the webhook grants premium server-side and
   // asynchronously, so the first entitlements read can still be stale. Stop
@@ -96,10 +99,8 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   // buying Experto must not stop at the tier they already hold.
   const pollEntitlementsUntilUpgraded = useCallback(
     async (reference: string, targetRank: number) => {
-      if (!user?.id) {
-        setUpgradeHold({ reference, rank: targetRank });
-        return;
-      }
+      if (!user?.id) return;
+      setUpgradeHold({ owner: user.id, reference, rank: targetRank });
       const delays = [1000, 2000, 3000, 5000, 5000, 8000];
       for (const delay of delays) {
         await new Promise((resolve) => setTimeout(resolve, delay));
@@ -115,7 +116,6 @@ const EducationPage: React.FC<EducationPageProps> = () => {
         }
       }
       await refreshEntitlements();
-      setUpgradeHold({ reference, rank: targetRank });
     },
     [refreshEntitlements, user]
   );
@@ -142,19 +142,23 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   // payment modal on the matching plan, then clears the param. Wait until
   // entitlements are known: unknown must not open checkout, and a rank the
   // account already holds must not open it either.
+  const upgrade = searchParams.get('upgrade');
+  const requestedPlan = upgrade === 'inversor' || upgrade === 'experto' ? upgrade : null;
+  const [handledEntry, setHandledEntry] = useState<string | null>(null);
+  if (requestedPlan && entitlementsStatus === 'ready' && handledEntry !== location.key) {
+    setHandledEntry(location.key);
+    const needed = requestedPlan === 'experto' ? 2 : 1;
+    if (!upgradeHold && courseTierRank(entitlements.courseTier) < needed) {
+      setSelectedPlan(requestedPlan);
+      setShowPaymentModal(true);
+    }
+  }
   useEffect(() => {
-    const upgrade = searchParams.get('upgrade');
-    if (upgrade !== 'inversor' && upgrade !== 'experto') return;
-    if (entitlementsStatus !== 'ready') return;
-    const needed = upgrade === 'experto' ? 2 : 1;
+    if (!requestedPlan || handledEntry !== location.key) return;
     const next = new URLSearchParams(searchParams);
     next.delete('upgrade');
     setSearchParams(next, { replace: true });
-    if (courseTierRank(entitlements.courseTier) >= needed) return;
-
-    setSelectedPlan(upgrade);
-    setShowPaymentModal(true);
-  }, [searchParams, setSearchParams, entitlementsStatus, entitlements.courseTier]);
+  }, [handledEntry, location.key, requestedPlan, searchParams, setSearchParams]);
 
   const {
     progress: supabaseProgress,
@@ -212,12 +216,14 @@ const EducationPage: React.FC<EducationPageProps> = () => {
 
   const certificateLevel =
     known && !continueTarget && entitlementsStatus === 'ready'
-      ? [ADVANCED_LEVEL, INTERMEDIATE_LEVEL, BEGINNER_LEVEL].find(
-          (level) =>
-            canAccessLevel(entitlements, level.id) &&
-            isLevelComplete(level.id as CourseLevelId, isLessonCompleted)
-        )
+      ? [...summary.levels]
+          .reverse()
+          .find((level) => level.eligible && canAccessLevel(entitlements, level.id))
       : undefined;
+  const nextExtra = summary.levels.find(
+    (level) =>
+      level.optional.total && !level.optional.complete && canAccessLevel(entitlements, level.id)
+  );
   const isDashboard = /^\/education\/?$/.test(location.pathname);
 
   return (
@@ -269,7 +275,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
         </div>
       )}
       {/* Certificate Modal */}
-      {activeCertificate && (
+      {activeCertificate && summary.level(activeCertificate.variant).eligible && (
         <Certificate
           studentName={user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Estudiante'}
           courseName={activeCertificate.title}
@@ -381,11 +387,10 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                     <LessonPlate icon={Award} id={0} />
                     <div className="lesson-copy">
                       <p className="desk-eyebrow">Nivel completado</p>
-                      <h2>{certificateLevel.title}</h2>
+                      <h2>{certificateLevel.data.title}</h2>
                       <p className="lesson-question">
-                        Completaste las{' '}
-                        {getCoreLessonIdsForLevel(certificateLevel.id as CourseLevelId).length}{' '}
-                        lecciones de la ruta principal de este nivel.{' '}
+                        Completaste las {certificateLevel.main.total} lecciones de la ruta principal
+                        de este nivel.{' '}
                         {summary.catalog.complete
                           ? 'Catálogo completo · ' + summary.catalog.total + ' lecciones.'
                           : summary.main.complete
@@ -400,7 +405,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                         <button
                           className="desk-start"
                           onClick={() =>
-                            handleClaimCertificate(certificateLevel.id, certificateLevel.title)
+                            handleClaimCertificate(certificateLevel.id, certificateLevel.data.title)
                           }
                         >
                           <Award size={20} aria-hidden />
@@ -412,6 +417,14 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                         >
                           Repasar el nivel
                         </button>
+                        {summary.main.complete && nextExtra && (
+                          <button
+                            className="desk-text"
+                            onClick={() => navigate('/education/' + nextExtra.id + '#opcional')}
+                          >
+                            Explorar contenido opcional
+                          </button>
+                        )}
                       </div>
                     </div>
                   </section>
@@ -553,6 +566,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                 they have started (3+ completions) or already hold a paid tier.
                 Unlock buttons on locked cards still open PaymentModal. */}
             {entitlementsStatus === 'ready' &&
+              !upgradeHold &&
               entitlements.courseTier !== 'experto' &&
               (entitlements.courseTier !== 'free' || totalCompletedLessons >= 3) && (
                 <PricingSection

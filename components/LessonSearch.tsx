@@ -1,14 +1,19 @@
 import { useAuth } from '../contexts/AuthContext';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { Search, Clock, ChevronRight, BookOpen, Lock } from 'lucide-react';
+import { Search, ChevronRight, BookOpen, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Modal } from './ui/Modal';
-import { BEGINNER_LEVEL, INTERMEDIATE_LEVEL, ADVANCED_LEVEL } from '../data/levels';
+
 import type { LevelData } from '../data/courseData';
 import { useProgress } from '../contexts/ProgressContext';
 import { useEntitlements } from '../contexts/EntitlementsContext';
 import { canAccessLevel } from '../services/paymentService';
-import { getFirstIncompletePrerequisite, isSequentiallyLocked } from '../utils/courseUtils';
+import {
+  isOptionalLesson,
+  courseLevels,
+  getFirstIncompletePrerequisite,
+  isSequentiallyLocked,
+} from '../utils/courseUtils';
 import { useContinuation } from '../hooks/useContinuation';
 
 interface SearchResult {
@@ -26,12 +31,6 @@ interface LessonSearchProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-const LEVEL_COLORS: Record<string, string> = {
-  beginner: 'bg-brand-500/20 text-brand-400 border-brand-500/30',
-  intermediate: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-  advanced: 'bg-brand-300/20 text-brand-300 border-brand-300/40',
-};
 
 const LEVEL_LABELS: Record<string, string> = {
   beginner: 'Principiante',
@@ -74,19 +73,12 @@ export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchP
   const navigate = useNavigate();
   const { user } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [detail, setDetail] = useState<number | null>(null);
   const resultListRef = useRef<HTMLDivElement>(null);
-  const { isLessonCompleted, status } = useProgress();
-  const { entitlements, status: entitlementsStatus } = useEntitlements();
+  const { isLessonCompleted, status, stale, reload } = useProgress();
+  const { entitlements, status: entitlementsStatus, refresh } = useEntitlements();
 
-  const allLessons = useMemo(() => {
-    const index = buildSearchIndex([
-      { data: BEGINNER_LEVEL, id: 'beginner' },
-      { data: INTERMEDIATE_LEVEL, id: 'intermediate' },
-      { data: ADVANCED_LEVEL, id: 'advanced' },
-    ]);
-    return index;
-  }, []);
-
+  const allLessons = useMemo(() => buildSearchIndex(courseLevels), []);
   const results = useMemo(() => {
     if (!query.trim()) return [];
 
@@ -122,15 +114,10 @@ export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchP
 
   const onClose = useCallback(() => {
     setQuery('');
+    setDetail(null);
     setSelectedIndex(0);
     dismiss();
   }, [dismiss]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const frame = requestAnimationFrame(() => inputRef.current?.focus());
-    return () => cancelAnimationFrame(frame);
-  }, [isOpen]);
 
   // Keep selected item in view
   useEffect(() => {
@@ -141,14 +128,34 @@ export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchP
     }
   }, [selectedIndex]);
 
-  const handleSelect = useCallback(
-    (lessonId: number) => {
-      if (isSequentiallyLocked(lessonId, isLessonCompleted)) return;
-      onClose();
-      navigate(`/education/lesson/${lessonId}`);
-    },
-    [navigate, onClose, isLessonCompleted]
-  );
+  const known = status === 'ready';
+  const describe = (r: SearchResult) => {
+    const paid = r.levelId !== 'beginner';
+    const checking = paid && entitlementsStatus !== 'ready';
+    const restricted = paid && !checking && !canAccessLevel(entitlements, r.levelId);
+    const blocker =
+      known && isSequentiallyLocked(r.lessonId, isLessonCompleted)
+        ? getFirstIncompletePrerequisite(r.lessonId, isLessonCompleted)
+        : null;
+    return { checking, restricted, blocker };
+  };
+  const visit = (id: number) => {
+    onClose();
+    navigate('/education/lesson/' + id);
+  };
+  const handleSelect = (r: SearchResult) => {
+    const { checking, restricted, blocker } = describe(r);
+    if (!known || checking || restricted || blocker) {
+      setDetail(r.lessonId);
+      return;
+    }
+    visit(r.lessonId);
+  };
+  const chosen = enrichedResults.find((r) => r.lessonId === detail);
+  const reason = chosen && describe(chosen);
+  useEffect(() => {
+    if (detail !== null) document.getElementById('search-detail')?.focus();
+  }, [detail]);
 
   const {
     target: continueTarget,
@@ -165,6 +172,7 @@ export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchP
   );
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (chosen || !enrichedResults.length) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelectedIndex((i) => Math.min(i + 1, enrichedResults.length - 1));
@@ -173,7 +181,7 @@ export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchP
       setSelectedIndex((i) => Math.max(i - 1, 0));
     } else if (e.key === 'Enter' && enrichedResults[selectedIndex]) {
       e.preventDefault();
-      handleSelect(enrichedResults[selectedIndex].lessonId);
+      handleSelect(enrichedResults[selectedIndex]);
     }
   };
 
@@ -181,51 +189,134 @@ export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchP
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      immediate
       ariaLabel="Buscar lecciones"
       maxWidth="max-w-lg"
       showCloseButton={false}
     >
       {/* Search Input */}
-      <div className="relative" onKeyDown={handleKeyDown}>
-        <Search
-          size={20}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-navy-400"
-          aria-hidden="true"
-        />
-        <input
-          ref={inputRef}
-          type="text"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setSelectedIndex(0);
-          }}
-          placeholder="Buscar lecciones por tema, nivel o módulo..."
-          aria-label="Buscar lecciones"
-          aria-activedescendant={
-            enrichedResults[selectedIndex]
-              ? `search-result-${enrichedResults[selectedIndex].lessonId}`
-              : undefined
-          }
-          role="combobox"
-          aria-expanded="true"
-          aria-controls="search-results"
-          aria-owns="search-results"
-          aria-autocomplete="list"
-          className="w-full bg-navy-800 border border-navy-600 rounded-xl py-3 pl-11 pr-4 text-white placeholder-navy-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all text-sm"
-        />
-        <kbd className="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] text-navy-400 bg-navy-700 rounded border border-navy-600">
-          ESC
-        </kbd>
-      </div>
+      <div className="flex items-center gap-1">
+        <div className="relative min-w-0 flex-1" onKeyDown={handleKeyDown}>
+          <Search
+            size={20}
+            className="absolute left-[10px] top-1/2 -translate-y-1/2 text-navy-400"
+            aria-hidden="true"
+          />
+          <input
+            ref={inputRef}
+            data-initial-focus
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setDetail(null);
+              setSelectedIndex(0);
+            }}
+            placeholder="Buscar lecciones"
+            aria-label="Buscar lecciones"
+            aria-activedescendant={
+              !chosen && enrichedResults[selectedIndex]
+                ? `search-result-${enrichedResults[selectedIndex].lessonId}`
+                : undefined
+            }
+            role="combobox"
+            aria-expanded={!chosen}
+            aria-controls="search-results"
+            aria-owns="search-results"
+            aria-autocomplete="list"
+            className="w-full bg-navy-800 border border-navy-600 rounded-xl py-[12px] pl-[36px] pr-[8px] sm:pr-14 text-white placeholder-navy-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all text-sm"
+          />
+          <kbd className="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] text-navy-400 bg-navy-700 rounded border border-navy-600">
+            ESC
+          </kbd>
+        </div>
 
+        <button
+          className="min-w-[44px] min-h-[44px] grid place-items-center"
+          aria-label="Cerrar búsqueda"
+          onClick={onClose}
+        >
+          <X size={20} />
+        </button>
+      </div>
+      {stale && <p role="status">Último avance confirmado</p>}
+      {!known && (
+        <p role="status" className="pt-3 text-sm">
+          {status === 'loading' ? (
+            'Consultando tu avance…'
+          ) : (
+            <>
+              No pudimos cargar tu avance.{' '}
+              <button onClick={reload} className="underline min-h-11">
+                Reintentar
+              </button>
+            </>
+          )}
+        </p>
+      )}
+      {chosen && reason && (
+        <div
+          tabIndex={-1}
+          id="search-detail"
+          className="mt-4 rounded-lg border border-navy-700 p-3 text-sm focus:outline-brand-300"
+        >
+          <strong>{chosen.title}</strong>
+          {reason.checking && (
+            <p>
+              {entitlementsStatus === 'loading' ? (
+                'Verificando tu acceso…'
+              ) : (
+                <>
+                  Acceso sin confirmar.{' '}
+                  <button className="underline min-h-11" onClick={() => void refresh()}>
+                    Reintentar
+                  </button>
+                </>
+              )}
+            </p>
+          )}
+          {reason.restricted && (
+            <p>
+              Incluida en ambos planes de pago.{' '}
+              <button
+                className="underline min-h-11"
+                onClick={() => {
+                  onClose();
+                  navigate('/education/' + chosen.levelId);
+                }}
+              >
+                Ver opciones
+              </button>
+            </p>
+          )}
+          {reason.blocker && (
+            <p>
+              Primero completa «{reason.blocker.title}».{' '}
+              <button className="underline min-h-11" onClick={() => visit(reason.blocker!.id)}>
+                Ir al requisito
+              </button>
+            </p>
+          )}
+          {!known && <p>Necesitamos tu avance para comprobar los requisitos.</p>}
+          <button
+            className="min-h-11 text-amber-300"
+            onClick={() => {
+              setDetail(null);
+              inputRef.current?.focus();
+            }}
+          >
+            Volver a los resultados
+          </button>
+        </div>
+      )}
       {/* Results */}
       <div
+        hidden={!!chosen}
         ref={resultListRef}
         id="search-results"
         role="listbox"
         aria-label="Resultados de búsqueda"
-        className="mt-3 max-h-[50vh] overflow-y-auto -mx-2"
+        className="mt-3 max-h-[50dvh] overflow-y-auto -mx-[6px]"
       >
         {!query.trim() ? (
           <div className="px-2 py-4">
@@ -246,7 +337,10 @@ export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchP
                         ? 'Continuar aprendiendo'
                         : 'Siguiente lección'}
                   </p>
-                  <p className="text-sm font-medium text-white truncate">{continueTarget.title}</p>
+                  <p className="text-sm font-medium text-white">
+                    {isOptionalLesson(continueTarget.id) ? 'Contenido opcional · ' : ''}
+                    {continueTarget.title}
+                  </p>
                 </div>
                 <ChevronRight
                   size={14}
@@ -268,65 +362,55 @@ export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchP
           </div>
         ) : (
           enrichedResults.map((result, idx) => {
-            const sequentialLock = isSequentiallyLocked(result.lessonId, isLessonCompleted);
-            const blocker = sequentialLock
-              ? getFirstIncompletePrerequisite(result.lessonId, isLessonCompleted)
-              : null;
+            const { checking, restricted, blocker } = describe(result);
             return (
               <button
                 key={result.lessonId}
-                id={`search-result-${result.lessonId}`}
+                id={'search-result-' + result.lessonId}
                 role="option"
                 aria-selected={idx === selectedIndex}
-                aria-disabled={sequentialLock}
+                tabIndex={-1}
                 data-selected={idx === selectedIndex}
-                onClick={() => handleSelect(result.lessonId)}
+                onClick={() => {
+                  setSelectedIndex(idx);
+                  handleSelect(result);
+                }}
                 onMouseEnter={() => setSelectedIndex(idx)}
-                className={`w-full text-left px-3 py-3 rounded-lg flex items-start gap-3 transition-colors ${
-                  sequentialLock
-                    ? 'opacity-70 cursor-not-allowed'
-                    : idx === selectedIndex
-                      ? 'bg-navy-800 ring-1 ring-brand-500/30'
-                      : 'hover:bg-navy-800/50'
-                }`}
+                className={
+                  'w-full text-left p-[12px] rounded-lg border ' +
+                  (idx === selectedIndex ? 'bg-navy-800 border-amber-300/60' : 'border-transparent')
+                }
               >
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span
-                      className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${
-                        LEVEL_COLORS[result.levelId]
-                      }`}
-                    >
-                      {LEVEL_LABELS[result.levelId]}
-                    </span>
-                    {result.completed && (
-                      <span className="text-[10px] font-medium text-green-400">Completada</span>
-                    )}
-                    {sequentialLock && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-navy-300">
-                        <Lock size={10} aria-hidden="true" />
-                        Bloqueada
-                      </span>
-                    )}
-                    {!canAccessLevel(entitlements, result.levelId) && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-brand-400">
-                        <Lock size={10} aria-hidden="true" />
-                        {entitlementsStatus === 'unknown' ? 'Sin confirmar' : 'Premium'}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm font-medium text-white truncate">{result.title}</p>
-                  <p className="text-xs text-navy-400 truncate">
-                    {sequentialLock && blocker
-                      ? `Completa "${blocker.title}" para desbloquear`
-                      : result.moduleName}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1 text-navy-400 shrink-0 mt-1">
-                  <Clock size={12} aria-hidden="true" />
-                  <span className="text-xs">{result.duration}</span>
-                  <ChevronRight size={14} aria-hidden="true" className="ml-1" />
-                </div>
+                <strong className="block font-medium text-white">{result.title}</strong>
+                <span className="block text-sm text-navy-300 my-1">
+                  {LEVEL_LABELS[result.levelId]} ·{' '}
+                  {result.moduleName.replace(/ \(opcional\)$/i, '')} · {result.duration}
+                </span>
+                <span className="block text-sm text-amber-200">
+                  {[
+                    isOptionalLesson(result.lessonId) ? 'Contenido opcional' : 'Ruta principal',
+                    known && result.completed && 'Completada',
+                    checking &&
+                      (entitlementsStatus === 'loading'
+                        ? 'Verificando acceso…'
+                        : 'Acceso sin confirmar'),
+                    restricted && 'De pago',
+                    blocker && 'Bloqueada',
+                    known &&
+                      !result.completed &&
+                      !checking &&
+                      !restricted &&
+                      !blocker &&
+                      'Disponible',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                {blocker && (
+                  <span className="block text-sm text-navy-200">
+                    Primero completa «{blocker.title}»
+                  </span>
+                )}
               </button>
             );
           })
@@ -334,8 +418,8 @@ export default function LessonSearch({ isOpen, onClose: dismiss }: LessonSearchP
       </div>
 
       {/* Footer hint */}
-      {enrichedResults.length > 0 && (
-        <div className="mt-2 pt-2 border-t border-navy-800 flex items-center justify-between text-[10px] text-navy-400 -mx-2 px-3">
+      {!chosen && enrichedResults.length > 0 && (
+        <div className="mt-2 pt-2 border-t border-navy-800 flex items-center justify-between text-sm text-navy-300 px-[6px] flex-wrap">
           <span>
             {enrichedResults.length} {enrichedResults.length === 1 ? 'lección' : 'lecciones'}
           </span>

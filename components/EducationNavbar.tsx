@@ -54,7 +54,7 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
 
   // Escape to close + focus the menu when it opens; restore focus to the
   // toggle on close.
-  useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!isMobileMenuOpen) return;
     const toggle = mobileToggleRef.current;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -86,6 +86,7 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
+        if (document.querySelector('[aria-modal="true"]')) return;
         setIsMobileMenuOpen(false);
         onOpenSearch();
       }
@@ -201,17 +202,6 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
         </div>
       </div>
 
-      {/* Course progress. Hidden on lesson pages so the reading bar is the
-          single hairline under this nav. */}
-      {status === 'ready' && globalProgress > 0 && currentView !== 'lesson' && (
-        <div className="h-0.5 bg-navy-900 w-full">
-          <div
-            className="h-full bg-gradient-to-r from-brand-500 to-brand-400 shadow-[0_0_10px_rgba(245,158,11,0.5)] transition-all duration-1000 ease-out"
-            style={{ width: globalProgress + '%' }}
-          ></div>
-        </div>
-      )}
-
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
         <>
@@ -230,16 +220,18 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
             tabIndex={-1}
             className="@min-[64rem]:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto bg-navy-900 border-b border-white/5 p-4 space-y-4 absolute w-full shadow-2xl z-50 outline-none"
           >
-            <div className="flex justify-between items-center p-3 bg-navy-800/50 rounded-lg">
-              <div className="flex items-center gap-2 text-amber-400">
-                <Zap size={18} className="fill-amber-400" />
-                <span className="font-bold">{streak} días</span>
+            {status === 'ready' && (
+              <div className="flex flex-wrap justify-between items-center p-3 bg-navy-800/50 rounded-lg">
+                <div className="flex items-center gap-2 text-amber-400">
+                  <Zap size={18} className="fill-amber-400" />
+                  <span className="font-bold">{streak} días</span>
+                </div>
+                <div className="flex items-center gap-2 text-navy-100">
+                  <Trophy size={18} className="text-brand-500" />
+                  <span className="font-bold">{xp} XP</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2 text-navy-100">
-                <Trophy size={18} className="text-brand-500" />
-                <span className="font-bold">{xp} XP</span>
-              </div>
-            </div>
+            )}
             {onOpenSearch && (
               <button
                 onClick={() => {
@@ -258,7 +250,7 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
               }}
               className="w-full flex items-center justify-between p-3 rounded-lg bg-navy-800 text-left"
             >
-              <span className="text-navy-300">Mi Progreso</span>
+              <span className="text-navy-300">Mi progreso · Ruta principal</span>
               <span className="font-bold text-brand-500">
                 {status === 'ready' ? globalProgress + '%' : '—'}
               </span>

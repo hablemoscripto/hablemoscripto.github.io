@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useId, useCallback } from 'react';
+import React, { useLayoutEffect, useEffect, useRef, useId, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
@@ -11,6 +11,7 @@ interface ModalProps {
   ariaLabel?: string;
   maxWidth?: string;
   showCloseButton?: boolean;
+  immediate?: boolean;
   children: React.ReactNode;
 }
 
@@ -54,9 +55,7 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
     'textarea:not([disabled])',
     '[tabindex]:not([tabindex="-1"])',
   ];
-  return Array.from(
-    container.querySelectorAll<HTMLElement>(selectors.join(', '))
-  ).filter(
+  return Array.from(container.querySelectorAll<HTMLElement>(selectors.join(', '))).filter(
     (el) => !el.closest('[hidden]') && el.offsetParent !== null
   );
 }
@@ -69,6 +68,7 @@ export function Modal({
   ariaLabel,
   maxWidth = 'max-w-md',
   showCloseButton = true,
+  immediate = false,
   children,
 }: ModalProps) {
   const id = useId();
@@ -79,27 +79,22 @@ export function Modal({
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<Element | null>(null);
 
-  // Capture the element that had focus when the modal opens, so we can
-  // restore it on close.
-  useEffect(() => {
-    if (isOpen) {
-      triggerRef.current = document.activeElement;
-    }
-  }, [isOpen]);
-
-  // Restore focus to the trigger element after the modal fully unmounts.
-  // We use a ref + cleanup pattern so the restore happens on the *next*
-  // isOpen=false transition, not on component unmount.
-  useEffect(() => {
-    if (!isOpen && triggerRef.current) {
-      const el = triggerRef.current as HTMLElement;
-      // The element may have been removed from the DOM while the modal was
-      // open; only restore if it is still focusable.
-      if (typeof el.focus === 'function' && document.contains(el)) {
-        el.focus();
-      }
+  // Search can be dismissed on the first keystroke, before the next frame.
+  useLayoutEffect(() => {
+    if (!isOpen || !panelRef.current) return;
+    triggerRef.current = document.activeElement;
+    const panel = panelRef.current;
+    const target =
+      panel.querySelector<HTMLElement>('[data-initial-focus]') ??
+      getFocusableElements(panel)[0] ??
+      panel;
+    target.focus({ preventScroll: true });
+    return () => {
+      const trigger = triggerRef.current;
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus({ preventScroll: true });
       triggerRef.current = null;
-    }
+    };
   }, [isOpen]);
 
   // Scroll lock: prevent body from scrolling while the modal is open.
@@ -110,8 +105,7 @@ export function Modal({
     const originalPaddingRight = document.body.style.paddingRight;
 
     // Account for scrollbar width to avoid layout shift.
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
     if (scrollbarWidth > 0) {
       document.body.style.paddingRight = `${scrollbarWidth}px`;
@@ -121,26 +115,6 @@ export function Modal({
       document.body.style.overflow = originalOverflow;
       document.body.style.paddingRight = originalPaddingRight;
     };
-  }, [isOpen]);
-
-  // Move initial focus into the modal once the panel mounts.
-  useEffect(() => {
-    if (!isOpen || !panelRef.current) return;
-
-    // Slight delay to let Framer Motion finish the initial render so all
-    // children are in the DOM and focusable.
-    const raf = requestAnimationFrame(() => {
-      if (!panelRef.current) return;
-      const focusable = getFocusableElements(panelRef.current);
-      if (focusable.length > 0) {
-        focusable[0].focus();
-      } else {
-        // Fallback: focus the panel itself so keyboard events are captured.
-        panelRef.current.focus();
-      }
-    });
-
-    return () => cancelAnimationFrame(raf);
   }, [isOpen]);
 
   // Keyboard handler: Escape to close + focus trap.
@@ -189,6 +163,7 @@ export function Modal({
     [onClose]
   );
 
+  if (immediate && !isOpen) return null;
   return createPortal(
     <AnimatePresence>
       {isOpen && (
@@ -200,7 +175,7 @@ export function Modal({
           <motion.div
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             variants={backdropVariants}
-            initial="hidden"
+            initial={immediate ? false : 'hidden'}
             animate="visible"
             exit="hidden"
             transition={{ duration: 0.2 }}
@@ -210,7 +185,7 @@ export function Modal({
           {/* Centering wrapper — click-outside target. Scrolls when the panel
               is taller than the viewport (e.g. signup form + mobile keyboard). */}
           <div
-            className="relative z-10 flex items-center justify-center w-full h-full p-4 overflow-y-auto overscroll-contain"
+            className="relative z-10 flex items-center justify-center w-full h-full p-[min(4vw,16px)] overflow-y-auto overscroll-contain"
             onClick={handleBackdropClick}
           >
             {/* Panel */}
@@ -223,16 +198,16 @@ export function Modal({
               aria-describedby={subtitle ? subtitleId : undefined}
               tabIndex={-1}
               variants={shouldReduceMotion ? reducedPanelVariants : panelVariants}
-              initial="hidden"
+              initial={immediate ? false : 'hidden'}
               animate="visible"
               exit="exit"
-              className={`relative bg-navy-900 border border-navy-700 rounded-2xl shadow-2xl w-full ${maxWidth} mx-4 my-auto max-h-[90dvh] overflow-y-auto overscroll-contain outline-none`}
+              className={`relative bg-navy-900 border border-navy-700 rounded-2xl shadow-2xl w-full ${maxWidth} min-w-0 sm:mx-4 my-auto max-h-[90dvh] overflow-y-auto overscroll-contain outline-none`}
             >
               {/* Close button */}
               {showCloseButton && (
                 <button
                   onClick={onClose}
-                  className="absolute top-2 right-2 p-2.5 text-navy-400 hover:text-white transition-colors"
+                  className="absolute top-[8px] right-[8px] p-[10px] text-navy-400 hover:text-white transition-colors"
                   aria-label="Cerrar"
                 >
                   <X size={24} aria-hidden="true" />
@@ -241,20 +216,14 @@ export function Modal({
 
               {/* Header */}
               {(title || subtitle) && (
-                <div className="px-6 pt-6 pb-0">
+                <div className="pl-[min(5vw,20px)] pr-[56px] pt-[18px] pb-0 [overflow-wrap:anywhere]">
                   {title && (
-                    <h2
-                      id={titleId}
-                      className="text-xl font-heading font-semibold text-white"
-                    >
+                    <h2 id={titleId} className="text-xl font-heading font-semibold text-white">
                       {title}
                     </h2>
                   )}
                   {subtitle && (
-                    <p
-                      id={subtitleId}
-                      className="mt-1 text-sm text-navy-400"
-                    >
+                    <p id={subtitleId} className="mt-1 text-sm text-navy-400">
                       {subtitle}
                     </p>
                   )}
@@ -262,7 +231,7 @@ export function Modal({
               )}
 
               {/* Content */}
-              <div className="p-6">{children}</div>
+              <div className="p-[min(4vw,24px)] [overflow-wrap:anywhere]">{children}</div>
             </motion.div>
           </div>
         </div>
