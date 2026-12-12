@@ -52,7 +52,7 @@ Target WCAG 2.2 AA. Compliance has not been assessed. Check the rendered colors,
 
 ## Approved classroom hierarchy
 
-[LearningDesk](../components/education/LearningDesk.tsx) and [its scoped styles](../components/education/learningDesk.css) use the softer landing canvas, a blue-green reading surface, warm amber actions, Outfit headings and Inter body text. The course catalog retains existing classroom components. The lesson title carries more visual weight than the page greeting. The mobile order is activity, optional review, module and catalog. The module sits alongside the activity above 1040px.
+[LearningDesk](../components/education/LearningDesk.tsx) and [its scoped styles](../components/education/learningDesk.css) use the softer landing canvas, a blue-green reading surface, warm amber actions, Outfit headings and Inter body text. The Phase 2 index and curriculum use the same editorial palette. The lesson title carries more visual weight than the page greeting. The mobile order is activity, optional review, module and catalog. The module sits alongside the activity above 1040px.
 
 ## Engraved educational illustrations
 
@@ -68,7 +68,7 @@ Engraved educational illustrations are a defining part of the Hablemos Cripto br
 - Build the silhouette first. Use a dark, continuous outer contour, lighter internal strokes and directional hatching that follows the form. Preserve areas of solid color between marks. The fish uses a 2.6-unit contour and roughly 1.5-unit scale detail. Finer marks may disappear on a phone without losing the subject.
 - Reuse the 420 × 400 SVG viewBox. The reference sun sits near (206, 193) with a radius of 115. Use its circular frame, sparse stars and short radial strokes to lead the eye inward. A low band of waves grounds the scene. Let one or two objects break the circle to create depth. Vary the subject and pose while keeping the perspective, line weight and light consistent.
 - In a wide lesson panel, keep copy on the left and give the illustration about 46% of the panel width on the right. On phones, place it beside the title at roughly 37% width. Let the question and action use the full width below. Reduce detail first. Hide decorative art if enlarged text needs the space. Keep labels, numbers and controls in HTML.
-- Use a module medallion when no original scene is ready. A single relevant symbol sits inside the engraved rim. Preserve the distinction between a topic symbol and an earned seal. Only the opening lesson currently has a bespoke narrative scene.
+- Use a module medallion when no original scene is ready. A single relevant symbol sits inside the engraved rim. Preserve the distinction between a topic symbol and an earned seal. The opening lesson and the three level covers have bespoke scenes.
 
 ### Illustration palette
 
@@ -95,3 +95,21 @@ Use the warm and cool families together. Reserve the strongest light for the tea
 The next learning activity has the strongest action. Keep XP, streaks and achievements secondary. Offer review as an optional invitation below continuation. Welcome a return after any absence without loss warnings or guilt. Avoid rankings, forced streak prompts and trading incentives.
 
 Give genuine milestones room to breathe. Pair an earned seal with the specific accomplishment, confirmed completion and a clear certificate action. Separate an estimated reading position, quiz score and saved completion. Never show an unconfirmed award, and preserve a calm reduced-motion experience. Future achievement and certificate designs should use the same engraved craft while leaving the lesson itself uncluttered.
+
+## Curriculum and progress
+
+Follow the [three classroom purposes](PRODUCT-VISION.md#permanent-classroom-information-architecture). The course index uses a chapter number, outcome, progress and action on a single ruled row. At narrow widths the count and action stack below the outcome. The level cover carries the only narrative artwork on the page. Use a single H1 and a short question. On phones, let the question span the width under the illustration. Remove the plate when text needs its space. Use a single required progress line. Give the final certificate a primary action on the completed level while the dashboard continues the next eligible activity.
+
+### Vocabulary
+
+- **Ruta principal** counts confirmed passes on the certification path. Explain that every lesson on this path in a level is needed for that level's certificate. A check and a text label mark completion.
+- **Contenido opcional** has its own fraction. The branch can begin after the previous level's main path and the usual access check. Lessons inside each module retain their sequence. Make return to the main route explicit.
+- **Progreso del catálogo** counts both groups. Show this in the progress sheet after per-level results. Reserve “Catálogo completo” for coverage of every lesson. Catalog achievements may require optional work. They never confer certificate eligibility.
+
+Use the [shared summary](../utils/courseUtils.ts) for confirmed numbers. A missing snapshot has no personal fraction. Distinguish loading, retry, last confirmed data, paid restriction, payment confirmation and the next lesson prerequisite. Avoid estimating XP from lesson counts.
+
+### Illustration collection
+
+[LevelPlate](../components/education/LevelPlate.tsx) shares the sun, orbit, radiating ticks, stars, engraved waves and wheat of [LessonPlate](../components/education/LessonPlate.tsx). React scopes each engraving's paint references. The market's token repeats the grain engraved on it. The ledger returns in the investigation scene, now read against a separate proposal. The third scene uses independent beacons with matching signals. The learner question and outcome carry the meaning in HTML. These are analogies, with no data values, historical dating or consensus threshold implied. Keep recognition seals separate.
+
+Review the [rendered series](PHASE-2-REVIEW.md#the-three-plates) together at display size and 110px before adding chapters. Compare silhouette, highlight placement, density of lines and negative space. Look for accidental implications of profit, centralized authority or guaranteed outcomes.

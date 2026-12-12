@@ -94,3 +94,7 @@ The [matched browser comparison](PHASE-1-REVIEW.md) supersedes the A1–A4 basel
 ### Phase 2 discovery · 2026-12-12
 
 [Current screenshots, source findings and proposed tests](PHASE-2-DISCOVERY.md) reproduce A5 and A7 at the approved Phase 1 checkpoint. The level and search also expose remaining A2 cases during unconfirmed progress. This is synthetic evidence. No implementation or participant study has taken place.
+
+### Phase 2 implementation verification · Local review
+
+[Rendered review and limits](PHASE-2-REVIEW.md) cover A5 and the curriculum and search portions of A7. The level view and search now handle the A2 cold-failure case. Preserve the previous evidence above as a baseline. Reader density, focus mode and reader tutor placement remain Phase 3 topics. A6 and A8 remain assessment and editorial work. The [Phase 1 migration limits](REDESIGN-ROADMAP.md#phase-1-release-and-migration) still apply.

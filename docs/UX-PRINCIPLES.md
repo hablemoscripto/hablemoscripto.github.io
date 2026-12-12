@@ -37,3 +37,9 @@ Separate reading position, responses, saved passes, required path and optional p
 ## 6. Does the page work with different input methods?
 
 Check visible focus, predictable tab order, dialog dismissal and focus restoration. Keep keyboard access to question choices and ordering controls. Confirm that dynamic feedback is announced without moving the student away from the task. Test short and long content on a narrow phone. Use the [component checklist](DESIGN-SYSTEM.md) for measurements.
+
+## Orientation across classroom views
+
+Use the [permanent information architecture](PRODUCT-VISION.md#permanent-classroom-information-architecture). A student can finish Intermedio, open the certificate, start Avanzado and still have five optional lessons to explore. Test all four statements on one account. Ask what completing the optional lessons changes. Check the answer in search, on the level page and in Mi progreso.
+
+When a lesson is locked, explain the condition and provide a route to the earliest actionable requirement. Preserve the search term on a detour into the requirement explanation. Never infer a missing lesson from an unavailable progress read. Recheck rapid Escape followed by immediate input, activation from the phone menu and return focus after any dialog.

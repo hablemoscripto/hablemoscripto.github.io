@@ -1,12 +1,12 @@
 # Classroom redesign roadmap
 
-Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0 and 1 are complete. Later milestones remain proposed.
+Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0 and 1 are complete. Phase 2 is implemented locally for review. Later milestones remain proposed.
 
 | Order | Deliverable | Exit test |
 |---|---|---|
 | 0 · Discovery completed | Current journey, evidence gaps, research and design direction | Every priority has evidence, an owner role and a way to evaluate it |
 | 1 · First visit and return · approved | Shipped dashboard and restored quiz, including failed progress and unknown access (A1–A4) | A novice starts the right lesson unaided and recovers the current question after reload without seeing a false zero |
-| 2 · Navigation and progress · [discovery ready for review](PHASE-2-DISCOVERY.md) | Level outline, required and optional paths, search, prerequisites, completion and certificate states | A learner can explain why a level is complete while optional lessons remain |
+| 2 · Navigation and progress · [local implementation under review](PHASE-2-REVIEW.md) | Level outline, required and optional paths, search, prerequisites, completion and certificate states | A learner can explain why a level is complete while optional lessons remain |
 | 3 · Lesson reader | One representative free lesson with section navigation, interruption recovery and one interactive visual | Learner can leave mid-section, resume and explain the visual on a phone |
 | 4 · Assessment | Checkpoint, final quiz, draft, failed save, retry and next lesson | Wrong answers lead to targeted review. Retrying a save preserves answers and awards credit once |
 | 5 · Return and retention | Review, achievements and reminder hierarchy | A returning learner can distinguish a review from the next lesson and apply a concept to a new example |
@@ -39,6 +39,15 @@ Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The w
 
 ## Subsequent sessions
 
-Phase 2 [discovery](PHASE-2-DISCOVERY.md) is ready for founder review. Implementation remains pending. Carry forward [audit A5 and A7](CLASSROOM-AUDIT.md). Compare the module outline, search, level counts, progress sheet and certificate against the same student record. Test seven required intermediate lessons complete with five optional lessons outstanding. Distinguish eligibility from catalog coverage without changing the unlock rules.
+Phase 2 [discovery](PHASE-2-DISCOVERY.md) and D14–D15 received direction approval. The [local implementation](PHASE-2-REVIEW.md) awaits visual and functional review. Local checkpoint `classroom-before-phase-2` identifies `42a1e01`. Keep it local until authorized. No migration or changes to education data, access rules, payment services or pricing. A source rollback cannot restore browser state. Retest two accounts, deep links and the current deployment cache before release. Run the moderated tasks separately before treating the comprehension goal as measured.
 
 For the reader and assessment phases, preserve intentional section links, check heading identity after editorial changes and exercise interrupted saves and retries. The [mid-lesson checkpoint](../components/education/CheckpointQuiz.tsx) still uses a checkpoint ID without an account ID. Test same-tab account changes and isolate that state before extending recovery guarantees to checkpoints. For retention, carry forward [quiet gamification and the engraving standard](DESIGN-SYSTEM.md#engraved-educational-illustrations). Test review discovery alongside continuation.
+
+## Future dedicated task · Academic history and certificate records
+
+Product, engineering and privacy review required before implementation. Legitimately earned accomplishments should remain part of academic history. Current dialogs render on demand from the existing completion and access checks. “Fecha de consulta” is the date of viewing in the browser. There is no new record of issuance.
+
+1. Define authoritative saved completions, curriculum version, eligibility at the time of completion, and how to represent unavailable historical dates honestly. Establish a correction and reconciliation policy for incomplete histories. Keep issuance date distinct from completion, display and download dates.
+2. Specify persistent records, unique opaque identifiers, verification, idempotent creation and controlled sharing. Define what is disclosed by default, consent, name corrections, expiration of shared links, retention and deletion. Review privacy before collecting more information.
+3. Decide how refunds, payment reversals, revoked access, account changes, errors and fraud affect current study access, the historical academic record and certificate validity independently. Establish a review and appeal process for revocation.
+4. Agree on policy with the founder before schema, service or authorization changes. Test historical and newly earned certificates, duplicate saves, restricted profiles, shared devices and unconfirmed access. Keep paid lesson access independent.

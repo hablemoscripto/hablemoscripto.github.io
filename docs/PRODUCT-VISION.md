@@ -39,3 +39,15 @@ The first product question is whether a beginner can complete lesson one and ret
 - [Curriculum roadmap](CURRICULUM_ROADMAP.md) and [fact register](FACT-REGISTER.md) remain the editorial records.
 
 At the end of each design session update the evidence, decisions and next experiment. Keep internal planning in English and learner-facing examples in natural Spanish.
+
+## Permanent classroom information architecture
+
+Founder approved · 12 December 2026 · [Phase 2 review](PHASE-2-REVIEW.md)
+
+| Surface | Learner question | What gets priority |
+|---|---|---|
+| Dashboard | ¿Qué hago ahora? | One valid next action, with interrupted work first. The compact course index supports exploration. |
+| Curriculum | ¿Dónde estoy y qué voy a aprender? | A level question, the learning outcome, accessible module outline and precise requirements. |
+| Progress | ¿Qué he conseguido y qué me falta? | Confirmed main route progress, level certificates and separate optional counts. Catalog coverage is secondary. |
+
+Use these questions to decide where a new control belongs. Keep estimates of reading position, quiz drafts and confirmed academic results distinct. Completing a level, finishing the course's main route and exploring the entire catalog are three different accomplishments.
