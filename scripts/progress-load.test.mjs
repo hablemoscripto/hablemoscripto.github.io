@@ -32,7 +32,7 @@ test('dashboard gates completion and recovery on confirmed progress without a se
   assert.doesNotMatch(dash, /hablemos-progress|from\('lessons'\)/);
   assert.match(dash, /const known = progressStatus === 'ready'/);
   assert.match(dash, /useContinuation\(user\?\.id, known/);
-  assert.match(dash, /progressKnown=\{known\}/);
+  assert.match(dash, /courseProgress\(known \? isLessonCompleted : null\)/);
   assert.match(dash, /No pudimos cargar tu avance/);
   assert.match(dash, /Último avance confirmado/);
   assert.match(read('components/ui/ProgressSheet.tsx'), /status !== 'ready'/);

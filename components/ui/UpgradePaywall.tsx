@@ -5,13 +5,12 @@ import { PRICING_PLANS, formatCop } from '../../services/paymentService';
 interface UpgradePaywallProps {
   levelTitle: string;
   teaser?: string[];
-  // When the user has completed every lesson of the previous level, the
+  // When the user has completed the main route of the previous level, the
   // paywall opens as a graduation moment (momentum framing) instead of a
   // generic lock screen.
   completedContext?: {
     completedLevelTitle: string;
     lessonsCompleted: number;
-    xp: number;
   };
   onUpgrade: () => void;
   onBack?: () => void;
@@ -48,10 +47,8 @@ const UpgradePaywall: React.FC<UpgradePaywallProps> = ({
             Completaste el {completedContext.completedLevelTitle}
           </h2>
           <p className="text-navy-300 mb-8 leading-relaxed">
-            {completedContext.lessonsCompleted} lecciones terminadas y{' '}
-            {completedContext.xp.toLocaleString('es-CO')} XP acumulados. Ese impulso es difícil de
-            conseguir y fácil de perder. El {levelTitle} continúa exactamente donde quedaste, con un
-            solo pago de por vida.
+            Completaste las {completedContext.lessonsCompleted} lecciones de la ruta principal. El{' '}
+            {levelTitle} está incluido en ambos planes de pago.
           </p>
         </>
       ) : (

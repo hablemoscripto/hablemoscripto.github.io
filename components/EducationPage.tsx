@@ -2,10 +2,8 @@ import LearningDesk from './education/LearningDesk';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import EducationNavbar from './EducationNavbar';
 import LessonSearch from './LessonSearch';
-import { reportError } from '../utils/errorReporting';
 import {
   Trophy,
-  Shield,
   TrendingUp,
   Star,
   LucideIcon,
@@ -22,7 +20,6 @@ import {
   Calendar,
   Lock,
   ListTree,
-  AlertTriangle,
   RefreshCw,
 } from 'lucide-react';
 import { useProgress } from '../contexts/ProgressContext';
@@ -36,13 +33,12 @@ import LessonPlate from './education/LessonPlate';
 import DailyReviewCard from './education/DailyReviewCard';
 import { useNavigate, Outlet, useLocation, useSearchParams } from 'react-router-dom';
 import { ADVANCED_LEVEL, BEGINNER_LEVEL, INTERMEDIATE_LEVEL } from '../data/levels';
-import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useEntitlements } from '../contexts/EntitlementsContext';
 import {
   getAllLessonsOrdered,
   getCoreLessonIdsForLevel,
-  getLevelForLesson,
+  courseProgress,
   isLevelComplete,
   type CourseLevelId,
 } from '../utils/courseUtils';
@@ -58,34 +54,6 @@ import ProgressSheet from './ui/ProgressSheet';
 interface EducationPageProps {
   onNavigateHome?: () => void; // Optional for backward compat
 }
-
-interface ProgressData {
-  [key: string]: number[]; // Array of completed lesson IDs for each level
-}
-
-interface Level {
-  id: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  lessons_count: number;
-  icon_name: string;
-  color: string;
-}
-
-// Card copy comes from the catalog so a reorder ships with the frontend.
-// lessons_count stays on the Supabase row: the ring still counts every lesson.
-const LOCAL_LEVEL_COPY: Record<string, { subtitle: string; description: string }> = {
-  beginner: BEGINNER_LEVEL,
-  intermediate: INTERMEDIATE_LEVEL,
-  advanced: ADVANCED_LEVEL,
-};
-
-const ICONS: Record<string, LucideIcon> = {
-  Shield,
-  TrendingUp,
-  Star,
-};
 
 const ACHIEVEMENT_ICONS: Record<string, LucideIcon> = {
   Footprints,
@@ -108,8 +76,6 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   const [showProgress, setShowProgress] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [showMentoriaModal, setShowMentoriaModal] = useState(false);
-  const [levels, setLevels] = useState<Level[]>([]);
-  const [levelsError, setLevelsError] = useState(false);
   const { user } = useAuth();
   const {
     entitlements,
@@ -161,6 +127,15 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   } | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
+  useEffect(() => {
+    if (location.hash !== '#niveles') return;
+    const frame = requestAnimationFrame(() => {
+      const index = document.getElementById('niveles');
+      index?.focus({ preventScroll: true });
+      index?.scrollIntoView();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.hash]);
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Deep link from a paywall (e.g. /education?upgrade=inversor) opens the
@@ -190,15 +165,7 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   } = useProgress();
   const { achievements, achievementDefinitions, xp, streak } = useGamification();
   const known = progressStatus === 'ready';
-  const catalog = getAllLessonsOrdered();
-  const progress = useMemo(() => {
-    const progress: ProgressData = {};
-    if (known)
-      for (const { id } of getAllLessonsOrdered()) {
-        if (isLessonCompleted(id)) (progress[getLevelForLesson(id)] ??= []).push(id);
-      }
-    return progress;
-  }, [known, isLessonCompleted]);
+  const summary = courseProgress(known ? isLessonCompleted : null);
   const continuation = useContinuation(user?.id, known, isLessonCompleted, (level) => {
     return (
       level === 'beginner' ||
@@ -210,27 +177,6 @@ const EducationPage: React.FC<EducationPageProps> = () => {
   const givenName = typeof fullName === 'string' ? fullName.trim().split(/\s+/)[0] : '';
   const name =
     typeof givenName === 'string' && /^[\p{L}’-]{2,18}$/u.test(givenName) ? givenName : '';
-
-  const fetchLevels = useCallback(async () => {
-    setLevelsError(false);
-    const { data, error } = await supabase
-      .from('levels')
-      .select('id, title, subtitle, description, lessons_count, icon_name, color')
-      .order('order', { ascending: true });
-    if (error || !data?.length) {
-      reportError(error ?? new Error('Empty catalog'), {
-        component: 'EducationPage',
-        action: 'fetchLevels',
-      });
-      setLevelsError(true);
-    } else {
-      setLevels(data as Level[]);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchLevels();
-  }, [fetchLevels]);
 
   // Snapshot for rendering partial progress on locked achievement cards.
   // Mirrors the shape ProgressContext feeds checkAchievements.
@@ -248,60 +194,8 @@ const EducationPage: React.FC<EducationPageProps> = () => {
     };
   }, [supabaseProgress, xp, streak]);
 
-  const getLevelProgress = (levelId: string) => {
-    const level = levels.find((l) => l.id === levelId);
-    if (!level || !progress[levelId]) return 0;
-
-    const completed = progress[levelId].length;
-    const total = level.lessons_count;
-    return Math.round((completed / total) * 100);
-  };
-
-  const isLevelLocked = useCallback(
-    (levelId: string) => {
-      if (progressStatus !== 'ready') return levelId !== 'beginner';
-      if (levelId === 'intermediate') return !isLevelComplete('beginner', isLessonCompleted);
-      if (levelId === 'advanced') return !isLevelComplete('intermediate', isLessonCompleted);
-      return false;
-    },
-    [progressStatus, isLessonCompleted]
-  );
-
-  const getPrerequisiteInfo = useCallback(
-    (levelId: string) => {
-      if (progressStatus !== 'ready') return null;
-      const prerequisiteMap: Record<string, CourseLevelId> = {
-        intermediate: 'beginner',
-        advanced: 'intermediate',
-      };
-
-      const prereqId = prerequisiteMap[levelId];
-      if (!prereqId) return null;
-
-      const prereqLevel = levels.find((l) => l.id === prereqId);
-      if (!prereqLevel) return null;
-
-      const coreIds = getCoreLessonIdsForLevel(prereqId);
-      const completedCount = coreIds.filter((lessonId) => isLessonCompleted(lessonId)).length;
-      const totalLessons = coreIds.length;
-      const prereqProgress =
-        totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
-      const lessonsRemaining = totalLessons - completedCount;
-
-      return {
-        title: prereqLevel.title,
-        progress: prereqProgress,
-        lessonsRemaining,
-      };
-    },
-    [progressStatus, levels, isLessonCompleted]
-  );
-
-  const totalCompletedLessons = Object.values(progress).reduce((acc, val) => acc + val.length, 0);
-  const totalLessons = catalog.length;
-  const globalPercentage =
-    totalLessons > 0 ? Math.round((totalCompletedLessons / totalLessons) * 100) : 0;
-
+  const totalCompletedLessons = summary.catalog.done ?? 0;
+  const globalPercentage = summary.main.percent ?? 0;
   const handleLevelSelect = (levelId: string) => {
     navigate(`/education/${levelId}`);
   };
@@ -325,12 +219,6 @@ const EducationPage: React.FC<EducationPageProps> = () => {
         )
       : undefined;
   const isDashboard = /^\/education\/?$/.test(location.pathname);
-
-  const levelColors: { [key: string]: 'brand' | 'emerald' | 'gold' } = {
-    beginner: 'brand',
-    intermediate: 'emerald',
-    advanced: 'gold',
-  };
 
   return (
     <div className="classroom pb-20">
@@ -497,7 +385,16 @@ const EducationPage: React.FC<EducationPageProps> = () => {
                       <p className="lesson-question">
                         Completaste las{' '}
                         {getCoreLessonIdsForLevel(certificateLevel.id as CourseLevelId).length}{' '}
-                        lecciones obligatorias. Tu certificado está listo.
+                        lecciones de la ruta principal de este nivel.{' '}
+                        {summary.catalog.complete
+                          ? 'Catálogo completo · ' + summary.catalog.total + ' lecciones.'
+                          : summary.main.complete
+                            ? 'Ruta principal del curso completada · ' +
+                              summary.main.total +
+                              ' de ' +
+                              summary.main.total +
+                              '.'
+                            : ''}
                       </p>
                       <div className="desk-actions">
                         <button
@@ -527,150 +424,33 @@ const EducationPage: React.FC<EducationPageProps> = () => {
             )}
             <div id="niveles" tabIndex={-1} className="desk-wrap desk-catalog">
               <h2>Niveles del curso</h2>
-              {levels.length === 0 && levelsError ? (
-                /* Fetch failed — offer a retry instead of an endless skeleton */
-                <div className="text-center max-w-md mx-auto bg-navy-900/50 p-8 rounded-3xl border border-white/10 mt-8">
-                  <AlertTriangle
-                    size={40}
-                    className="mx-auto text-amber-500 mb-4"
-                    aria-hidden="true"
+              <p className="chapter-note">
+                Para obtener el certificado de cada nivel, completa su ruta principal.
+              </p>
+              {summary.levels.map((level, index) => {
+                const previous = summary.levels[index - 1];
+                const access =
+                  level.id !== 'beginner' && entitlementsStatus !== 'ready'
+                    ? entitlementsStatus
+                    : canAccessLevel(entitlements, level.id)
+                      ? 'open'
+                      : 'paid';
+                return (
+                  <LevelCard
+                    key={level.id}
+                    level={level}
+                    index={index}
+                    access={access === 'paid' && upgradeHold ? 'pending' : access}
+                    prerequisite={known && previous && !previous.eligible ? previous : undefined}
+                    onUpgrade={() => {
+                      setSelectedPlan('inversor');
+                      setShowPaymentModal(true);
+                    }}
+                    onCertificate={() => handleClaimCertificate(level.id, level.data.title)}
                   />
-                  <h2 className="text-xl font-bold text-white mb-2">
-                    No pudimos cargar tus niveles
-                  </h2>
-                  <p className="text-navy-400 mb-6 leading-relaxed">
-                    Parece un problema de conexión temporal. Tu progreso está a salvo.
-                  </p>
-                  <button
-                    onClick={() => fetchLevels()}
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-brand-500 hover:bg-brand-400 text-navy-900 font-bold rounded-xl transition-all"
-                  >
-                    <RefreshCw size={18} aria-hidden="true" /> Reintentar
-                  </button>
-                </div>
-              ) : levels.length === 0 ? (
-                /* Skeleton loading state */
-                <div className="animate-pulse">
-                  <div className="grid lg:grid-cols-3 gap-5 mt-6">
-                    {[0, 1, 2].map((i) => (
-                      <div
-                        key={i}
-                        className="bg-navy-900 rounded-4xl border border-white/5 overflow-hidden"
-                      >
-                        {/* Top gradient band */}
-                        <div className="h-2 bg-navy-800"></div>
-                        <div className="p-8 space-y-6">
-                          {/* Level number */}
-                          <div className="w-12 h-4 bg-navy-800 rounded"></div>
-                          {/* Icon placeholder */}
-                          <div className="w-16 h-16 bg-navy-800 rounded-2xl"></div>
-                          {/* Title */}
-                          <div className="w-3/4 h-8 bg-navy-800 rounded-lg"></div>
-                          {/* Subtitle */}
-                          <div className="w-1/2 h-5 bg-navy-800/60 rounded"></div>
-                          {/* Description lines */}
-                          <div className="space-y-3">
-                            <div className="w-full h-4 bg-navy-800/40 rounded"></div>
-                            <div className="w-5/6 h-4 bg-navy-800/40 rounded"></div>
-                          </div>
-                          {/* Progress bar */}
-                          <div className="space-y-2">
-                            <div className="flex justify-between">
-                              <div className="w-20 h-3 bg-navy-800/50 rounded"></div>
-                              <div className="w-10 h-3 bg-navy-800/50 rounded"></div>
-                            </div>
-                            <div className="w-full h-2 bg-navy-800 rounded-full"></div>
-                          </div>
-                          {/* Button placeholder */}
-                          <div className="w-full h-14 bg-navy-800 rounded-2xl"></div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Achievements section skeleton */}
-                  <div className="mt-24 border-y border-white/5 py-24">
-                    <div className="flex items-center gap-4 mb-12">
-                      <div className="w-14 h-14 bg-navy-900 rounded-2xl"></div>
-                      <div className="w-48 h-8 bg-navy-900 rounded-lg"></div>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-6">
-                      {[...Array(10)].map((_, i) => (
-                        <div
-                          key={i}
-                          className="bg-navy-950 border border-white/5 rounded-2xl p-6 flex flex-col items-center"
-                        >
-                          <div className="w-16 h-16 bg-navy-900 rounded-2xl mb-4"></div>
-                          <div className="w-20 h-4 bg-navy-900/60 rounded mb-2"></div>
-                          <div className="w-16 h-3 bg-navy-900/40 rounded"></div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="grid lg:grid-cols-3 gap-5 mt-6">
-                  {levels.map((level, index) => {
-                    const isCompleted =
-                      known && isLevelComplete(level.id as CourseLevelId, isLessonCompleted);
-                    // Payment gate takes precedence over the progress gate: a free
-                    // user can't reach paid levels regardless of progress.
-                    // Unknown is not a free account: paid levels stay closed and the
-                    // card does not offer another charge.
-                    const accessUnknown = entitlementsStatus !== 'ready';
-                    const paidAndUnconfirmed = accessUnknown && level.id !== 'beginner';
-                    const requiresUpgrade =
-                      entitlementsStatus === 'ready' && !canAccessLevel(entitlements, level.id);
-                    const isProgressLocked =
-                      !requiresUpgrade && !paidAndUnconfirmed && isLevelLocked(level.id);
-                    const prereqInfo = isProgressLocked ? getPrerequisiteInfo(level.id) : null;
-                    return (
-                      <div key={level.id} className="relative flex flex-col">
-                        <LevelCard
-                          className="h-auto flex-1"
-                          progressKnown={known}
-                          levelNumber={`0${index + 1}`}
-                          title={level.title}
-                          subtitle={LOCAL_LEVEL_COPY[level.id]?.subtitle ?? level.subtitle}
-                          description={LOCAL_LEVEL_COPY[level.id]?.description ?? level.description}
-                          tags={[]} // Tags can be added to the database later
-                          lessonCount={level.lessons_count}
-                          completedCount={progress[level.id]?.length || 0}
-                          progress={getLevelProgress(level.id)}
-                          color={levelColors[level.id]}
-                          icon={ICONS[level.icon_name] || Shield}
-                          isLocked={isProgressLocked || paidAndUnconfirmed}
-                          requiresUpgrade={requiresUpgrade}
-                          onUpgrade={() => {
-                            setSelectedPlan('inversor');
-                            setShowPaymentModal(true);
-                          }}
-                          onAction={() => {
-                            if (!isProgressLocked && !requiresUpgrade) handleLevelSelect(level.id);
-                          }}
-                          prerequisiteTitle={prereqInfo?.title}
-                          prerequisiteProgress={prereqInfo?.progress}
-                          prerequisiteLessonsRemaining={prereqInfo?.lessonsRemaining}
-                        />
-
-                        {isCompleted && (
-                          <div className="mt-6 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
-                            <button
-                              onClick={() => handleClaimCertificate(level.id, level.title)}
-                              className="inline-flex items-center gap-3 px-8 py-4 bg-white text-navy-950 font-black uppercase tracking-widest text-xs rounded-2xl shadow-glow-brand hover:scale-105 transition-all"
-                            >
-                              <Award size={20} className="text-brand-500" />
-                              Reclamar Certificado
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                );
+              })}
             </div>
-
             {known && (
               <div className="desk-wrap py-12 border-y border-white/5">
                 <h2 className="text-white mb-8 flex items-center gap-4">

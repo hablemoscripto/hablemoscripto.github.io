@@ -30,11 +30,8 @@ test('locks follow the sequential predecessor, not the flat catalog', () => {
   assert.doesNotMatch(nav, /getPreviousLessonId/);
   assert.doesNotMatch(nav, /getNextLessonId/);
   const dash = read('components/EducationPage.tsx');
-  assert.match(dash, /isLevelComplete\('intermediate', isLessonCompleted\)/);
-  assert.doesNotMatch(
-    dash.slice(dash.indexOf('const isLevelLocked'), dash.indexOf('const getPrerequisiteInfo')),
-    /lessons_count/
-  );
+  assert.match(dash, /previous\.eligible/);
+  assert.doesNotMatch(dash, /lessons_count/);
 });
 
 test('lesson bar has a single back control, not dual chevrons', () => {

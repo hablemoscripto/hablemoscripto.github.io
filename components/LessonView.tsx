@@ -478,7 +478,6 @@ const LessonView: React.FC = () => {
                 completedLevelTitle:
                   lessonLevel === 'advanced' ? LEVEL_TITLES.intermediate : LEVEL_TITLES.beginner,
                 lessonsCompleted: prevLevelIds.length,
-                xp: prevLevelIds.length * 100,
               }
             : undefined
         }
