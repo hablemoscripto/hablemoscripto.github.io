@@ -1,6 +1,6 @@
 # Classroom redesign roadmap
 
-Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0–2 and discovery 3A are complete. See reader priorities below for the approved reliability stage and subsequent proposals.
+Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0–2, discovery 3A and reader reliability 3A.1 are complete. Phase 3B awaits a dedicated brief.
 
 | Order | Deliverable | Exit test |
 |---|---|---|
@@ -56,7 +56,9 @@ Repeat with progress unavailable, access unknown, confirmed free and a second ac
 
 ## Phase 3 handoff
 
-For 3B, compare reader density, focus mode and long titles with the [local reliability baseline](PHASE-3A1-REVIEW.md). Browser Back restores a row. Expansion of every module remains outside the recovery contract. Preserve explicit section and quiz hashes, branch-local ordinals, optional return links, and the distinction between page position and saved completion. Repeat 400% zoom after layout changes. Test physical and software keyboards on real phones and verify assistive technology. The 3A.1 scan uses authorized local content. Phase 2 browser tests retain synthetic paid bodies.
+**3B and 3C · Numerical readability.** At enlarged sizes, calculator results can wrap within a value even when every digit is accessible. Evaluate whether readers can identify the amount, sign, decimal separator, digit groups and unit accurately. Preserve meaningful grouping wherever possible without reducing text accessibility, clipping content or introducing unnecessary horizontal scrolling.
+
+For 3B, compare reader density, focus mode and long titles with the [founder-approved reliability baseline](PHASE-3A1-REVIEW.md). Browser Back restores a row. Expansion of every module remains outside the recovery contract. Preserve explicit section and quiz hashes, branch-local ordinals, optional return links, and the distinction between page position and saved completion. Repeat 400% zoom after layout changes. Test physical and software keyboards on real phones and verify assistive technology. The 3A.1 scan uses authorized local content. Phase 2 browser tests retain synthetic paid bodies.
 
 For the reader and assessment phases, preserve intentional section links, check heading identity after editorial changes and exercise interrupted saves and retries. Keep [checkpoint drafts](../utils/checkpointDraft.ts) tied to account, lesson, checkpoint and ordered question revision. Repeat the same-tab test whenever identity providers or option shuffling change. Preserve the navigation tutor dock, selection focus return and independent reading location while a quiz is mounted. For retention, carry forward [quiet gamification and the engraving standard](DESIGN-SYSTEM.md#engraved-educational-illustrations). Test review discovery alongside continuation.
 
@@ -75,8 +77,8 @@ Product, engineering and privacy review required before implementation. Legitima
 
 | Feature and exit criterion | Educational value | Usability benefit | Complexity | Maintenance cost | Timing |
 |---|---|---|---|---|---|
-| Account and revision isolation, independent reading and quiz return across interruptions | High | High | High | Medium | 3A.1 foundations |
-| Reflow, unobstructed reading and reliable focus return across the catalog | High | High | Medium | Medium | 3A.1 foundations |
+| Account and revision isolation, independent reading and quiz return across interruptions | High | High | High | Medium | 3A.1 complete |
+| Reflow, unobstructed reading and reliable focus return across the catalog | High | High | Medium | Medium | 3A.1 complete |
 | Continuous article, compact opening, outline and reversible focus prototypes, compare time to first example and place finding | High | High | Medium | Medium | 3B architecture |
 | Compare existing Inter with a serif body alternative, measure, leading and heading scale using long Spanish passages | Medium | High | Low | Low | 3B typography |
 | Implement approved reader and evaluate adjustable text size, spacing, width, light, warm paper and dark themes against contrast, zoom and preference reset | Medium | High | High | High | 3B.1 preferences |
@@ -85,4 +87,4 @@ Product, engineering and privacy review required before implementation. Legitima
 | Personal notes, highlights and review tools, demonstrate voluntary reuse and define deletion and ownership first | Uncertain | Medium | High | High | 3E conditional |
 | Integrated evaluation, accessibility and performance across devices, assistive technology and slow connections | High | High | High | Medium | 3F |
 
-Only reliability corrections are authorized for 3A.1. Typography, themes and preferences are candidates for evaluation. Keep commercial, content, progression and grading decisions separate. Retain the Phase 3 handoff risks until verified.
+The founder approved the reliability corrections on 13 December 2026. The annotated checkpoints are `classroom-before-phase-3a1` (3b325c9) and `classroom-after-phase-3a1` (f883b29). Typography, themes and preferences are candidates for evaluation. Keep commercial, content, progression and grading decisions separate. Retain the Phase 3 handoff risks until verified.
