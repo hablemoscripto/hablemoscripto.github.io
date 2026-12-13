@@ -1,6 +1,6 @@
 # Classroom redesign roadmap
 
-Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0–2 are complete. Later milestones remain proposed.
+Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0–2 and discovery 3A are complete. See reader priorities below for the approved reliability stage and subsequent proposals.
 
 | Order | Deliverable | Exit test |
 |---|---|---|
@@ -68,3 +68,21 @@ Product, engineering and privacy review required before implementation. Legitima
 2. Specify persistent records, unique opaque identifiers, verification, idempotent creation and controlled sharing. Define what is disclosed by default, consent, name corrections, expiration of shared links, retention and deletion. Review privacy before collecting more information.
 3. Decide how refunds, payment reversals, revoked access, account changes, errors and fraud affect current study access, the historical academic record and certificate validity independently. Establish a review and appeal process for revocation.
 4. Agree on policy with the founder before schema, service or authorization changes. Test historical and newly earned certificates, duplicate saves, restricted profiles, shared devices and unconfirmed access. Keep paid lesson access independent.
+
+## Reader priorities
+
+[3A discovery and research](PHASE-3A-DISCOVERY.md) approved in D18. These qualitative estimates guide sequence and remain subject to prototype review. Educational value includes preserving opportunities to learn. Cost reflects ongoing testing and editorial work.
+
+| Feature and exit criterion | Educational value | Usability benefit | Complexity | Maintenance cost | Timing |
+|---|---|---|---|---|---|
+| Account and revision isolation, independent reading and quiz return across interruptions | High | High | High | Medium | 3A.1 foundations |
+| Reflow, unobstructed reading and reliable focus return across the catalog | High | High | Medium | Medium | 3A.1 foundations |
+| Continuous article, compact opening, outline and reversible focus prototypes, compare time to first example and place finding | High | High | Medium | Medium | 3B architecture |
+| Compare existing Inter with a serif body alternative, measure, leading and heading scale using long Spanish passages | Medium | High | Low | Low | 3B typography |
+| Implement approved reader and evaluate adjustable text size, spacing, width, light, warm paper and dark themes against contrast, zoom and preference reset | Medium | High | High | High | 3B.1 preferences |
+| Educational components, engravings and interactive explanations, demonstrate unaided transfer | High | Medium | High | High | 3C |
+| Contextual assistance, glossary and AI tutor, preserve a path without AI | High | High | High | High | 3D |
+| Personal notes, highlights and review tools, demonstrate voluntary reuse and define deletion and ownership first | Uncertain | Medium | High | High | 3E conditional |
+| Integrated evaluation, accessibility and performance across devices, assistive technology and slow connections | High | High | High | Medium | 3F |
+
+Only reliability corrections are authorized for 3A.1. Typography, themes and preferences are candidates for evaluation. Keep commercial, content, progression and grading decisions separate. Retain the Phase 3 handoff risks until verified.
