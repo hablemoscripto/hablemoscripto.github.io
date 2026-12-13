@@ -36,7 +36,7 @@ test('locks follow the sequential predecessor, not the flat catalog', () => {
 
 test('lesson bar has a single back control, not dual chevrons', () => {
   const view = read('components/LessonView.tsx');
-  assert.match(view, />Volver</);
+  assert.match(read('components/lesson/ReaderNavigation.tsx'), /Volver a /);
   assert.doesNotMatch(view, /Lección anterior:/);
   assert.doesNotMatch(view, /Siguiente lección:/);
   assert.match(view, /getFirstIncompletePrerequisite/);

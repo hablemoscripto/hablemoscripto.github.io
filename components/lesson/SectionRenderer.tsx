@@ -1,3 +1,4 @@
+import LessonPlate from '../education/LessonPlate';
 import React from 'react';
 import {
   CheckCircle,
@@ -128,34 +129,35 @@ export default function SectionRenderer({
   const headingId = sectionHeadingId(index);
   return (
     <div>
-      <div className="mb-8">
+      <div className="reader-section">
         {section.title && section.type !== 'takeaways' && section.type !== 'counterpoint' && (
           <h2 id={headingId} className="text-2xl font-bold text-white mb-4 scroll-mt-28">
             {section.title}
           </h2>
         )}
-        {section.asOf && (
-          <p className="-mt-2 mb-4 text-xs text-navy-400">Datos a {section.asOf}</p>
-        )}
-        {onAskSection &&
-          section.title &&
-          (section.type === 'intro' ||
-            section.type === 'main' ||
-            section.type === 'comparison') && (
-            <button
-              type="button"
-              onClick={(event) => onAskSection(section.title as string, event.currentTarget)}
-              className="not-prose mb-4 inline-flex min-h-11 items-center text-sm font-medium text-brand-400 hover:text-brand-300"
-            >
-              No entendí esto
-            </button>
-          )}
-
+        {section.asOf && <p className="-mt-2 mb-4 text-xs text-navy-400">Datos a {section.asOf}</p>}
         {/* Intro Content */}
         {section.type === 'intro' && section.content && (
-          <div className="text-lg text-navy-300 leading-relaxed font-medium border-l-4 border-brand-500 pl-4">
+          <div className="reader-copy leading-relaxed">
             <ReactMarkdown rehypePlugins={[rehypeSanitize]}>{section.content}</ReactMarkdown>
           </div>
+        )}
+
+        {lessonId === 1 && section.type === 'intro' && (
+          <figure className="not-prose reader-plate">
+            <LessonPlate id={1} icon={BookOpen} />
+            <figcaption>
+              <strong>El trueque</strong>
+              <dl>
+                <dt>Ofreces</dt>
+                <dd>Pescado</dd>
+                <dt>Buscas</dt>
+                <dd>Sandalias</dd>
+                <dt>El zapatero pide</dt>
+                <dd>Trigo</dd>
+              </dl>
+            </figcaption>
+          </figure>
         )}
 
         {/* Section Image */}
@@ -217,13 +219,13 @@ export default function SectionRenderer({
 
         {/* Main Content */}
         {section.type === 'main' && section.content && (
-          <div className="text-navy-300 leading-relaxed">
+          <div className="reader-copy leading-relaxed">
             <ReactMarkdown rehypePlugins={[rehypeSanitize]}>{section.content}</ReactMarkdown>
           </div>
         )}
 
         {section.type === 'counterpoint' && section.content && (
-          <div className="my-6 not-prose rounded-xl border border-sky-400/30 bg-sky-400/5 p-5">
+          <div className="reader-opposition">
             <div className="mb-3 flex items-center gap-2">
               <Scale size={18} className="text-sky-300" aria-hidden="true" />
               <p className="text-xs font-bold uppercase tracking-wider text-sky-300">Otra mirada</p>
@@ -233,7 +235,7 @@ export default function SectionRenderer({
                 {section.title}
               </h2>
             )}
-            <div className="space-y-3 text-sm leading-relaxed text-navy-300 [&_li]:mt-1.5 [&_strong]:text-white [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
+            <div className="reader-copy leading-relaxed">
               <ReactMarkdown rehypePlugins={[rehypeSanitize]}>{section.content}</ReactMarkdown>
             </div>
           </div>
@@ -245,7 +247,7 @@ export default function SectionRenderer({
 
         {/* Features Grid */}
         {!hasInfographic && section.features && section.features.length > 0 && (
-          <div className="grid grid-cols-1 gap-4 my-6 not-prose">
+          <div className="reader-features grid grid-cols-1 gap-4 my-6 not-prose">
             {section.features.map(
               (feature: { icon?: unknown; title?: string; text?: string }, i: number) => {
                 // Paid lessons (DB-served) store icon as a string name resolved via
@@ -283,7 +285,7 @@ export default function SectionRenderer({
 
         {/* Highlight Box */}
         {!hasInfographic && section.highlight && (
-          <div className="bg-brand-500/10 border border-brand-500/30 rounded-xl p-5 my-6 not-prose">
+          <div className="reader-example not-prose">
             <h3 className="font-bold text-brand-400 mb-2">{section.highlight.title}</h3>
             <p className="text-navy-300 text-sm leading-relaxed">{section.highlight.text}</p>
           </div>
@@ -397,6 +399,19 @@ export default function SectionRenderer({
             </ul>
           </div>
         )}
+        {onAskSection &&
+          section.title &&
+          (section.type === 'intro' ||
+            section.type === 'main' ||
+            section.type === 'comparison') && (
+            <button
+              type="button"
+              onClick={(event) => onAskSection(section.title as string, event.currentTarget)}
+              className="not-prose reader-help inline-flex min-h-11 items-center text-sm font-medium text-brand-400 hover:text-brand-300"
+            >
+              No entendí esto
+            </button>
+          )}
       </div>
 
       {/* Checkpoint Quiz after this section */}

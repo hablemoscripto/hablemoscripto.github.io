@@ -21,12 +21,12 @@ test('navbar does not call XP rank Nivel', () => {
 
 test('lesson hero is compact on mobile and focus mode is persisted', () => {
   const view = read('components/LessonView.tsx');
-  assert.match(view, /py-5 md:py-12/);
-  assert.match(view, /line-clamp-2 md:line-clamp-none/);
+  assert.match(view, /reader-title/);
+  assert.doesNotMatch(view, /line-clamp-2/);
   assert.match(view, /hc_focus_mode/);
   assert.match(view, /toggleFocusMode/);
   assert.match(view, /Math\.round\(scrollProgress \* 100\)/);
-  assert.match(view, /!isFocusMode && lesson\.referrals/);
+  assert.doesNotMatch(view, /!isFocusMode && lesson\.referrals/);
 });
 
 test('quiz celebrates XP only after persist', () => {

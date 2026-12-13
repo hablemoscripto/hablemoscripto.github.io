@@ -1,22 +1,19 @@
+import ReaderNavigation, { ReaderOutline } from './lesson/ReaderNavigation';
+import './lesson/reader.css';
 import { readDraft, quizKey, meaningful } from '../utils/quizDraft';
 import { trackLessonStart } from '../utils/analytics';
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  ChevronLeft,
   CheckCircle,
-  BookOpen,
   MessageSquare,
   ThumbsUp,
   AlertCircle,
-  Clock,
-  Video,
   ArrowRight,
   ArrowLeft,
   ExternalLink,
   Lock,
   Award,
   RefreshCw,
-  Focus,
 } from 'lucide-react';
 import VideoPlayer from './ui/VideoPlayer';
 import ImageLightbox from './lesson/ImageLightbox';
@@ -335,16 +332,13 @@ const LessonView: React.FC = () => {
       // Section memory is optional. A measurement failure must not blank the lesson.
       try {
         if (positioning.current) return;
-        // Focusing the start button or navigating to a question scrolls the
-        // last heading past the reading line without reading that section.
         const quiz = document.getElementById('quiz');
-        if (quiz && quiz.getBoundingClientRect().top < window.innerHeight) return;
         const nodes = Array.from(document.querySelectorAll<HTMLElement>('h2[id^="seccion-"]'));
         if (nodes.length === 0) return;
         // scrollIntoView leaves the heading below the sticky bars. Use the
         // same reading line for recording, including fractional CSS pixels.
         const margin = parseFloat(getComputedStyle(nodes[0]).scrollMarginTop) || 0;
-        const bottoms: number[] = [margin + 1];
+        const bottoms: number[] = [0];
         for (const el of document.querySelectorAll<HTMLElement>('nav, [role="progressbar"]')) {
           const position = getComputedStyle(el).position;
           if (position !== 'sticky' && position !== 'fixed') continue;
@@ -352,12 +346,25 @@ const LessonView: React.FC = () => {
           if (rect.bottom <= 0 || rect.top > 1) continue;
           bottoms.push(rect.bottom);
         }
+        const barBottom = Math.max(...bottoms);
+        const line = readingLineFromInsets([...bottoms, margin + 1], window.innerHeight);
+
         const index = currentSectionIndex(
           nodes.map((node) => node.getBoundingClientRect().top),
-          readingLineFromInsets(bottoms, window.innerHeight)
+          line
         );
         const node = index >= 0 ? nodes[index] : null;
         if (!node?.id || recordedSectionId === node.id) return;
+        // A jump to the quiz can sweep the last heading past the reading line.
+        // Only allow a shared viewport while the last heading itself is in view.
+        if (
+          quiz &&
+          quiz.getBoundingClientRect().top < window.innerHeight &&
+          (quiz.contains(document.activeElement) ||
+            index !== nodes.length - 1 ||
+            node.getBoundingClientRect().top < barBottom)
+        )
+          return;
         recordedSectionId = node.id;
         setReadingSection(node.id);
         writeLessonPlace(
@@ -764,7 +771,12 @@ const LessonView: React.FC = () => {
         isLessonCompleted={isLessonCompleted}
       />
 
-      <main id="contenido" tabIndex={-1} className="min-h-screen bg-navy-950 pb-20 outline-none wrap-anywhere">
+      <main
+        id="contenido"
+        tabIndex={-1}
+        className="reader min-h-screen pb-20 outline-none wrap-anywhere"
+        data-focus={isFocusMode}
+      >
         {/* Reading progress, pinned to the viewport edge so it stays
             attached to the window instead of floating under the navbar. */}
         <div
@@ -781,139 +793,50 @@ const LessonView: React.FC = () => {
           ></div>
         </div>
 
-        {/* Top Navigation Bar — non-sticky on mobile so it doesn't stack
-                    on top of the (sticky) EducationNavbar and bury content;
-                    re-stickies from sm: up where there's vertical room. */}
-        <nav
-          aria-label="Navegación de la lección"
-          className="@container/toolbar static sm:sticky top-0 z-40 bg-navy-950/80 backdrop-blur-md border-b border-white/10"
-        >
-          <div className="max-w-5xl mx-auto px-4 min-h-16 flex items-center justify-between gap-3 @max-[16rem]/toolbar:flex-wrap @max-[16rem]/toolbar:px-2 @max-[16rem]/toolbar:gap-1">
-            <button
-              onClick={() => navigate(mapPath + '#leccion-' + id)}
-              className="flex items-center justify-center gap-1 px-3 @max-[16rem]/toolbar:px-1 min-h-[44px] shrink-0 text-navy-400 hover:text-white hover:bg-navy-800 rounded-lg transition-colors"
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-              <span className="text-sm">Volver</span>
-            </button>
-
-            {isFocusMode ? (
-              <h1 className="font-medium text-navy-200 truncate min-w-0 flex-1 text-center text-sm sm:text-base @max-[16rem]/toolbar:order-last @max-[16rem]/toolbar:basis-full @max-[16rem]/toolbar:whitespace-normal">
-                <span className="hidden sm:inline">{lessonPosition}. </span>
-                {lesson.title}
-              </h1>
-            ) : (
-              <span className="font-medium text-navy-200 truncate min-w-0 flex-1 text-center text-sm sm:text-base">
-                <span className="hidden sm:inline">{lessonPosition}. </span>
-                {lesson.title}
-              </span>
-            )}
-
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={toggleFocusMode}
-                aria-pressed={isFocusMode}
-                aria-label={isFocusMode ? 'Salir del modo enfoque' : 'Activar modo enfoque'}
-                className={`min-h-11 min-w-11 @max-[16rem]/toolbar:min-w-[44px] flex items-center justify-center rounded-lg transition-colors ${
-                  isFocusMode
-                    ? 'bg-brand-500/10 text-brand-400'
-                    : 'text-navy-400 hover:text-white hover:bg-navy-800'
-                }`}
-              >
-                <Focus size={18} aria-hidden="true" />
-              </button>
-              {isCompleted ? (
-                <span className="flex items-center gap-1 text-green-500 text-sm font-medium pr-1">
-                  <CheckCircle size={16} aria-hidden="true" />
-                  <span className="hidden sm:inline">Completado</span>
+        <ReaderNavigation
+          items={outlineItems}
+          current={readingSection}
+          level={LEVEL_TITLES[lessonLevel] ?? 'Nivel'}
+          moduleTitle={
+            summary.level(lessonLevel).modules.find((m) => m.lessons.some((l) => l.id === id))
+              ?.title
+          }
+          description={lesson.description}
+          back={() => navigate(mapPath + '#leccion-' + id)}
+          focus={isFocusMode}
+          toggle={toggleFocusMode}
+        />
+        <div className="reader-layout">
+          <article className="@container/reader min-w-0">
+            <header className="reader-title">
+              <p>
+                {elective ? 'Contenido opcional' : 'Ruta principal'} · Lección {lessonPosition} ·{' '}
+                <span className="inline-block">
+                  {lesson.duration.replace(/ minutos?$/, ' min')}
                 </span>
-              ) : (
-                <div className="w-2 sm:w-24" aria-hidden="true" />
-              )}
-            </div>
-          </div>
-        </nav>
-
-        {elective && (
-          <div className="mx-auto max-w-5xl px-4 py-2 text-sm text-navy-200">
-            Contenido opcional · No se requiere para el certificado.{' '}
-            <button onClick={() => navigate(mapPath)} className="min-h-11 underline text-brand-300">
-              Volver a la ruta principal
-            </button>
-          </div>
-        )}
-        {!isFocusMode && (
-          <section className="bg-navy-900 border-b border-white/5 py-5 md:py-12">
-            <div className="container max-w-7xl mx-auto px-6">
-              <div className="hidden md:flex items-center gap-2 text-sm text-brand-500 font-bold uppercase tracking-wider mb-4">
-                <span className="px-2 py-1 bg-brand-500/10 rounded border border-brand-500/20">
-                  {elective ? 'Contenido opcional' : 'Ruta principal'} · Lección {lessonPosition}
-                </span>
-              </div>
-              <h1 className="text-2xl md:text-5xl font-heading font-bold text-white mb-3 md:mb-6 leading-tight">
-                {lesson.title}
-              </h1>
-              <p className="text-sm md:text-lg text-navy-400 max-w-3xl leading-relaxed mb-4 md:mb-8 line-clamp-2 md:line-clamp-none">
-                {lesson.description}
               </p>
-
-              <div className="flex flex-wrap gap-4 md:gap-6 text-sm font-medium text-navy-400 border-t border-white/5 pt-4 md:pt-6 items-center">
-                <div className="flex items-center gap-2">
-                  <Clock size={16} className="text-brand-500" aria-hidden="true" />{' '}
-                  {lesson.duration}
+              <h1>{lesson.title}</h1>
+              {isCompleted && (
+                <span className="inline-flex gap-2 items-center text-emerald-300">
+                  <CheckCircle size={16} aria-hidden="true" />
+                  Lección completada
+                </span>
+              )}
+              {elective && (
+                <div>
+                  No se requiere para el certificado.{' '}
+                  <button
+                    className="min-h-11 underline text-brand-300"
+                    onClick={() => navigate(mapPath)}
+                  >
+                    Volver a la ruta principal
+                  </button>
                 </div>
-                <div className="flex items-center gap-2">
-                  {lesson.videoId ? (
-                    <>
-                      <Video size={16} className="text-brand-500" aria-hidden="true" /> Video +
-                      Texto
-                    </>
-                  ) : (
-                    <>
-                      <BookOpen size={16} className="text-brand-500" aria-hidden="true" /> Lectura
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        <div
-          className={`max-w-6xl xl:max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 transition-all duration-500`}
-        >
-          {/* Main Content */}
-          <div
-            className={`@container/reader transition-all duration-500 ${isFocusMode ? 'lg:col-span-10 lg:col-start-2' : 'lg:col-span-9'} space-y-8`}
-          >
-            {/* Video Section — only when the lesson actually has a video */}
-            {!isFocusMode && outlineItems.length > 1 && (
-              <details className="lg:hidden rounded-xl border border-navy-800 bg-navy-900/50 px-4 py-2">
-                <summary className="min-h-11 cursor-pointer list-none flex items-center justify-between text-sm font-bold text-white">
-                  En esta lección
-                </summary>
-                <nav aria-label="En esta lección" className="pb-3 pt-1 space-y-1">
-                  {outlineItems.map((item) => (
-                    <a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      className="block rounded-lg px-2 py-2 text-sm text-navy-300 hover:bg-navy-800 hover:text-white"
-                    >
-                      {item.title}
-                    </a>
-                  ))}
-                </nav>
-              </details>
-            )}
-
+              )}
+            </header>
             {lesson.videoId && <VideoPlayer title={lesson.title} videoId={lesson.videoId} />}
 
-            {/* Content Sections with Checkpoint Quizzes.
-                            Measure capped to ~70ch and centered for comfortable
-                            study-length reading; bold rendered white so emphasized
-                            terms pop on the dark theme. */}
-            <div className="prose prose-invert prose-lg max-w-[70ch] mx-auto prose-strong:text-white">
+            <div className="prose prose-invert prose-lg max-w-none prose-strong:text-white">
               {lesson.sections.map((section, idx) => (
                 <SectionRenderer
                   key={idx}
@@ -923,25 +846,21 @@ const LessonView: React.FC = () => {
                   owner={user?.id}
                   checkpoint={lesson.checkpointQuizzes?.find((cp) => cp.sectionIndex === idx)}
                   onImageClick={openLightbox}
-                  onAskSection={
-                    isFocusMode
-                      ? undefined
-                      : (title, origin) => {
-                          window.dispatchEvent(
-                            new CustomEvent('open-chat-with-prompt', {
-                              detail: {
-                                origin,
-                                prompt: `En la lección "${lesson.title}", sección "${title}", explícamelo en palabras simples.`,
-                              },
-                            })
-                          );
-                        }
-                  }
+                  onAskSection={(title, origin) => {
+                    window.dispatchEvent(
+                      new CustomEvent('open-chat-with-prompt', {
+                        detail: {
+                          origin,
+                          prompt: `En la lección "${lesson.title}", sección "${title}", explícamelo en palabras simples.`,
+                        },
+                      })
+                    );
+                  }}
                 />
               ))}
             </div>
 
-            {!isFocusMode && lesson.referrals && lesson.referrals.length > 0 && (
+            {lesson.referrals && lesson.referrals.length > 0 && (
               <div className="grid gap-4 my-8">
                 <p className="text-sm text-navy-400">{REFERRAL_DISCLOSURE}</p>
                 {lesson.referrals.map((ref, idx) => (
@@ -982,20 +901,20 @@ const LessonView: React.FC = () => {
               </div>
             )}
 
-            {!isFocusMode && <p className="mt-8 text-xs text-navy-400">{LESSON_DISCLAIMER}</p>}
+            <p className="reader-disclaimer">{LESSON_DISCLAIMER}</p>
 
             {/* Quiz Section */}
             <div
               id="quiz"
               role="region"
               aria-label="Quiz de la lección"
-              className="scroll-mt-16 sm:scroll-mt-24 mt-12 rounded-2xl focus-visible:outline-brand-400"
+              className="rounded-2xl focus-visible:outline-brand-400"
             >
               {!showQuiz ? (
-                <div className="text-center py-8">
-                  <h3 className="text-2xl font-bold text-white mb-4">
+                <div className="reader-invitation text-center py-8">
+                  <h2 className="font-heading text-2xl font-bold text-white mb-4">
                     ¿Listo para poner a prueba tu conocimiento?
-                  </h3>
+                  </h2>
                   <p className="text-navy-400 text-sm mt-2 mb-6">
                     Necesitas acertar {Math.ceil((lesson.quiz?.questions.length || 0) * 0.7)} de{' '}
                     {lesson.quiz?.questions.length} preguntas para completar la lección. Sin límite
@@ -1082,7 +1001,7 @@ const LessonView: React.FC = () => {
             </div>
 
             {/* Bottom Lesson Navigation */}
-            <div className="mt-12 pt-8 border-t border-white/10">
+            <div className="mt-8 pt-6 border-t border-white/10">
               {elective && (
                 <button
                   className="text-amber-300 underline min-h-11 mb-4"
@@ -1108,7 +1027,7 @@ const LessonView: React.FC = () => {
                       <p className="text-xs text-navy-400 uppercase tracking-wider mb-1">
                         Anterior
                       </p>
-                      <p className="text-sm text-navy-300 group-hover:text-white truncate transition-colors">
+                      <p className="text-sm text-navy-300 group-hover:text-white transition-colors">
                         {prevLesson.title}
                       </p>
                     </div>
@@ -1135,7 +1054,7 @@ const LessonView: React.FC = () => {
                         {canGoNext ? 'Siguiente' : 'Bloqueado'}
                       </p>
                       <p
-                        className={`text-sm truncate transition-colors ${
+                        className={`text-sm transition-colors ${
                           canGoNext ? 'text-navy-300 group-hover:text-white' : 'text-navy-400'
                         }`}
                       >
@@ -1160,86 +1079,30 @@ const LessonView: React.FC = () => {
                 )}
               </div>
             </div>
-          </div>
-
-          {/* Sidebar */}
-          <div
-            className={`lg:col-span-3 space-y-6 transition-all duration-500 ${isFocusMode ? 'hidden opacity-0' : 'block opacity-100'}`}
-          >
-            <div className="sticky top-24">
-              {outlineItems.length > 1 && (
-                <nav
-                  aria-label="En esta lección"
-                  className="hidden lg:block bg-navy-900 rounded-2xl border border-navy-800 p-6 mb-6"
-                >
-                  <h3 className="font-bold text-white mb-3">En esta lección</h3>
-                  <ul className="space-y-1">
-                    {outlineItems.map((item) => (
-                      <li key={item.id}>
-                        <a
-                          href={`#${item.id}`}
-                          className="block rounded-lg px-2 py-1.5 text-sm text-navy-300 hover:bg-navy-800 hover:text-white"
-                        >
-                          {item.title}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              )}
-              <div className="bg-navy-900 rounded-2xl border border-navy-800 p-6 mb-6">
-                <h3 className="font-bold text-white mb-4">Tu progreso</h3>
-                <div className="w-full bg-navy-800 rounded-full h-2 mb-2">
-                  <div
-                    className="bg-brand-500 h-2 rounded-full transition-all duration-500"
-                    style={{
-                      width: `${isCompleted ? 100 : Math.round(scrollProgress * 100)}%`,
-                    }}
-                  ></div>
-                </div>
-                <p className="text-sm text-navy-400">
-                  {isCompleted
-                    ? 'Lección completada'
-                    : `${Math.round(scrollProgress * 100)}% de la página`}
-                </p>
-                {isCompleted && getQuizScore(id) !== null && (
-                  <p className="text-xs text-navy-400 mt-2">
-                    Último quiz: {getQuizScore(id)} aciertos
-                  </p>
-                )}
-              </div>
-
-              {/* Resources */}
-              <div className="bg-navy-900 rounded-2xl border border-navy-800 p-6">
-                <h3 className="font-bold text-white mb-4">Recursos</h3>
-                <div className="space-y-3">
-                  {hasCommunityAccess(entitlements) && (
-                    <a
-                      href={COMMUNITY_INVITE_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-between p-3 bg-navy-800 rounded-xl hover:bg-navy-700 hover:border-brand-500/30 border border-transparent transition-all text-left group"
-                    >
-                      <div className="flex items-center gap-3">
-                        <MessageSquare size={18} className="text-brand-500" />
-                        <span className="text-navy-300 group-hover:text-white text-sm transition-colors">
-                          Comunidad
-                        </span>
-                      </div>
-                      <ExternalLink
-                        size={14}
-                        className="text-navy-400 group-hover:text-brand-400 transition-colors"
-                      />
-                    </a>
-                  )}
+          </article>
+          <aside className="reader-side">
+            <div className="reader-map">
+              <h2>En esta lección</h2>
+              <ReaderOutline items={outlineItems} current={readingSection} />
+            </div>
+            {isCompleted && getQuizScore(id) !== null && (
+              <p>Último quiz: {getQuizScore(id)} aciertos</p>
+            )}
+            {/* Resources */}
+            <div className="reader-resources">
+              <h2>Recursos</h2>
+              <div className="space-y-3">
+                {hasCommunityAccess(entitlements) && (
                   <a
-                    href={`mailto:soporte@hablemoscripto.io?subject=${encodeURIComponent(`Feedback · Lección ${lesson.number?.split(' ')[0] || id}: ${lesson.title}`)}`}
+                    href={COMMUNITY_INVITE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="w-full flex items-center justify-between p-3 bg-navy-800 rounded-xl hover:bg-navy-700 hover:border-brand-500/30 border border-transparent transition-all text-left group"
                   >
                     <div className="flex items-center gap-3">
-                      <ThumbsUp size={18} className="text-brand-500" />
+                      <MessageSquare size={18} className="text-brand-500" />
                       <span className="text-navy-300 group-hover:text-white text-sm transition-colors">
-                        Dar Feedback
+                        Comunidad
                       </span>
                     </div>
                     <ExternalLink
@@ -1247,10 +1110,25 @@ const LessonView: React.FC = () => {
                       className="text-navy-400 group-hover:text-brand-400 transition-colors"
                     />
                   </a>
-                </div>
+                )}
+                <a
+                  href={`mailto:soporte@hablemoscripto.io?subject=${encodeURIComponent(`Feedback · Lección ${lesson.number?.split(' ')[0] || id}: ${lesson.title}`)}`}
+                  className="w-full flex items-center justify-between p-3 bg-navy-800 rounded-xl hover:bg-navy-700 hover:border-brand-500/30 border border-transparent transition-all text-left group"
+                >
+                  <div className="flex items-center gap-3">
+                    <ThumbsUp size={18} className="text-brand-500" />
+                    <span className="text-navy-300 group-hover:text-white text-sm transition-colors">
+                      Dar Feedback
+                    </span>
+                  </div>
+                  <ExternalLink
+                    size={14}
+                    className="text-navy-400 group-hover:text-brand-400 transition-colors"
+                  />
+                </a>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
       </main>
     </>

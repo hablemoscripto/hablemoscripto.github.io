@@ -1,0 +1,414 @@
+/* Keep only the local bar in the reading viewport. Hidden overflow on the
+   application shell otherwise makes it the sticky positioning container. */
+.overflow-x-hidden:has(main.reader) {
+  overflow-x: clip;
+}
+nav.sticky:has(~ main.reader) {
+  position: relative;
+}
+body:has(.reader-index[open]) {
+  overflow: hidden;
+}
+.reader {
+  --paper: #080f1d;
+  --ink: #e1e7ee;
+  --muted: #b4c2d6;
+  --gold: #ffba55;
+  --measure: 642px;
+  --track: 750px;
+  --rule: 1px solid #ffffff26;
+  background: var(--paper);
+  color: var(--ink);
+  padding-inline: clamp(16px, 5vw, 36px);
+  overflow-wrap: anywhere;
+}
+.reader :focus-visible {
+  outline: 3px solid #ffd483;
+  outline-offset: 2px;
+}
+.reader :is(button, a, input, summary, h2[id]),
+.reader #quiz {
+  scroll-margin-block: 5rem 1rem;
+}
+.reader-bar,
+.reader-layout {
+  max-width: var(--track);
+  margin-inline: auto;
+}
+.reader-bar,
+.reader-index-head,
+.reader-bar button,
+.reader-index-head button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.reader-bar {
+  container: bar / inline-size;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--paper);
+  padding-block: 4px;
+  border-bottom: var(--rule);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.reader-bar button,
+.reader-index-head button {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+.reader-bar button:hover,
+.reader-bar [aria-pressed='true'],
+.reader-outline a:hover {
+  color: var(--gold);
+}
+#reader-location {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.reader-index {
+  margin: auto;
+  max-height: 80dvh;
+  width: min(92vw, 32rem);
+  border-radius: 16px;
+  background: #101c2d;
+  color: var(--ink);
+  padding: 0 clamp(12px, 5vw, 24px) 20px;
+  border: 1px solid #52677b;
+  overscroll-behavior: contain;
+}
+.reader-index::backdrop {
+  background: #000b;
+}
+.reader-index-head {
+  position: sticky;
+  top: 0;
+  background: inherit;
+  border-bottom: var(--rule);
+  padding-block: 6px;
+}
+.reader-index p {
+  line-height: 1.6;
+  margin-block: 1em;
+}
+.reader-index h2,
+.reader-side h2 {
+  font:
+    600 1.2rem Outfit,
+    sans-serif;
+}
+.reader-outline a {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  padding-block: 11px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.reader-index a {
+  border-top: var(--rule);
+}
+.reader-outline span,
+.reader-title > p,
+.reader-map h2 {
+  flex: none;
+  font:
+    600 0.8125rem/1.6 Inter,
+    sans-serif;
+  letter-spacing: 0.075em;
+  color: var(--gold);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.reader-outline a[aria-current] {
+  font-weight: 700;
+  color: white;
+}
+.reader-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+.reader-side {
+  min-width: 0;
+  color: var(--muted);
+}
+.reader-side h2 {
+  margin-bottom: 12px;
+}
+.reader-resources {
+  margin-top: 24px;
+}
+.reader-map {
+  display: none;
+}
+.reader-title,
+.reader-copy,
+.reader-section > h2,
+.reader-opposition,
+.reader-example,
+.reader-disclaimer,
+.reader-plate,
+.reader-section > .reader-help {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.reader-title {
+  padding-block: clamp(20px, 3vw, 36px);
+  border-bottom: var(--rule);
+}
+.reader-title h1 {
+  font:
+    700 clamp(2rem, 4.4vw, 2.9rem)/1.1 Outfit,
+    sans-serif;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  margin-top: 8px;
+  color: #fbf9f3;
+}
+.reader-title > span {
+  margin-top: 12px;
+}
+.reader-section {
+  padding-block: clamp(24px, 3vw, 36px) 18px;
+  border-bottom: var(--rule);
+}
+.reader-section h2[id] {
+  font:
+    650 clamp(1.43rem, 2.3vw, 1.78rem)/1.23 Outfit,
+    sans-serif;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+  margin-block: 0 16px;
+  color: var(--ink);
+}
+.reader .reader-copy,
+.reader .reader-example p {
+  font:
+    400 1.125rem/1.7 Inter,
+    sans-serif;
+  color: var(--ink);
+}
+.reader-copy :is(p, blockquote, ol, ul) {
+  margin-block: 0 1.05em;
+  text-wrap: pretty;
+}
+.reader-copy :is(li, li p) {
+  margin-block: 0.4em;
+}
+.reader-copy :is(ul, ol) {
+  padding-inline-start: 1.4em;
+}
+.reader-copy strong {
+  color: white;
+  font-weight: 650;
+}
+.reader-copy blockquote {
+  border-color: var(--muted);
+  font-style: normal;
+}
+.reader-copy table {
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+.reader-copy :is(th, td) {
+  padding: 6px;
+  text-align: start;
+}
+.reader-section .reader-help {
+  display: flex;
+  width: 100%;
+  justify-content: flex-end;
+  color: var(--gold);
+}
+.reader-section .reader-help:hover {
+  text-decoration: underline;
+}
+.reader-opposition {
+  border-block: 3px double #89cfe472;
+  padding: 24px 0;
+}
+.reader-opposition p.uppercase {
+  margin: 0;
+  color: #9fe1f5;
+  letter-spacing: 0.09em;
+}
+.reader-example {
+  border-left: 2px solid var(--gold);
+  padding-left: 18px;
+  margin-block: 24px;
+}
+.reader-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  flex-wrap: wrap;
+  margin-block: 24px;
+  padding-block: 16px;
+  border-block: var(--rule);
+}
+.reader-plate svg.lesson-plate {
+  width: min(60%, 210px);
+  height: auto;
+  position: static;
+  z-index: auto;
+  transform: none;
+}
+.reader-plate figcaption {
+  flex: 1;
+  min-width: min(100%, 15rem);
+  max-width: 20rem;
+  font:
+    400 1rem/1.55 Inter,
+    sans-serif;
+}
+.reader-plate strong {
+  color: var(--gold);
+  font-family: Outfit, sans-serif;
+  font-size: 1.2rem;
+}
+.reader-plate dl {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0.4em;
+  margin-top: 12px;
+}
+.reader-plate dt {
+  color: var(--muted);
+}
+.reader-plate dd {
+  font-weight: 600;
+}
+.reader-disclaimer {
+  margin-block: 22px 32px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.reader .reader-invitation {
+  background: #101c2d;
+  border-radius: 16px;
+  padding-inline: 16px;
+}
+.reader #quiz h2 + p {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.reader[data-focus='true'] .reader-map {
+  visibility: hidden;
+}
+.reader[data-focus='true'] .reader-title > p {
+  color: var(--muted);
+}
+@media (min-width: 1100px) {
+  .reader-bar,
+  .reader-layout {
+    max-width: 1080px;
+  }
+  .reader-layout {
+    grid-template-columns: var(--track) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 64px);
+  }
+  .reader-map {
+    display: block;
+    padding-left: 22px;
+    border-left: var(--rule);
+    margin-block: 40px;
+  }
+  .reader[data-focus='true'] .reader-layout {
+    max-width: var(--track);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reader[data-focus='true'] .reader-map {
+    display: none;
+  }
+}
+@container bar (width < 27rem) {
+  .reader-bar button:last-child[aria-pressed='false'] span {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .reader-title {
+    padding-block: 12px;
+  }
+  .reader-title h1 {
+    font-size: 1.8rem;
+  }
+  .reader-section {
+    padding-top: 16px;
+  }
+  .reader-bar {
+    padding-block: 0;
+  }
+}
+@container reader (width < 18rem) {
+  .reader-plate dl {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@container bar (width < 21rem) {
+  #reader-location {
+    display: none;
+  }
+}
+@container bar (width < 18rem) {
+  .reader-bar button:first-child span,
+  .reader-bar button:last-child span {
+    display: none;
+  }
+}
+.reader[data-focus='true'] .reader-bar button:first-child span {
+  display: none;
+}
+.reader[data-focus='true'] .reader-section {
+  border-color: transparent;
+}
+.reader[data-focus='true'] .reader-section .reader-help {
+  color: var(--muted);
+}
+.reader-section dl:not(.reader-plate dl) :is(dt, dd) {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.reader-section dl:not(.reader-plate dl) dd.italic {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  font-style: normal;
+}
+.reader-section .reader-features p {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.reader .reader-section .reader-features h3 {
+  font-family: Outfit, sans-serif;
+}
+.reader .reader-section :is(h2[id], .reader-copy) {
+  text-align: start;
+}
+.reader-bar button svg {
+  flex: none;
+}
+/* A sticky trigger is already visible. A scroll margin here shifts the
+   underlying passage when the browser scrolls a focused button into view. */
+.reader .reader-bar button {
+  scroll-margin: 0;
+}

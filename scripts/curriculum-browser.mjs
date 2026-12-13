@@ -280,7 +280,7 @@ export async function checkCurriculum({ p, width, go, shot, body, click, output 
   await focus('leccion-38');
   await press(p.locator('#leccion-38'));
   await button('Volver').first().waitFor();
-  await button(/^Volver$/).click();
+  await button(/^Volver a Nivel Principiante$/).click();
   await focus('leccion-38');
   await go('/lesson/14?paid&n=20');
   await button(/Abrir esa lección/).waitFor();
