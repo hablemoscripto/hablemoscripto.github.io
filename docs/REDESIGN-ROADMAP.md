@@ -1,6 +1,6 @@
 # Classroom redesign roadmap
 
-Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0–2, discovery 3A and reader reliability 3A.1 are complete. Phase 3B awaits a dedicated brief.
+Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0–2, discovery 3A, reader reliability 3A.1 and the editorial reader 3B are complete. Later reading preferences and learning experiments require separate sessions.
 
 | Order | Deliverable | Exit test |
 |---|---|---|
@@ -79,7 +79,7 @@ Product, engineering and privacy review required before implementation. Legitima
 |---|---|---|---|---|---|
 | Account and revision isolation, independent reading and quiz return across interruptions | High | High | High | Medium | 3A.1 complete |
 | Reflow, unobstructed reading and reliable focus return across the catalog | High | High | Medium | Medium | 3A.1 complete |
-| Continuous article, compact opening, outline and reversible focus prototypes, compare time to first example and place finding | High | High | Medium | Medium | 3B local review |
+| Continuous article, compact opening, outline and reversible focus prototypes, compare time to first example and place finding | High | High | Medium | Medium | 3B complete |
 | Compare existing Inter with a serif body alternative, measure, leading and heading scale using long Spanish passages | Medium | High | Low | Low | 3B Inter selected |
 | Evaluate adjustable text size, spacing, width, light, warm paper and dark themes against contrast, zoom and preference reset | Medium | High | High | High | 3B.1 preferences |
 | Educational components, engravings and interactive explanations, demonstrate unaided transfer | High | Medium | High | High | 3C |
@@ -89,9 +89,9 @@ Product, engineering and privacy review required before implementation. Legitima
 
 The founder approved the reliability corrections on 13 December 2026. The annotated checkpoints are `classroom-before-phase-3a1` (3b325c9) and `classroom-after-phase-3a1` (f883b29). Typography, themes and preferences are candidates for evaluation. Keep commercial, content, progression and grading decisions separate. Retain the Phase 3 handoff risks until verified.
 
-### Phase 3B handoff · Local only
+### Phase 3B · Complete
 
-[Exploration](PHASE-3B-EXPLORATION.md) selected A and B’s open objections. [Production candidate](PHASE-3B-REVIEW.md) is awaiting founder review. The local annotated checkpoint classroom-before-phase-3b is 12a7d28, based on 5bf1021 with exploration materials only. No after tag or release.
+[Exploration](PHASE-3B-EXPLORATION.md) selected A and B’s open objections. The [founder-approved implementation](PHASE-3B-REVIEW.md) was verified with isolated typography checks and independent navigation and recovery state. The annotated checkpoint classroom-before-phase-3b is 12a7d28, based on 5bf1021 with exploration materials only. The corrected release is identified by classroom-after-phase-3b.
 
 - **3B.1** · Optional preferences and reset, including evaluation of Source Serif 4. Keep Inter as the default.
 - **3C** · Test a voluntary prediction, explanation and transfer task. Review amounts read aloud, diagram labels, feedback and the opportunity for a reflective close.

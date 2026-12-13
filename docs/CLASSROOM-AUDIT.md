@@ -104,3 +104,7 @@ The [matched browser comparison](PHASE-1-REVIEW.md) supersedes the A1–A4 basel
 [Matched review](PHASE-3B-REVIEW.md) at 5bf1021 and the local direction approved in D20. The opening paragraph moved from y614 to y319 on a 390px phone. At 1440px the intro measure changed from 775 to 642px. Moving the module into the index and placing help after the explanation reduced entry cost. The larger counterpoint and new teaching figure increased total scroll. Verify whether people find the module, help and objection unaided.
 
 An early focus toggle displaced the passage by 76px when the browser tried to honor a scroll margin on a sticky button. The final toggle stayed within two pixels in the tested views. A broad bookmark exception also recorded the last heading on a direct quiz jump. The narrower implementation checks that the final heading is still visible at the reading line. The earlier A6 and A8 assessment findings and long-paragraph return limitations remain open.
+
+### Phase 3B final review · A7
+
+The [corrected gallery and navigation tests](PHASE-3B-REVIEW.md#founder-approval-and-final-corrections) supersede the initial visual evidence. A hash change cannot be used as a reset between spacing stress and ordinary captures. Check both outline destinations and the saved place on opposite sides of the assessment boundary. A rapid jump may legitimately leave an earlier bookmark while the last section or Quiz is current.

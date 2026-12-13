@@ -1,6 +1,6 @@
 # Phase 3B · Editorial reader
 
-13 December 2026 · Local implementation · Awaiting founder review before publication
+13 December 2026 · Founder approved · Corrections verified · Phase 3B complete
 
 **The opening now reaches the mismatch in the trade on the first phone screen.** At 390px the story begins 295px earlier than production and 42px earlier than the approved A prototype. The largest improvement after the opening is the weight given to an opposing argument. Read it next to the passage it questions, then try leaving for the quiz and coming back.
 
@@ -8,7 +8,7 @@
 
 The gallery works as a local HTML file with its sibling folders. Select a moment and size, then open either full-size image. All 68 captures use bundled free material and synthetic students. No paid passages are reproduced. The baseline is built locally from the approved reader, without any prototype transformation.
 
-| Before · 390 × 844 | Candidate · same learner |
+| Before · 390 × 844 | Phase 3B · same learner |
 |---|---|
 | ![Previous opening](phase-3b-reader/before/open390.jpg) | ![New opening with the example in view](phase-3b-reader/after/open390.jpg) |
 
@@ -16,7 +16,7 @@ The gallery works as a local HTML file with its sibling folders. Select a moment
 
 ## Review sequence
 
-| State | Before | Candidate | What to inspect |
+| State | Before | Phase 3B | What to inspect |
 |---|---|---|---|
 | First visit | [Desktop](phase-3b-reader/before/open1440.jpg) | [Desktop](phase-3b-reader/after/open1440.jpg) | One title, route and time. The side outline leaves with the opening. |
 | Narrow phone | [320](phase-3b-reader/before/open320.jpg) | [320](phase-3b-reader/after/open320.jpg) | Grouped duration and full title |
@@ -77,14 +77,14 @@ Linux Chromium with local Inter and Outfit, simulated progress and accounts, no 
 
 | Equivalent production builds | Before | After |
 |---|---:|---:|
-| LessonView JS gzip | 16.75 kB | 16.61 kB |
+| LessonView JS gzip | 16.75 kB | 16.68 kB |
 | Separate LessonView CSS gzip | — | 2.08 kB |
 | Shared index CSS gzip | 18.01 kB | 17.60 kB |
-| Service worker precache | 48 entries, 1707.36 KiB | 49 entries, 1709.09 KiB |
+| Service worker precache | 48 entries, 1707.36 KiB | 49 entries, 1709.30 KiB |
 
 A dedicated stylesheet accounts for the extra precache entry. The production output contained no experimental WOFF2 files. Inter and Outfit remain the existing sources. No package or production font dependency was added.
 
-Five alternating pairs of fresh 390px contexts used locally intercepted Vite fixtures, with the same providers, headless browser and local fonts. Timings include runner overhead. The first paragraph entered the DOM in 431–722ms before and 416–719ms after. The median font-ready mark was 736ms and 458ms respectively. The two clusters overlap substantially. **No speedup claim.** The median slider dispatch through two animation frames was 30.6ms in both. The outline click through two frames took 32.8ms versus 33.3ms. The new control opens a dialog and the original expands a disclosure. The observed sum of layout-shift entries excluding recent input was 0.448 versus 0.072 in ordinary runs. This whole-page diagnostic includes startup transitions and is not field CLS. A single 800ms delayed-font pair gave 0.448 and 0.099 respectively. Both settled. First readable paint and interaction latency on a physical phone remain unmeasured.
+Before the two final corrections, five alternating pairs of fresh 390px contexts used locally intercepted Vite fixtures, with the same providers, headless browser and local fonts. Timings include runner overhead. The first paragraph entered the DOM in 431–722ms before and 416–719ms after. The median font-ready mark was 736ms and 458ms respectively. The two clusters overlap substantially. **No speedup claim.** The median slider dispatch through two animation frames was 30.6ms in both. The outline click through two frames took 32.8ms versus 33.3ms. The new control opens a dialog and the original expands a disclosure. The observed sum of layout-shift entries excluding recent input was 0.448 versus 0.072 in ordinary runs. This whole-page diagnostic includes startup transitions and is not field CLS. A single 800ms delayed-font pair gave 0.448 and 0.099 respectively. Both settled. First readable paint and interaction latency on a physical phone remain unmeasured.
 
 ## Reproduction and history
 
@@ -103,7 +103,7 @@ node scripts/classroom-browser.mjs --reader --zoom
 node scripts/classroom-browser.mjs --reader --editorial
 ```
 
-For comparisons run the original classroom runner with --reader from the pre-implementation checkpoint. Set READER_BASELINE to that temporary fixture’s dist directory and use the current --reader --editorial command with --before or --benchmark. Only retain the free lesson review images. The prototype substitutions are confined to [the historical runner](../scripts/folio/start.mjs), which now directs reviewers to the tagged checkout. Its local fonts retain their license notices. The production candidate does not import that runner.
+For comparisons run the original classroom runner with --reader from the pre-implementation checkpoint. Set READER_BASELINE to that temporary fixture’s dist directory and use the current --reader --editorial command with --before or --benchmark. Only retain the free lesson review images. The prototype substitutions are confined to [the historical runner](../scripts/folio/start.mjs), which now directs reviewers to the tagged checkout. Its local fonts retain their license notices. The production reader does not import that runner.
 
 | Local revision | Purpose |
 |---|---|
@@ -112,8 +112,17 @@ For comparisons run the original classroom runner with --reader from the pre-imp
 | afd8a30 | Reader shell, navigation, section presentation and final-heading recovery |
 | 0ff4092 | Numerical layout, browser regressions, performance probe and prototype isolation |
 
-### Founder review
+### Founder approval and final corrections
 
-Review the single sticky row in landscape, the module inside Índice, the quieter phone focus mode and the greater length of the article. The decision is whether to accept this implementation for a later release. Publication requires separate authorization. No after tag has been created.
+The founder approved the compact opening, index, editorial scale, artwork, continuous reading, focus, additional scroll distance and open objections. The following corrections close the independent review. The application CSS and type scale stayed unchanged.
+
+1. **Evidence isolation.** The previous stress test injected spacing rules and doubled the root size. A fragment-only change reused that same document. Reproduction showed 36px prose, 54px leading and 4.32px letter spacing during an ordinary capture. Discard the initial gallery for visual decisions. The [editorial runner](../scripts/editorial-browser.mjs) now completes and closes each capture context before creating a separate browser context for stress and navigation tests. Both builds use the same deterministic free exercise sequence. Before every screenshot it waits for font readiness and asserts loaded Inter, family, weight, root and paragraph size, line height, letter and word spacing and both paragraph margins.
+2. **Live location.** Moving rapidly from the objection to the [invitation](phase-3b-reader/after/close390.jpg) previously left 8 / 9 on the strip. The bookmark guard had correctly protected the earlier passage, but the strip used that same state. The toolbar and both outlines now track the live reading line before any bookmark guard. The final passage remains 9 / 9 while the invitation is lower in the viewport. At the assessment itself, [Quiz](phase-3b-reader/after/draft390.jpg) identifies the separate destination without implying a tenth section. Scrolling back updates the display even with a mounted quiz. Explicit destinations still position the reader and the existing saved place still controls the return from an attempt.
+
+All 34 pairs were regenerated and visually checked. The 33 ordinary pairs have 16px roots, 18px prose, normal tracking and zero extra word spacing. Baseline opening leading is 29.25px, weight 500 and margins 24px. The approved opening has 30.6px leading, weight 400 and margins 0 / 18.9px. Only the 320px maximum-principal pair uses a 32px root and 36px prose, with normal spacing and leading of 58.5px and 61.2px respectively. The accessibility stress overrides never enter the gallery.
+
+The new location regression compares the toolbar, both aria-current links and the account-owned bookmark at 320, 390, 768, 1440 and short 844px landscape. It covers incremental and rapid scrolling, backward movement, direct final and quiz destinations, focus, enlargement, reloading, a saved answer, bare resume, Back and deliberate passage return. At compact widths the count remains visually suppressed where space requires, with the current destination available in the index. The original recovery limitations above remain in force.
+
+Use the annotated checkpoints classroom-before-phase-3b and classroom-after-phase-3b to reproduce the application states. The original review commit cc801cd predates these corrections.
 
 Keep [3B.1 through 3F](REDESIGN-ROADMAP.md#reader-priorities) separate. In an editorial pass consider natural paragraph breaks in IDs 7 and 45, shorter conceptual subdivisions around the dense stretches of 47 and a review of the long title and section in 32 and 14. These are reading observations only. Lesson content and educational claims remain unchanged. Use the [formative protocol](PHASE-3B-EXPLORATION.md#formative-protocol) before making learning or retention claims.
