@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lectura · Comparaciones 3B.1</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0a1220;
+      color: #eff3fa;
+      margin: 0 auto;
+      padding: 2rem 4%;
+      font: 1rem/1.5 system-ui;
+      max-width: 2000px;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.6rem);
+      margin: 0.3rem 0;
+    }
+    b,
+    a {
+      color: #ffba55;
+    }
+    p,
+    summary {
+      color: #c3d0e1;
+    }
+    label {
+      display: block;
+      color: #c3d0e1;
+    }
+    select,
+    button {
+      font: inherit;
+      max-width: 100%;
+      background: #152237;
+      color: white;
+      padding: 0.7rem;
+      border: 1px solid #73859b;
+      border-radius: 8px;
+      margin: 0.35rem 0;
+    }
+    section,
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+      gap: 1.4rem;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 1rem auto;
+      border: 1px solid #64758c;
+    }
+    .mobile img {
+      max-width: 390px;
+    }
+    details {
+      border-top: 1px solid #556578;
+      margin-top: 1rem;
+      padding: 1rem 0;
+    }
+    button,
+    summary,
+    select {
+      cursor: pointer;
+    }
+    :focus-visible {
+      outline: 3px solid #ffba55;
+      outline-offset: 3px;
+    }
+  </style>
+  <b>HABLEMOS CRIPTO &nbsp; / &nbsp; 3B.1 &nbsp; · &nbsp; PROPUESTA</b>
+  <h1>Preferencias de lectura</h1>
+  <p>
+    Compara dos capturas. Abre cada imagen a su tamaño original. Las lecciones son gratuitas y los
+    datos de progreso son simulados.
+  </p>
+  <label
+    >Ventana
+    <select id="width">
+      <option value="390">390 × 844</option>
+      <option value="1440">1440 × 900</option>
+    </select></label
+  >
+  <main></main>
+  <details>
+    <summary>Pruebas separadas · Ampliación y orientación</summary>
+    <p>
+      Papel, Source Serif 4 al 150 % e interlineado amplio. Cada prueba parte de un contexto nuevo.
+    </p>
+    <section>
+      <figure>
+        320 × 844 · Texto del navegador al 200 %<a href="large320.jpg" class="mobile"
+          ><img src="large320.jpg" alt="Resultado de la calculadora ampliado"
+        /></a>
+      </figure>
+      <figure>
+        1280 × 900 · Zoom nativo al 400 %<a href="zoom320.jpg"
+          ><img src="zoom320.jpg" alt="Panel desplazable a 320 píxeles CSS"
+        /></a>
+      </figure>
+      <figure>
+        844 × 390 · Horizontal<a href="landscape844.jpg"
+          ><img src="landscape844.jpg" alt="Panel en horizontal"
+        /></a>
+      </figure>
+    </section>
+  </details>
+  <script>
+    const views = {
+      reference: 'Referencia · 3B',
+      night: 'A · Noche · Inter',
+      day: 'A · Día · Inter',
+      paper: 'A · Papel · Inter',
+      serif: 'A · Papel · Source Serif 4',
+      sheet: 'A · Aa · Noche',
+      preview: 'A · Vista previa · Papel',
+      index: 'B · Índice',
+      center: 'B · Panel central',
+      plate: 'Grabado · Papel',
+      calculator: 'Calculadora · Papel',
+      table: 'Antes y después · Papel',
+      opposition: 'Otra mirada · Papel',
+      invite: 'Invitación y bloqueo · Papel',
+      diagram: 'Diagrama bancario · Papel',
+      checkpoint: 'Práctica respondida · Papel',
+      glossary: 'Glosario · Día',
+      error: 'Respuesta incorrecta · Día',
+      warning: 'Aviso de guardado · Papel',
+      draft: 'Quiz retomado · Día · 150 %',
+    };
+    const width = document.querySelector('#width');
+    for (const [i, key] of ['sheet', 'preview'].entries()) {
+      const figure = document.createElement('figure');
+      figure.innerHTML = '<label>Vista ' + (i + 1) + ' <select></select></label><a><img></a>';
+      const select = figure.querySelector('select'),
+        a = figure.querySelector('a'),
+        img = figure.querySelector('img');
+      for (const [value, label] of Object.entries(views)) select.add(new Option(label, value));
+      select.value = key;
+      function render() {
+        img.alt = views[select.value] + ' · ' + width.value + ' px';
+        img.src = a.href = select.value + width.value + '.jpg';
+        a.className = width.value === '390' ? 'mobile' : '';
+      }
+      select.onchange = render;
+      width.addEventListener('change', render);
+      document.querySelector('main').append(figure);
+      render();
+    }
+  </script>
+</html>

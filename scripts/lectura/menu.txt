@@ -1,0 +1,9 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Lectura · 3B.1</title>
+<style>body{background:#080f1d;color:#eef3ff;font:1rem/1.6 system-ui;margin:8vh auto;padding:0 5%;max-width:52rem}b,a{color:#ffba55}h1{margin:8px 0}section{padding:1rem 0;border-top:1px solid #485366;display:flex;flex-wrap:wrap;gap:12px 28px}strong{flex:1 1 17rem}a{padding:8px 0}</style>
+<b>HABLEMOS CRIPTO · 3B.1</b><h1>Preferencias de lectura</h1>
+<p>A abre los ajustes desde Aa. B los reúne en el índice. Ambas pruebas comparten tus ajustes en este navegador. La referencia los ignora.</p>
+<script>
+for(const [id,title] of [[1,'Intercambio y calculadora'],[2,'Diagrama y práctica'],[5,'Glosario'],[7,'Lectura extensa']]){
+document.write('<section><strong>0'+id+' · '+title+'</strong>'+['Referencia','A · Aa','B · Índice'].map((s,i)=>'<a href="/education/lesson/'+id+'?n='+(id-1)+'&lab='+i+'">'+s+'</a>').join('')+'</section>')}
+</script></html>
