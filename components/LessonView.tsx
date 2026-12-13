@@ -786,19 +786,19 @@ const LessonView: React.FC = () => {
                     re-stickies from sm: up where there's vertical room. */}
         <nav
           aria-label="Navegación de la lección"
-          className="static sm:sticky top-0 z-40 bg-navy-950/80 backdrop-blur-md border-b border-white/10"
+          className="@container/toolbar static sm:sticky top-0 z-40 bg-navy-950/80 backdrop-blur-md border-b border-white/10"
         >
-          <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+          <div className="max-w-5xl mx-auto px-4 min-h-16 flex items-center justify-between gap-3 @max-[16rem]/toolbar:flex-wrap @max-[16rem]/toolbar:px-2 @max-[16rem]/toolbar:gap-1">
             <button
               onClick={() => navigate(mapPath + '#leccion-' + id)}
-              className="flex items-center justify-center gap-1 px-3 min-h-[44px] shrink-0 text-navy-400 hover:text-white hover:bg-navy-800 rounded-lg transition-colors"
+              className="flex items-center justify-center gap-1 px-3 @max-[16rem]/toolbar:px-1 min-h-[44px] shrink-0 text-navy-400 hover:text-white hover:bg-navy-800 rounded-lg transition-colors"
             >
               <ChevronLeft size={18} aria-hidden="true" />
               <span className="text-sm">Volver</span>
             </button>
 
             {isFocusMode ? (
-              <h1 className="font-medium text-navy-200 truncate min-w-0 flex-1 text-center text-sm sm:text-base">
+              <h1 className="font-medium text-navy-200 truncate min-w-0 flex-1 text-center text-sm sm:text-base @max-[16rem]/toolbar:order-last @max-[16rem]/toolbar:basis-full @max-[16rem]/toolbar:whitespace-normal">
                 <span className="hidden sm:inline">{lessonPosition}. </span>
                 {lesson.title}
               </h1>
@@ -815,7 +815,7 @@ const LessonView: React.FC = () => {
                 onClick={toggleFocusMode}
                 aria-pressed={isFocusMode}
                 aria-label={isFocusMode ? 'Salir del modo enfoque' : 'Activar modo enfoque'}
-                className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg transition-colors ${
+                className={`min-h-11 min-w-11 @max-[16rem]/toolbar:min-w-[44px] flex items-center justify-center rounded-lg transition-colors ${
                   isFocusMode
                     ? 'bg-brand-500/10 text-brand-400'
                     : 'text-navy-400 hover:text-white hover:bg-navy-800'

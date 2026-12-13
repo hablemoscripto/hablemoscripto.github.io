@@ -33,10 +33,10 @@ const InflationCalculator: React.FC = () => {
         <p className="mt-1 text-sm text-navy-300">El dólar perdió 87% de su poder de compra desde 1971. Mueve los controles y velo tú mismo.</p>
       </div>
 
-      <div className="space-y-6 p-5 sm:p-6">
+      <div className="space-y-6 p-5 sm:p-6 @max-[16rem]/reader:px-2">
         {/* Monto */}
         <div>
-          <div className="mb-2 flex items-baseline justify-between">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
             <label htmlFor="ig-monto" className="text-sm font-medium text-navy-300">Guardas hoy</label>
             <span className="font-heading text-lg font-bold text-white">{COP.format(monto)}</span>
           </div>
@@ -50,7 +50,7 @@ const InflationCalculator: React.FC = () => {
 
         {/* Inflación */}
         <div>
-          <div className="mb-2 flex items-baseline justify-between">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
             <label htmlFor="ig-rate" className="text-sm font-medium text-navy-300">Inflación anual</label>
             <span className="font-heading text-lg font-bold text-white">{rate}%</span>
           </div>
@@ -78,7 +78,7 @@ const InflationCalculator: React.FC = () => {
 
         {/* Años */}
         <div>
-          <div className="mb-2 flex items-baseline justify-between">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
             <label htmlFor="ig-years" className="text-sm font-medium text-navy-300">Después de</label>
             <span className="font-heading text-lg font-bold text-white">{years} {years === 1 ? 'año' : 'años'}</span>
           </div>
@@ -91,7 +91,7 @@ const InflationCalculator: React.FC = () => {
         </div>
 
         {/* Result */}
-        <div className="rounded-xl border border-white/10 bg-navy-950/60 p-5" aria-live="polite">
+        <div className="rounded-xl border border-white/10 bg-navy-950/60 p-5 @max-[16rem]/reader:px-2" aria-live="polite">
           <p className="text-sm text-navy-300">
             En {years} {years === 1 ? 'año' : 'años'}, tu dinero tendrá el poder de compra de:
           </p>
@@ -103,7 +103,7 @@ const InflationCalculator: React.FC = () => {
               style={{ width: `${remainingPct}%` }}
             />
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 text-xs">
             <span className="text-navy-400">Poder de compra restante: <span className="font-semibold text-brand-400">{remainingPct.toFixed(0)}%</span></span>
             <span className="text-navy-400">Perdido: <span className="font-semibold text-red-400">{lostPct.toFixed(0)}%</span></span>
           </div>

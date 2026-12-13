@@ -194,6 +194,9 @@ function geometry() {
       excess.add(el.tagName + '.' + [...el.classList].slice(0, 2).join('.'));
     if (el.matches('button,input,svg[role=img]')) inspect(el, el.getBoundingClientRect());
   }
+  for (const control of document.querySelectorAll('nav button, main button, main summary')) {
+    if (!article.contains(control)) inspect(control, control.getBoundingClientRect());
+  }
   if (document.documentElement.scrollWidth > innerWidth) issues.add('document');
   return { issues: [...issues], excess: [...excess] };
 }
