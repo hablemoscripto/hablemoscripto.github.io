@@ -245,7 +245,7 @@ export default function SectionRenderer({
 
         {/* Features Grid */}
         {!hasInfographic && section.features && section.features.length > 0 && (
-          <div className="grid gap-4 my-6 not-prose">
+          <div className="grid grid-cols-1 gap-4 my-6 not-prose">
             {section.features.map(
               (feature: { icon?: unknown; title?: string; text?: string }, i: number) => {
                 // Paid lessons (DB-served) store icon as a string name resolved via
@@ -263,7 +263,7 @@ export default function SectionRenderer({
                     key={i}
                     className="bg-navy-900/50 p-5 rounded-xl border border-navy-700/50 hover:border-brand-500/30 transition-colors"
                   >
-                    <div className="flex items-start gap-4">
+                    <div className="flex items-start gap-4 @max-[16rem]/reader:flex-col">
                       {IconComponent && (
                         <div className="p-2 bg-brand-500/10 rounded-lg shrink-0">
                           <IconComponent size={24} className="text-brand-500" />

@@ -764,7 +764,7 @@ const LessonView: React.FC = () => {
         isLessonCompleted={isLessonCompleted}
       />
 
-      <main id="contenido" tabIndex={-1} className="min-h-screen bg-navy-950 pb-20 outline-none">
+      <main id="contenido" tabIndex={-1} className="min-h-screen bg-navy-950 pb-20 outline-none wrap-anywhere">
         {/* Reading progress, pinned to the viewport edge so it stays
             attached to the window instead of floating under the navbar. */}
         <div
@@ -913,7 +913,7 @@ const LessonView: React.FC = () => {
                             Measure capped to ~70ch and centered for comfortable
                             study-length reading; bold rendered white so emphasized
                             terms pop on the dark theme. */}
-            <div className="prose prose-invert prose-lg max-w-[70ch] mx-auto break-words prose-strong:text-white">
+            <div className="prose prose-invert prose-lg max-w-[70ch] mx-auto @container/reader prose-strong:text-white">
               {lesson.sections.map((section, idx) => (
                 <SectionRenderer
                   key={idx}
@@ -970,7 +970,7 @@ const LessonView: React.FC = () => {
                         href={ref.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-6 py-3 bg-brand-500 hover:bg-brand-400 text-navy-900 font-bold rounded-xl transition-all shadow-lg shadow-brand-500/20 hover:scale-105 flex items-center gap-2 whitespace-nowrap"
+                        className="px-6 py-3 bg-brand-500 hover:bg-brand-400 text-navy-900 font-bold rounded-xl transition-all shadow-lg shadow-brand-500/20 hover:scale-105 flex items-center gap-2 max-w-full"
                       >
                         {ref.buttonText}
                         <ExternalLink size={18} />

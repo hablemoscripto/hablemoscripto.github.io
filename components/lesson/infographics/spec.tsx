@@ -72,7 +72,7 @@ const Comparison: React.FC<{ s: Extract<InfographicSpec, { kind: 'comparison' }>
   };
   return (
     <figure className={`${FIG} overflow-hidden`}>
-      <div className="grid sm:grid-cols-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2">
         {side(s.left, s.left.tone ?? 'green', true)}
         {side(s.right, s.right.tone ?? 'red', false)}
       </div>
@@ -131,7 +131,7 @@ const Steps: React.FC<{ s: Extract<InfographicSpec, { kind: 'steps' }> }> = ({ s
     <Intro text={s.intro} />
     <ol className="space-y-3">
       {s.steps.map((st, i) => (
-        <li key={i} className="flex gap-4">
+        <li key={i} className="flex gap-4 @max-[16rem]/reader:flex-col">
           <div className="flex flex-col items-center">
             <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${st.warning ? 'bg-red-500/15 text-red-400' : 'bg-brand-500/15 text-brand-400'}`}>
               {i + 1}

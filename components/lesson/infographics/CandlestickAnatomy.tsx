@@ -30,18 +30,18 @@ const CandlestickAnatomy: React.FC = () => {
 
   return (
     <figure className="not-prose my-8 overflow-hidden rounded-2xl border border-white/10 bg-navy-900/40">
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-4 sm:p-5">
         <p className="font-heading text-sm font-bold text-white sm:text-base">Anatomía de una vela</p>
-        <div className="flex rounded-lg border border-white/10 bg-navy-950/60 p-0.5 text-xs font-semibold">
+        <div className="flex flex-wrap rounded-lg border border-white/10 bg-navy-950/60 p-0.5 text-xs font-semibold">
           <button type="button" onClick={() => setBullish(true)} className={`rounded-md px-3 py-1.5 transition-colors ${bullish ? 'bg-emerald-500/20 text-emerald-300' : 'text-navy-400'}`}>Alcista</button>
           <button type="button" onClick={() => setBullish(false)} className={`rounded-md px-3 py-1.5 transition-colors ${!bullish ? 'bg-red-500/20 text-red-300' : 'text-navy-400'}`}>Bajista</button>
         </div>
       </div>
 
-      <div className="grid gap-5 p-5 sm:grid-cols-[160px_1fr] sm:p-6">
+      <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-[160px_1fr] sm:p-6">
         {/* Candle */}
         <div className="flex justify-center">
-          <svg viewBox="0 0 160 296" className="h-64 w-auto" role="img" aria-label={`Vela ${bullish ? 'alcista' : 'bajista'}`}>
+          <svg viewBox="0 0 160 296" className="h-auto w-[138px] max-w-full" role="img" aria-label={`Vela ${bullish ? 'alcista' : 'bajista'}`}>
             {/* wicks */}
             <line x1="80" y1={Y.max} x2="80" y2={Y.bodyTop} stroke={color} strokeWidth="3" />
             <line x1="80" y1={Y.bodyBottom} x2="80" y2={Y.min} stroke={color} strokeWidth="3" />
@@ -56,7 +56,7 @@ const CandlestickAnatomy: React.FC = () => {
 
         {/* Controls + explanation */}
         <div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 @max-[16rem]/reader:grid-cols-1 gap-2">
             {PARTS.map((p) => (
               <button
                 key={p.key} type="button" onClick={() => setSel(p.key)}

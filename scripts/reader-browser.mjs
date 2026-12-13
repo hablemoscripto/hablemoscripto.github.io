@@ -125,8 +125,10 @@ async function interactions(p, go, ready, width) {
   console.log('Recovery PASS', width);
 }
 
-export async function reviewReader({ b, dist }) {
-  const { paid } = await corpus();
+export async function reviewReader({ b, dist, chromium, output }) {
+  const { ids, paid } = await corpus();
+  if (process.argv.includes('--zoom')) return zoom(chromium, output, dist, paid, ids);
+  if (process.argv.includes('--scan')) return scan(b, dist, paid, ids);
   await Promise.all(
     [390, 1440, 320].map(async (width) => {
       const p = await b.newPage({
@@ -140,4 +142,145 @@ export async function reviewReader({ b, dist }) {
       await p.close();
     })
   );
+}
+
+// Measure ranges even when an ancestor hides overflow and the document fits.
+// Decorative backgrounds can inflate scrollWidth without hiding any text.
+function geometry() {
+  const main = document.querySelector('main');
+  const article = main.querySelector('.prose');
+  const range = new Range(),
+    walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  const issues = new Set();
+  const excess = new Set();
+  function inspect(el, box) {
+    if (!box.width || !box.height) return;
+    const name = el.tagName + '.' + [...el.classList].slice(0, 2).join('.');
+    if (box.left < -1 || box.right > innerWidth + 1) issues.add('viewport ' + name);
+    for (let a = el; a && a !== main; a = a.parentElement) {
+      const style = getComputedStyle(a);
+      if (
+        style.display === 'inline' ||
+        (style.overflowX === 'visible' && !a.matches('.prose,figure'))
+      )
+        continue;
+      const r = a.getBoundingClientRect();
+      if (box.left < r.left - 1 || box.right > r.right + 1) {
+        issues.add(
+          'nested ' + name + ' in ' + a.tagName + '.' + [...a.classList].slice(0, 2).join('.')
+        );
+        break;
+      }
+    }
+  }
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (
+      !n.data.trim() ||
+      n.parentElement.closest('.sr-only,details:not([open]) nav') ||
+      (!article.contains(n) && n.parentElement.closest('.truncate,.line-clamp-2'))
+    )
+      continue;
+    range.selectNodeContents(n);
+    inspect(n.parentElement, range.getBoundingClientRect());
+  }
+  for (const el of article.querySelectorAll('*')) {
+    if (el.clientWidth && el.scrollWidth > el.clientWidth + 3)
+      excess.add(el.tagName + '.' + [...el.classList].slice(0, 2).join('.'));
+    if (el.matches('button,input,svg[role=img]')) inspect(el, el.getBoundingClientRect());
+  }
+  if (document.documentElement.scrollWidth > innerWidth) issues.add('document');
+  return { issues: [...issues], excess: [...excess] };
+}
+
+async function scan(b, dist, paid, ids) {
+  const failures = new Map(),
+    nested = new Map();
+  let checks = 0,
+    overflow = 0;
+  const measure = async (p, id, label) => {
+    const { issues, excess } = await p.evaluate(geometry);
+    checks++;
+    if (excess.length) overflow++;
+    for (const type of excess) {
+      if (!nested.has(type)) nested.set(type, new Set());
+      nested.get(type).add(id);
+    }
+    for (const problem of issues) {
+      const key = label + ' ' + problem;
+      if (!failures.has(key)) failures.set(key, []);
+      failures.get(key).push(id);
+    }
+  };
+  await Promise.all(
+    [0, 1, 2].map(async (part) => {
+      const p = await b.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce' });
+      const { go } = await setup(p, dist, paid);
+      for (const id of ids.filter((_, i) => i % 3 === part)) {
+        await go(id + '?expert&n=45');
+        await p.addStyleTag({
+          content: '*,*::before,*::after{transition:none!important;animation:none!important}',
+        });
+        for (const width of [320, 390, 768, 1440, 1920]) {
+          await p.setViewportSize({ width, height: 900 });
+          for (const size of [100, 200]) {
+            await p.evaluate(async (size) => {
+              document.documentElement.style.fontSize = size + '%';
+              document.body.getBoundingClientRect();
+              await document.fonts.ready;
+            }, size);
+            await measure(p, id, width + '/' + size);
+          }
+        }
+      }
+      await p.close();
+    })
+  );
+  console.log('Geometry', checks, 'layouts;', overflow, 'with nested scroll excess');
+  for (const [type, items] of nested) console.log('Inspect excess', type, [...items].join(','));
+  for (const [key, items] of failures) console.log(key, items.join(','));
+  assert.equal(failures.size, 0);
+}
+
+// Use the browser's own page zoom in an ephemeral profile, not CSS scale.
+async function zoom(chromium, output, dist, paid, ids) {
+  const dir = path.join(output, 'zoom');
+  fs.mkdirSync(dir);
+  fs.writeFileSync(
+    path.join(dir, 'manifest.json'),
+    JSON.stringify({
+      manifest_version: 3,
+      name: 'Reader zoom test',
+      version: '1.0',
+      background: { service_worker: 'worker.js' },
+    })
+  );
+  fs.writeFileSync(path.join(dir, 'worker.js'), 'chrome.runtime.onInstalled.addListener(()=>{})');
+  const context = await chromium.launchPersistentContext('', {
+    executablePath: process.env.CHROMIUM,
+    args: ['--disable-extensions-except=' + dir, '--load-extension=' + dir],
+    viewport: { width: 1280, height: 900 },
+  });
+  try {
+    const p = context.pages()[0];
+    const { go } = await setup(p, dist, paid);
+    await go('1?expert&n=45');
+    const worker = context.serviceWorkers()[0] || (await context.waitForEvent('serviceworker'));
+    await worker.evaluate(async () => {
+      const [tab] = await globalThis.chrome.tabs.query({ active: true });
+      await globalThis.chrome.tabs.setZoom(tab.id, 4);
+    });
+    for (const id of ids) {
+      await go(id + '?expert&n=45');
+      await p.addStyleTag({
+        content: '*,*::before,*::after{transition:none!important;animation:none!important}',
+      });
+      await p.waitForFunction(() => innerWidth === 320 && devicePixelRatio === 4);
+      const { issues } = await p.evaluate(geometry);
+      assert.deepEqual(issues, [], '400% zoom ID ' + id + ' ' + issues.join(','));
+    }
+    console.log('400% zoom PASS', ids.length);
+  } finally {
+    await context.close();
+  }
 }

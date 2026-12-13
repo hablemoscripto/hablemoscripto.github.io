@@ -104,7 +104,7 @@ const CheckpointAttempt = ({
       <button
         aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
-        className="w-full px-5 py-4 flex items-center justify-between bg-brand-500/10 hover:bg-brand-500/15 transition-colors"
+        className="w-full px-5 py-4 flex flex-wrap items-center justify-between bg-brand-500/10 hover:bg-brand-500/15 transition-colors"
       >
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-brand-500/20 flex items-center justify-center">
@@ -187,7 +187,7 @@ const CheckpointAttempt = ({
                     selectedIdx === optIdx || (selectedIdx === null && optIdx === 0);
 
                   let optionClass =
-                    'w-full p-3 rounded-lg text-left border transition-all flex items-center gap-3 text-sm ';
+                    'w-full p-3 rounded-lg text-left border transition-all flex items-center gap-3 text-sm @max-[16rem]/reader:flex-col @max-[16rem]/reader:items-start ';
 
                   if (showFeedback) {
                     if (isCorrectOption) {

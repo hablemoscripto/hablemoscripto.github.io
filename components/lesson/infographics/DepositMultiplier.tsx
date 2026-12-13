@@ -11,7 +11,7 @@ const ROUNDS: { deposit: string; reserve: string; loan: string }[] = [
 
 const DepositMultiplier: React.FC = () => (
   <figure className="not-prose my-8 rounded-2xl border border-white/10 bg-navy-900/40 p-5 sm:p-6">
-    <div className="mb-3 grid grid-cols-[auto_1fr_1fr_1fr] gap-x-3 px-1 text-[11px] font-semibold uppercase tracking-wider text-navy-400">
+    <div className="mb-3 grid grid-cols-[auto_1fr_1fr_1fr] gap-x-3 px-3 @max-[21rem]/reader:hidden text-[11px] font-semibold uppercase tracking-wider text-navy-400">
       <span className="w-16">Banco</span>
       <span>Recibe</span>
       <span>Guarda (10%)</span>
@@ -20,13 +20,13 @@ const DepositMultiplier: React.FC = () => (
     <ol className="space-y-2">
       {ROUNDS.map((r, i) => (
         <li key={i}>
-          <div className="grid grid-cols-[auto_1fr_1fr_1fr] items-center gap-x-3 rounded-xl border border-white/10 bg-navy-950/50 px-3 py-2.5">
-            <span className="flex w-16 items-center gap-1.5 text-xs font-semibold text-navy-300">
-              <Landmark size={14} className="text-brand-400" aria-hidden="true" /> {i + 1}
+          <div className="grid grid-cols-[auto_1fr_1fr_1fr] items-center gap-x-3 @max-[21rem]/reader:grid-cols-1 @max-[21rem]/reader:gap-y-1 rounded-xl border border-white/10 bg-navy-950/50 px-3 py-2.5">
+            <span className="flex w-16 @max-[21rem]/reader:w-auto items-center gap-1.5 text-xs font-semibold text-navy-300">
+              <Landmark size={14} className="text-brand-400" aria-hidden="true" /> <span className="hidden @max-[21rem]/reader:inline">Banco</span> {i + 1}
             </span>
-            <span className="text-sm font-semibold text-white">{r.deposit}</span>
-            <span className="text-sm text-navy-300">{r.reserve}</span>
-            <span className="text-sm font-semibold text-brand-300">{r.loan}</span>
+            <span className="text-sm font-semibold text-white"><span className="hidden @max-[21rem]/reader:inline">Recibe </span>{r.deposit}</span>
+            <span className="text-sm text-navy-300"><span className="hidden @max-[21rem]/reader:inline">Guarda (10%) </span>{r.reserve}</span>
+            <span className="text-sm font-semibold text-brand-300"><span className="hidden @max-[21rem]/reader:inline">Presta </span>{r.loan}</span>
           </div>
           {i < ROUNDS.length - 1 && (
             <p className="flex items-center gap-1.5 py-1 pl-4 text-[11px] text-navy-400">

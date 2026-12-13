@@ -12,8 +12,8 @@ const ROWS: { theme: string; antes: string; despues: string; highlight?: boolean
 
 const GoldVsFiat1971: React.FC = () => (
   <figure className="not-prose my-8 overflow-hidden rounded-2xl border border-white/10 bg-navy-900/40">
-    <div className="grid grid-cols-2">
-      <div className="flex items-center gap-3 border-b border-r border-white/10 bg-gradient-to-br from-amber-500/15 to-amber-500/[0.04] p-4 sm:p-5">
+    <div className="grid grid-cols-2 @max-[16rem]/reader:hidden">
+      <div className="flex items-center gap-3 @max-[22rem]/reader:flex-col border-b border-r border-white/10 bg-gradient-to-br from-amber-500/15 to-amber-500/[0.04] p-4 sm:p-5">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20">
           <Coins className="text-amber-400" size={20} aria-hidden="true" />
         </div>
@@ -22,7 +22,7 @@ const GoldVsFiat1971: React.FC = () => (
           <p className="text-xs text-navy-400">Patrón Oro</p>
         </div>
       </div>
-      <div className="flex items-center gap-3 border-b border-white/10 bg-gradient-to-br from-red-500/15 to-red-500/[0.04] p-4 sm:p-5">
+      <div className="flex items-center gap-3 @max-[22rem]/reader:flex-col border-b border-white/10 bg-gradient-to-br from-red-500/15 to-red-500/[0.04] p-4 sm:p-5">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/20">
           <Banknote className="text-red-400" size={20} aria-hidden="true" />
         </div>
@@ -35,14 +35,16 @@ const GoldVsFiat1971: React.FC = () => (
 
     <div>
       {ROWS.map((r, i) => (
-        <div key={i} className={`grid grid-cols-2 ${i % 2 ? 'bg-white/[0.015]' : ''}`}>
+        <div key={i} className={`grid grid-cols-2 @max-[16rem]/reader:block ${i % 2 ? 'bg-white/[0.015]' : ''}`}>
           <div className="col-span-2 px-4 pt-3 sm:px-5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-navy-400">{r.theme}</span>
           </div>
           <div className="border-r border-white/5 px-4 pb-3 pt-1 sm:px-5">
+            <p className="hidden @max-[16rem]/reader:block text-xs font-bold">Antes de 1971 · Patrón Oro</p>
             <p className={`text-sm leading-snug ${r.highlight ? 'font-semibold text-amber-200' : 'text-navy-200'}`}>{r.antes}</p>
           </div>
           <div className="px-4 pb-3 pt-1 sm:px-5">
+            <p className="hidden @max-[16rem]/reader:block text-xs font-bold">Después de 1971 · Dinero Fiat</p>
             <p className={`text-sm leading-snug ${r.highlight ? 'font-semibold text-red-200' : 'text-navy-300'}`}>{r.despues}</p>
           </div>
         </div>
