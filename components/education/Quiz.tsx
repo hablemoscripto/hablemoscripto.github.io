@@ -618,9 +618,19 @@ const Quiz: React.FC<QuizProps> = ({
   // Signal the global chat FAB to hide while the quiz is on screen so it can't
   // overlap an answer option (the highest-stakes touch target).
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent('quiz-active', { detail: { active: true } }));
+    const notify = (active: boolean) =>
+      window.dispatchEvent(new CustomEvent('quiz-active', { detail: { active } }));
+    const quiz = document.getElementById('quiz');
+    // A reading detour leaves this component mounted with its answers intact.
+    const observer =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(([entry]) => notify(entry.isIntersecting));
+    if (quiz && observer) observer.observe(quiz);
+    else notify(true);
     return () => {
-      window.dispatchEvent(new CustomEvent('quiz-active', { detail: { active: false } }));
+      observer?.disconnect();
+      notify(false);
     };
   }, []);
 

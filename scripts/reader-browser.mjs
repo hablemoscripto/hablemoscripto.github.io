@@ -139,6 +139,11 @@ export async function reviewReader({ b, dist, chromium, output }) {
       });
       const { go, ready } = await setup(p, dist, paid);
       await interactions(p, go, ready, width);
+      await p.evaluate(() => {
+        sessionStorage.clear();
+        localStorage.clear();
+      });
+      await assistance(p, go, width, output);
       await p.close();
     })
   );
@@ -283,4 +288,66 @@ async function zoom(chromium, output, dist, paid, ids) {
   } finally {
     await context.close();
   }
+}
+
+async function assistance(p, go, width, output) {
+  const act = async (locator) => (width < 768 ? locator.tap() : locator.press('Enter'));
+  const focused = (locator) => locator.evaluate((el) => document.activeElement === el);
+  const scroll = () => p.evaluate(() => scrollY);
+  const input = p.getByLabel('Escribe tu pregunta sobre criptomonedas');
+  const close = p.locator('section [aria-label="Cerrar asistente IA"]');
+  const open = p.getByLabel('Abrir asistente IA');
+  const section = p.getByText('No entendí esto', { exact: true }).first();
+  const paragraph = p.locator('main .prose p').first();
+  await go('1');
+  await open.waitFor();
+  assert(
+    await open.evaluate((el) => !!el.closest('nav') && getComputedStyle(el).position !== 'fixed')
+  );
+  if (width === 390) await p.screenshot({ path: path.join(output, 'reader390.png') });
+  await act(open);
+  await p.keyboard.press('Escape');
+  await input.waitFor({ state: 'hidden' });
+  assert(await focused(open));
+  await section.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await p.waitForTimeout(150);
+  const y = await scroll();
+  await act(section);
+  await input.waitFor();
+  assert(await focused(input));
+  await act(close);
+  await input.waitFor({ state: 'hidden' });
+  assert(await focused(section));
+  assert.equal(await scroll(), y);
+  await p.getByLabel('Activar modo enfoque').click();
+  await p.waitForTimeout(550);
+  await paragraph.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await p.waitForTimeout(200);
+  const before = await scroll();
+  const selection = async () => {
+    await paragraph.evaluate((el) => {
+      const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
+      window.getSelection().setBaseAndExtent(text, 0, text, 12);
+    });
+    await p.getByText('Explicar con CBas').waitFor();
+    assert.equal(await p.evaluate(() => window.getSelection().toString().length), 12);
+  };
+  await selection();
+  await act(p.getByText('Explicar con CBas'));
+  await input.waitFor();
+  assert(await focused(input));
+  await p.keyboard.press('Escape');
+  await input.waitFor({ state: 'hidden' });
+  assert(await focused(paragraph));
+  assert.equal(await scroll(), before);
+  await p.getByLabel('Salir del modo enfoque').click();
+  await p.waitForTimeout(550);
+  await go('1#quiz');
+  await p.getByText('Volver a la lectura').click();
+  await p.waitForTimeout(400);
+  await act(section);
+  await input.waitFor();
+  await p.keyboard.press('Escape');
+  assert(await focused(section));
+  console.log('Assistance PASS', width);
 }

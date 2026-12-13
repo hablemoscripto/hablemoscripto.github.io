@@ -24,7 +24,6 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
   globalProgress,
   onOpenProgress,
   onOpenSearch,
-  currentView,
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const dock = React.useContext(ChatDock);
@@ -115,7 +114,7 @@ const EducationNavbar: React.FC<EducationNavbarProps> = ({
             <Logo size="sm" wordmarkClassName="hidden @min-[24rem]:inline" />
           </div>
 
-          {currentView !== 'lesson' && <div ref={dock} className="ml-auto @min-[64rem]:mr-4" />}
+          <div ref={dock} className="ml-auto @min-[64rem]:mr-4" />
           {/* Desktop Nav */}
           <div className="hidden @min-[64rem]:flex items-center gap-3 @min-[78rem]:gap-5">
             {status === 'ready' && (xp > 0 || streak > 0) && (

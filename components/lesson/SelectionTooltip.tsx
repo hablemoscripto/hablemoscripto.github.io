@@ -6,6 +6,7 @@ interface SelectionState {
   x: number;
   y: number;
   text: string;
+  origin?: HTMLElement;
 }
 
 // Keep the tooltip fully on-screen. Half the (approx) tooltip width.
@@ -32,9 +33,18 @@ export default function SelectionTooltip() {
         return;
       }
 
+      const range = sel.getRangeAt(0);
+      const start = range.startContainer;
+      const origin = (start instanceof Element ? start : start.parentElement)?.closest<HTMLElement>(
+        'p, li, dd, dt, h2, h3, figcaption, figure, .prose'
+      );
+      const article = origin?.closest('main .prose');
+      if (!origin || !article?.contains(range.endContainer)) {
+        setSelection((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
       const text = sel.toString().trim();
       if (text.length > 2 && text.length < 150) {
-        const range = sel.getRangeAt(0);
         const rect = range.getBoundingClientRect();
         const clampedX = Math.min(
           Math.max(rect.left + rect.width / 2, HALF_TOOLTIP_WIDTH + EDGE_MARGIN),
@@ -45,6 +55,7 @@ export default function SelectionTooltip() {
         const top = coarse ? rect.bottom + 12 : rect.top - 10;
         setSelection({
           visible: true,
+          origin,
           x: clampedX,
           y: !coarse && top < 48 ? rect.bottom + 44 : top,
           text,
@@ -67,6 +78,12 @@ export default function SelectionTooltip() {
       setSelection((prev) => (prev.visible ? { ...prev, visible: false } : prev));
     };
 
+    const dismiss = () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      interactingRef.current = false;
+      setSelection((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+    };
+    window.addEventListener('scroll', dismiss, { passive: true });
     const coarse =
       typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
     document.addEventListener('selectionchange', handleSelectionChange);
@@ -76,6 +93,7 @@ export default function SelectionTooltip() {
     }
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
+      window.removeEventListener('scroll', dismiss);
       document.removeEventListener('selectionchange', handleSelectionChange);
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('touchstart', handlePointerDown);
@@ -85,11 +103,14 @@ export default function SelectionTooltip() {
   const handleAskAI = (e: React.MouseEvent | React.TouchEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    interactingRef.current = false;
     const lessonContext = window.__currentLesson;
     const prompt = lessonContext
       ? `En el contexto de la lección "${lessonContext.title}" sobre ${lessonContext.level}, explícame esto: "${selection.text}"`
       : `Explícame esto en términos simples: "${selection.text}"`;
-    window.dispatchEvent(new CustomEvent('open-chat-with-prompt', { detail: { prompt } }));
+    window.dispatchEvent(
+      new CustomEvent('open-chat-with-prompt', { detail: { prompt, origin: selection.origin } })
+    );
     setSelection((prev) => ({ ...prev, visible: false }));
   };
 
@@ -117,7 +138,12 @@ export default function SelectionTooltip() {
       }}
     >
       <button
-        onMouseDown={handleInteractStart}
+        onMouseDown={(event) => {
+          event.preventDefault();
+          handleInteractStart();
+        }}
+        onMouseUp={handleInteractEnd}
+        onTouchCancel={handleInteractEnd}
         onTouchStart={handleInteractStart}
         onClick={handleAskAI}
         onTouchEnd={(e) => {

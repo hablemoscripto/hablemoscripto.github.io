@@ -885,7 +885,7 @@ const LessonView: React.FC = () => {
         >
           {/* Main Content */}
           <div
-            className={`transition-all duration-500 ${isFocusMode ? 'lg:col-span-10 lg:col-start-2' : 'lg:col-span-9'} space-y-8`}
+            className={`@container/reader transition-all duration-500 ${isFocusMode ? 'lg:col-span-10 lg:col-start-2' : 'lg:col-span-9'} space-y-8`}
           >
             {/* Video Section — only when the lesson actually has a video */}
             {!isFocusMode && outlineItems.length > 1 && (
@@ -913,7 +913,7 @@ const LessonView: React.FC = () => {
                             Measure capped to ~70ch and centered for comfortable
                             study-length reading; bold rendered white so emphasized
                             terms pop on the dark theme. */}
-            <div className="prose prose-invert prose-lg max-w-[70ch] mx-auto @container/reader prose-strong:text-white">
+            <div className="prose prose-invert prose-lg max-w-[70ch] mx-auto prose-strong:text-white">
               {lesson.sections.map((section, idx) => (
                 <SectionRenderer
                   key={idx}
@@ -926,10 +926,11 @@ const LessonView: React.FC = () => {
                   onAskSection={
                     isFocusMode
                       ? undefined
-                      : (title) => {
+                      : (title, origin) => {
                           window.dispatchEvent(
                             new CustomEvent('open-chat-with-prompt', {
                               detail: {
+                                origin,
                                 prompt: `En la lección "${lesson.title}", sección "${title}", explícamelo en palabras simples.`,
                               },
                             })

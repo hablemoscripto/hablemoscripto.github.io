@@ -98,7 +98,7 @@ interface SectionRendererProps {
   lessonId?: number;
   checkpoint?: CheckpointQuizData;
   onImageClick: (src: string, alt: string) => void;
-  onAskSection?: (title: string) => void;
+  onAskSection?: (title: string, origin: HTMLButtonElement) => void;
 }
 
 export function sectionHeadingId(index: number): string {
@@ -144,7 +144,7 @@ export default function SectionRenderer({
             section.type === 'comparison') && (
             <button
               type="button"
-              onClick={() => onAskSection(section.title as string)}
+              onClick={(event) => onAskSection(section.title as string, event.currentTarget)}
               className="not-prose mb-4 inline-flex min-h-11 items-center text-sm font-medium text-brand-400 hover:text-brand-300"
             >
               No entendí esto

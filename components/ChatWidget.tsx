@@ -74,6 +74,8 @@ const ChatWidget = ({ owner, dock }: { owner: string; dock: HTMLDivElement | nul
   const [suppressed, setSuppressed] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const origin = useRef<HTMLElement | null>(null);
+  const panel = useRef<HTMLElement | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const lastUserTextRef = useRef('');
 
@@ -103,16 +105,24 @@ const ChatWidget = ({ owner, dock }: { owner: string; dock: HTMLDivElement | nul
     setMessages([{ ...INITIAL_GREETING, timestamp: new Date() }]);
   };
 
-  // Focus input when chat opens
-  useEffect(() => {
+  // Restore after React has made the mobile launcher visible again. The
+  // selection chip is transient, so it supplies a stable reading node.
+  React.useLayoutEffect(() => {
     if (isOpen) {
-      requestAnimationFrame(() => inputRef.current?.focus());
+      inputRef.current?.focus({ preventScroll: true });
+    } else if (origin.current) {
+      const target = origin.current.isConnected ? origin.current : toggleRef.current;
+      origin.current = null;
+      if (!target || suppressed) return;
+      if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+      target.focus({ preventScroll: true });
     }
-  }, [isOpen]);
+  }, [isOpen, suppressed]);
 
   // Listen for custom events from other components (like LessonView)
   useEffect(() => {
-    const handleOpenChat = (e: CustomEvent<{ prompt: string }>) => {
+    const handleOpenChat = (e: CustomEvent<{ prompt: string; origin?: HTMLElement }>) => {
+      origin.current = e.detail.origin ?? toggleRef.current;
       setIsOpen(true);
       setInput(e.detail.prompt);
     };
@@ -148,13 +158,24 @@ const ChatWidget = ({ owner, dock }: { owner: string; dock: HTMLDivElement | nul
     };
   }, []);
 
-  // Close the panel (and on Escape) and return focus to the launcher.
+  // On phones the panel covers the screen. Keep Tab inside until dismissal.
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsOpen(false);
-        toggleRef.current?.focus();
+        return;
+      }
+      if (e.key !== 'Tab' || !window.matchMedia('(max-width: 639px)').matches) return;
+      const controls = panel.current?.querySelectorAll<HTMLElement>(
+        'button:enabled, input:enabled, a[href]'
+      );
+      if (!controls?.length) return;
+      const first = controls[0],
+        last = controls[controls.length - 1];
+      if (document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -250,7 +271,10 @@ const ChatWidget = ({ owner, dock }: { owner: string; dock: HTMLDivElement | nul
   const toggle = (
     <button
       ref={toggleRef}
-      onClick={() => setIsOpen(!isOpen)}
+      onClick={(e) => {
+        if (!isOpen) origin.current = e.currentTarget;
+        setIsOpen(!isOpen);
+      }}
       className={
         dock
           ? 'min-h-[44px] min-w-[44px] flex items-center justify-center gap-2 text-sm text-navy-200 hover:text-brand-400'
@@ -277,6 +301,7 @@ const ChatWidget = ({ owner, dock }: { owner: string; dock: HTMLDivElement | nul
       {/* Chat Window */}
       {isOpen && (
         <section
+          ref={panel}
           className="fixed inset-0 w-full h-full max-h-none rounded-none sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[400px] sm:h-[500px] sm:max-h-[80vh] sm:rounded-2xl z-50 bg-navy-900 border border-navy-700 shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 origin-bottom-right"
           role="region"
           aria-label="Chat con asistente de IA"
@@ -307,11 +332,8 @@ const ChatWidget = ({ owner, dock }: { owner: string; dock: HTMLDivElement | nul
               <Trash2 size={16} aria-hidden="true" />
             </button>
             <button
-              onClick={() => {
-                setIsOpen(false);
-                toggleRef.current?.focus();
-              }}
-              className="sm:hidden p-2 min-h-11 min-w-11 flex items-center justify-center text-navy-400 hover:text-white hover:bg-navy-700/50 rounded-lg transition-colors"
+              onClick={() => setIsOpen(false)}
+              className="p-2 min-h-11 min-w-11 flex items-center justify-center text-navy-400 hover:text-white hover:bg-navy-700/50 rounded-lg transition-colors"
               aria-label="Cerrar asistente IA"
             >
               <X size={20} aria-hidden="true" />
@@ -320,7 +342,7 @@ const ChatWidget = ({ owner, dock }: { owner: string; dock: HTMLDivElement | nul
 
           {/* Messages Area */}
           <div
-            className="flex-1 overflow-y-auto p-4 space-y-4 bg-navy-950/50 scroll-smooth"
+            className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 bg-navy-950/50 scroll-smooth"
             role="log"
             aria-live="polite"
             aria-atomic="false"

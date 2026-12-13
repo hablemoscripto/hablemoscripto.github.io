@@ -15,7 +15,8 @@ test('navbar does not call XP rank Nivel', () => {
   assert.match(nav, /\{xp\} XP/);
   assert.doesNotMatch(nav, /Nivel \{level\}/);
   assert.doesNotMatch(nav, /Nv \{level\}/);
-  assert.match(nav, /currentView !== 'lesson'/);
+  assert.match(nav, /ref=\{dock\}/);
+  assert.doesNotMatch(nav, /currentView !== 'lesson'/);
 });
 
 test('lesson hero is compact on mobile and focus mode is persisted', () => {
