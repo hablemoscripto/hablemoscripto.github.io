@@ -1,0 +1,500 @@
+@font-face {
+  font-family: Source;
+  src: url('/source-serif-4.woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Literata;
+  src: url('/literata.woff2');
+  font-weight: 200 900;
+}
+main:has(.folio) {
+  --ink: #e1e7ee;
+  --paper: #080f1d;
+  --tint: #ffba55;
+  --measure: 642px;
+  --face: Inter;
+  --size: 1.125rem;
+  --title: Outfit;
+  --shift: 0px;
+  --leading: 1.7;
+  background: var(--paper);
+  color: var(--ink);
+  padding-inline: clamp(16px, 5vw, 36px);
+  counter-reset: part;
+}
+main:has(.folio.B) {
+  --paper: #131922;
+  --ink: #eee8db;
+  --title: Source;
+  --face: Source;
+  --size: 1.275rem;
+  --measure: 628px;
+  --leading: 1.62;
+}
+main:has(.folio.C) {
+  --paper: #091621;
+  --tint: #7edcd6;
+  --measure: 592px;
+  --leading: 1.78;
+}
+.folio,
+.folio ~ div.grid {
+  max-width: var(--measure);
+  margin-inline: auto;
+  position: relative;
+  left: var(--shift);
+}
+.folio ~ div.grid {
+  display: block;
+  padding: 0;
+  transition: none;
+}
+.folio ~ div.grid > div + div,
+.rail {
+  display: none;
+}
+.folio ~ div.grid > div:first-child {
+  container-type: inline-size;
+  margin: 0;
+}
+.line,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: #bccbdc;
+  font: 500 0.9rem Inter;
+}
+.line {
+  border-bottom: 1px solid #ffffff26;
+  padding-block: 4px;
+}
+.line button,
+.line summary,
+.tools a,
+.tools button,
+.exchange summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  margin: 0;
+}
+.line button span {
+  display: none;
+}
+.line button[aria-pressed='true'],
+.folio :is(a, summary, button):hover,
+.tools a:hover,
+.exchange summary {
+  color: var(--tint);
+}
+#indice {
+  scroll-margin-top: 6rem;
+}
+#indice[open] {
+  order: 3;
+  width: 100%;
+}
+#indice a,
+.rail a {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  padding-block: 10px;
+  font: 400 0.9rem/1.45 Inter;
+  color: #b4c2d6;
+  text-decoration: none;
+}
+.folio a span,
+.rubric,
+.rail b,
+.exchange b {
+  font: 600 0.8rem/1.6 Inter;
+  color: var(--tint);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.folio a[aria-current] {
+  font-weight: 700;
+  color: white;
+}
+.folio header {
+  padding-block: 24px;
+  border-bottom: 1px solid #ffffff26;
+}
+.folio h1 {
+  font: 700 clamp(2rem, 4.4vw, 2.9rem)/1.08 var(--title);
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+  margin: 9px 0;
+  color: #fbf9f3;
+}
+.module {
+  font: 0.92rem/1.55 Inter;
+  color: #b4c2d6;
+}
+.B header {
+  text-align: center;
+  border-bottom: 3px double #c8af8266;
+}
+.B h1 {
+  font-weight: 550;
+  font-size: clamp(2.1rem, 5vw, 3.65rem);
+}
+.C header {
+  border: none;
+  padding-bottom: 0;
+}
+.folio ~ div .prose {
+  max-width: none;
+  color: var(--ink);
+  font-size: var(--size);
+}
+.folio ~ div .prose > div {
+  position: relative;
+  counter-increment: part;
+  padding-top: 26px;
+}
+.folio ~ div .prose > div > .mb-8 {
+  margin-bottom: 0;
+}
+.folio ~ div .prose h2[id] {
+  font: 650 clamp(1.43rem, 2.3vw, 1.78rem)/1.22 var(--title);
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+  margin: 0 0 16px;
+  color: var(--ink);
+}
+.B ~ div .prose h2[id] {
+  font-weight: 560;
+  color: #ffcf8b;
+}
+.C ~ div .prose h2[id]:before,
+.B ~ div .prose > div:not(:first-child) h2[id]:before {
+  content: counter(part, decimal-leading-zero) '   ──';
+  display: block;
+  margin-bottom: 10px;
+  font: 600 0.875rem Inter;
+  letter-spacing: 0.12em;
+  color: var(--tint);
+}
+.folio ~ div .prose .mb-8 > div.leading-relaxed,
+.folio ~ div .prose .border-sky-400\/30 > div:last-child {
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font: 400 var(--size)/var(--leading) var(--face);
+}
+.folio ~ div .prose div.leading-relaxed > p,
+.folio ~ div .prose .border-sky-400\/30 p:not(.uppercase) {
+  margin: 0 0 1.05em;
+  font: inherit;
+  text-wrap: pretty;
+}
+.folio ~ div .prose strong {
+  color: #fff;
+  font-weight: 660;
+}
+.B ~ div .prose > div:first-child .leading-relaxed > p:first-child:first-letter {
+  float: left;
+  font: 500 3.55em/0.84 Source;
+  color: #ffc878;
+  margin: 0.08em 0.08em 0 0;
+}
+.folio ~ div .prose .mb-8 > div:has(> h3) {
+  background: none;
+  border: none;
+  border-left: 2px solid var(--tint);
+  border-radius: 0;
+  padding: 0 0 0 18px;
+}
+.folio ~ div .prose .mb-8 > div:has(> h3) > p {
+  font: 400 var(--size)/1.55 var(--face);
+  color: var(--ink);
+}
+.exchange {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  margin: 24px 0;
+  padding: 12px 0;
+  border-block: 1px solid #ffffff26;
+  flex-wrap: wrap;
+}
+.exchange svg {
+  width: 42%;
+  max-width: 210px;
+  height: auto;
+}
+.exchange figcaption {
+  font: 400 1rem/1.55 Inter;
+  flex: 1;
+  min-width: min(100%, 14rem);
+  max-width: 20rem;
+}
+.exchange dl > dt {
+  color: #b4c2d6;
+}
+.exchange dl {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0.4em;
+  margin-top: 12px;
+}
+.exchange dd {
+  font-weight: 600;
+}
+.B ~ div .exchange {
+  flex-direction: column;
+  text-align: center;
+}
+.B ~ div dl {
+  text-align: left;
+}
+.trial {
+  color: var(--tint);
+  padding-left: 16px;
+  border-left: 2px solid;
+}
+.tools {
+  border-bottom: 1px solid #ffffff26;
+  padding-bottom: 10px;
+}
+.folio ~ div .prose .tools a {
+  color: #b4c2d6;
+  text-decoration: none;
+}
+.folio ~ div .prose .tools button {
+  margin: 0;
+  color: var(--tint);
+}
+.folio ~ div [aria-live='polite'] p.font-heading,
+.folio ~ div label[for='ig-monto'] + span {
+  font: 650 1.45rem/1.35 Inter;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.folio ~ div label[for='ig-monto'] + span {
+  font-size: 1rem;
+}
+@container (width < 18rem) {
+  .folio ~ div [aria-live='polite'] p.font-heading {
+    font-size: 1rem;
+  }
+  .exchange dl {
+    display: block;
+  }
+  .exchange svg {
+    width: 60%;
+  }
+}
+main:has(.folio) :focus-visible {
+  outline: 3px solid #ffce7a;
+  outline-offset: 2px;
+}
+@media (min-width: 700px) {
+  .line button span {
+    display: inline;
+  }
+  .folio header {
+    padding-block: 36px;
+  }
+  .folio ~ div .prose > div {
+    padding-top: 36px;
+  }
+}
+@media (min-width: 1100px) and (min-height: 680px) {
+  main:has(.folio.A) {
+    --shift: -166px;
+  }
+  .A:not(.quiet) .rail {
+    display: block;
+    position: absolute;
+    top: 90px;
+    left: calc(100% + 68px);
+    width: 264px;
+    border-left: 1px solid #ffffff24;
+    padding-left: 24px;
+  }
+  .rail b {
+    display: block;
+    margin-bottom: 12px;
+  }
+}
+@media (min-width: 1160px) {
+  main:has(.folio.C) {
+    --shift: -175px;
+  }
+  .C ~ div .exchange,
+  .C ~ div .trial {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    width: 316px;
+    left: calc(100% + 72px);
+    top: 12px;
+    margin: 0;
+  }
+  .C ~ div .exchange svg {
+    width: 90%;
+    max-width: 275px;
+  }
+  .C ~ div .exchange figcaption {
+    width: 100%;
+    padding: 16px;
+  }
+  .C.quiet ~ div .exchange,
+  .C.quiet ~ div .trial {
+    position: static;
+    margin: 20px auto;
+  }
+  main:has(.C.quiet),
+  main:has(.A.quiet) {
+    --shift: 0px;
+  }
+}
+.quiet ~ div .tools a,
+.quiet .module {
+  visibility: hidden;
+}
+.folio a span {
+  flex: none;
+}
+#indice[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 32rem);
+  max-height: 80dvh;
+  background: #101c2d;
+  color: #e7edf7;
+  padding: 1rem 1.4rem;
+  border: 1px solid #52677b;
+  border-radius: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#indice::backdrop {
+  background: #000a;
+}
+#indice button {
+  margin-left: auto;
+}
+#indice p {
+  line-height: 1.65;
+  margin: 12px 0 20px;
+}
+#indice a {
+  min-height: 44px;
+  border-top: 1px solid #ffffff1f;
+}
+body:has(#indice[open]) {
+  overflow: hidden;
+}
+.folio ~ div .tools button:first-child {
+  color: #b4c2d6;
+}
+.quiet ~ div .tools button:first-child,
+.quiet .rubric,
+.quiet ~ div h2[id]:before {
+  visibility: hidden;
+}
+.folio.quiet header {
+  border-color: transparent;
+}
+@media (min-width: 1160px) {
+  .C:not(.quiet) ~ div .prose {
+    width: 980px;
+  }
+  .C:not(.quiet) ~ div .prose > div {
+    max-width: 592px;
+  }
+  .C:not(.quiet) ~ div .prose > div:has(.exchange) > .mb-8 {
+    min-height: calc(365px + 16rem);
+  }
+  .C ~ div .trial {
+    top: auto;
+    margin-top: 18px;
+  }
+}
+@media (max-width: 600px) {
+  .exchange svg {
+    width: 60%;
+  }
+  .exchange figcaption {
+    flex-basis: 100%;
+  }
+}
+@media (max-height: 500px) {
+  .folio header {
+    padding-block: 10px;
+  }
+  .folio h1 {
+    font-size: 1.8rem;
+  }
+  .folio ~ div .prose > div {
+    padding-top: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main:has(.folio) * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.folio ~ div .trial {
+  font: 500 1.125rem/1.6 Inter;
+  margin-bottom: 1.2em;
+}
+.folio ~ div .note b {
+  display: block;
+  font: 600 0.78rem/2 Inter;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b4c2d6;
+  margin-bottom: 0.6em;
+}
+.note summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-top: 10px;
+  color: #fff;
+}
+.note details {
+  font-size: 1rem;
+  color: #cbd5e1;
+}
+@media (min-width: 1160px) {
+  .C:not(.quiet) ~ div .note {
+    top: 18px;
+  }
+}
+.B ~ div .prose .border-sky-400\/30 {
+  border-width: 3px 0;
+  border-style: double;
+  background: transparent;
+  border-radius: 0;
+  padding: 28px 0;
+}
+.B ~ div .prose .mb-8 > div:has(> h3) {
+  border: 0;
+  text-align: center;
+  padding: 0.8em 0;
+  border-block: 1px solid #ffcf8b50;
+}
+.B ~ div .prose .mb-8 > div:has(> h3) > h3 {
+  font: 600 1.3rem Source;
+  color: #ffcf8b;
+}
+main:has(.A.quiet) {
+  --shift: 0px;
+}

@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecturas · Hablemos Cripto</title>
+<style>
+body{background:#080f1d;color:#e1e7ee;margin:10vh auto;max-width:680px;font:18px/1.6 system-ui;padding:0 6%}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.1}a{color:#ffbe60;text-decoration:none;display:block;padding:18px 0;border-top:1px solid #ffffff30}a:hover{text-decoration:underline}small{color:#b4c2d6}
+</style>
+<small>HABLEMOS CRIPTO　 /　 ESTUDIO 3B</small>
+<h1>Breve historia del dinero</h1>
+<p>Abre cada lectura en una pestaña nueva. Todas usan una cuenta de prueba en este navegador.</p>
+<a target="_blank" rel="noopener" href="/education/lesson/1?v=O">00　Versión actual</a>
+<a target="_blank" rel="noopener" href="/education/lesson/1?v=A">A　Lectura editorial</a>
+<a target="_blank" rel="noopener" href="/education/lesson/1?v=B">B　Libro digital</a>
+<a target="_blank" rel="noopener" href="/education/lesson/1?v=C">C　Lectura con anotaciones al margen</a>
+<a target="_blank" rel="noopener" href="/education/lesson/2?v=A&n=1">A　Segunda lección con práctica</a>
+<small>Para comparar las aperturas, vuelve al inicio de la página si se recupera una sección guardada. La IA y los servicios externos están desconectados.</small>
+</html>

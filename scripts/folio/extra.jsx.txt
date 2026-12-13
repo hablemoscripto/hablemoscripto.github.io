@@ -1,0 +1,116 @@
+import Plate from '../../components/education/LessonPlate';
+import { Focus, List, ChevronLeft } from 'lucide-react';
+import './page.css';
+export const edition = ['A', 'B', 'C'].find(
+  (v) => new URLSearchParams(location.search).get('v') === v
+);
+export function Folio({
+  lesson,
+  id,
+  lessonPosition,
+  isCompleted,
+  elective,
+  outlineItems,
+  readingSection,
+  isFocusMode,
+  toggleFocusMode,
+  level,
+  module,
+  back,
+}) {
+  const contents = (
+    <>
+      {outlineItems.map(({ id, title }, i) => (
+        <a
+          key={id}
+          href={'#' + id}
+          aria-current={(readingSection || outlineItems[0].id) === id ? 'location' : undefined}
+        >
+          <span>{String(i + 1).padStart(2, '0')}</span>
+          {title}
+        </a>
+      ))}
+      <a href="#quiz">
+        <span>→</span>Abrir el quiz
+      </a>
+    </>
+  );
+  return (
+    <div className={'folio ' + edition + (isFocusMode ? ' quiet' : '')}>
+      <nav aria-label="Navegación de la lección" className="line">
+        <button onClick={back}>
+          <ChevronLeft size={17} />
+          {level}
+        </button>
+        <button
+          onClick={() => document.getElementById('indice').showModal()}
+          aria-haspopup="dialog"
+        >
+          <List size={17} /> Índice
+        </button>
+        <dialog
+          id="indice"
+          aria-label="En esta lección"
+          onClick={(e) => {
+            if (e.target.closest('a')) e.currentTarget.close();
+          }}
+        >
+          <button onClick={(e) => e.currentTarget.closest('dialog').close()}>Cerrar ×</button>
+          <p>{lesson.description}</p>
+          {contents}
+        </dialog>
+        <button onClick={toggleFocusMode} aria-pressed={isFocusMode} aria-label="Modo enfoque">
+          <Focus size={18} />
+          <span>Enfoque</span>
+        </button>
+      </nav>
+      <header>
+        <div className="rubric">
+          {elective ? 'Opcional' : 'Ruta principal'} · Lección {lessonPosition} · {lesson.duration}
+          {isCompleted ? ' · Completada' : ''}
+        </div>
+        <h1>{lesson.title}</h1>
+        <div className="module">{module}</div>
+      </header>
+      <nav className="rail" aria-label="En esta lección">
+        <b>En esta lección</b>
+        {contents}
+      </nav>
+    </div>
+  );
+}
+export function Exchange() {
+  return (
+    <figure className="exchange not-prose">
+      <Plate id={1} />
+      <figcaption>
+        <b>El trueque · Ejemplo</b>
+        <dl>
+          <dt>Ofreces</dt>
+          <dd>Pescado</dd>
+          <dt>Buscas</dt>
+          <dd>Sandalias</dd>
+          <dt>El zapatero pide</dt>
+          <dd>Trigo</dd>
+        </dl>
+        {edition === 'C' && (
+          <details>
+            <summary>¿Qué tendría que cambiar? ＋</summary>¿Y si el zapatero quisiera pescado?
+          </details>
+        )}
+      </figcaption>
+    </figure>
+  );
+}
+
+export function Margin({index}) {
+  const prompts={
+    1:['¿Qué propiedad le falta al pescado?', 'Piensa en lo que pasa si lo guardas hasta el mes siguiente.'],
+    5:['¿Qué cambió y qué se mantuvo?', 'Compara una sola característica en ambos períodos.'],
+    7:['¿Qué objeción te parece más sólida?', 'Vuelve a la tesis inicial. ¿Qué evidencia te haría cambiar de opinión?']
+  }
+  if (!prompts[index]) return null
+  return <aside className="trial note not-prose"><b>Para pensar · Ensayo</b>{prompts[index][0]}
+    <details><summary>Una pista</summary>{prompts[index][1]}</details>
+  </aside>
+}
