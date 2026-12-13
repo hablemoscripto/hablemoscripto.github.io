@@ -38,12 +38,12 @@ const InflationCalculator: React.FC = () => {
         <div>
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
             <label htmlFor="ig-monto" className="text-sm font-medium text-navy-300">Guardas hoy</label>
-            <span className="font-heading text-lg font-bold text-white">{COP.format(monto)}</span>
+            <span className="font-heading text-lg font-bold text-white tabular-nums @max-[18rem]/reader:text-base">{COP.format(monto)}</span>
           </div>
           <input
             id="ig-monto" type="range" min={100_000} max={50_000_000} step={100_000}
             value={monto} onChange={(e) => setMonto(Number(e.target.value))}
-            className="w-full cursor-pointer accent-brand-500"
+            className="w-full min-h-6 cursor-pointer accent-brand-500"
             aria-label="Monto que guardas hoy en pesos"
           />
         </div>
@@ -52,12 +52,12 @@ const InflationCalculator: React.FC = () => {
         <div>
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
             <label htmlFor="ig-rate" className="text-sm font-medium text-navy-300">Inflación anual</label>
-            <span className="font-heading text-lg font-bold text-white">{rate}%</span>
+            <span className="font-heading text-lg font-bold text-white tabular-nums @max-[18rem]/reader:text-base">{rate}%</span>
           </div>
           <input
             id="ig-rate" type="range" min={1} max={150} step={1}
             value={rate} onChange={(e) => setRate(Number(e.target.value))}
-            className="w-full cursor-pointer accent-brand-500"
+            className="w-full min-h-6 cursor-pointer accent-brand-500"
             aria-label="Inflación anual en porcentaje"
           />
           <div className="mt-3 flex flex-wrap gap-2">
@@ -80,12 +80,12 @@ const InflationCalculator: React.FC = () => {
         <div>
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
             <label htmlFor="ig-years" className="text-sm font-medium text-navy-300">Después de</label>
-            <span className="font-heading text-lg font-bold text-white">{years} {years === 1 ? 'año' : 'años'}</span>
+            <span className="font-heading text-lg font-bold text-white tabular-nums @max-[18rem]/reader:text-base">{years} {years === 1 ? 'año' : 'años'}</span>
           </div>
           <input
             id="ig-years" type="range" min={1} max={40} step={1}
             value={years} onChange={(e) => setYears(Number(e.target.value))}
-            className="w-full cursor-pointer accent-brand-500"
+            className="w-full min-h-6 cursor-pointer accent-brand-500"
             aria-label="Cantidad de años"
           />
         </div>
@@ -95,7 +95,7 @@ const InflationCalculator: React.FC = () => {
           <p className="text-sm text-navy-300">
             En {years} {years === 1 ? 'año' : 'años'}, tu dinero tendrá el poder de compra de:
           </p>
-          <p className="font-heading mt-1 text-4xl font-black leading-none text-white sm:text-5xl">{COP.format(Math.round(real))}</p>
+          <p className="font-heading mt-1 text-2xl font-bold leading-tight text-white tabular-nums sm:text-4xl @max-[18rem]/reader:text-base">{COP.format(Math.round(real))}</p>
 
           <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-red-500/20">
             <div

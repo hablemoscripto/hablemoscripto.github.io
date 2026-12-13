@@ -3,6 +3,10 @@ import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
+if (!fs.readFileSync('components/LessonView.tsx', 'utf8').includes('Top Navigation Bar'))
+  throw new Error(
+    'Run this historical comparison at classroom-before-phase-3b. See docs/PHASE-3B-EXPLORATION.md.'
+  );
 const read = (f) => fs.readFileSync(f, 'utf8');
 const home = 'scripts/folio/';
 process.env.CLASSROOM_FONTS = path.resolve(home);

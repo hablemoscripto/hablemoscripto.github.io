@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 export default async function test({ dist, chromium, setup, corpus, geometry, interactions }) {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM });
   const { paid } = await corpus();
@@ -12,7 +11,9 @@ export default async function test({ dist, chromium, setup, corpus, geometry, in
         await p.evaluate(() => {
           try {
             localStorage.clear();
-          } catch {}
+          } catch {
+            /* initial blank page */
+          }
         });
         await go('1?v=' + v);
         await p.addStyleTag({ content: '*{transition:none!important;animation:none!important}' });
@@ -123,7 +124,7 @@ export default async function test({ dist, chromium, setup, corpus, geometry, in
         )
         .join('');
       document.body.style.background = '#131922';
-      document.body.offsetHeight;
+      void document.body.offsetHeight;
       await document.fonts.ready;
     });
     await p.screenshot({ path: out + 'type.jpg', quality: 95, fullPage: true });

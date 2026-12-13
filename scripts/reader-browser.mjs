@@ -58,7 +58,24 @@ async function setup(p, dist, paid) {
 async function interactions(p, go, ready, width) {
   const place = () =>
     p.evaluate(() => JSON.parse(localStorage.getItem('hc_lesson_place:sample'))?.sectionId);
-  const focus = async (id) => p.waitForFunction((id) => document.activeElement.id === id, id);
+  const focus = async (id) => {
+    // Native anchor focus can precede the route effect. Verify the destination
+    // reaches its reading line before starting a second, independent scroll.
+    await p.waitForFunction((id) => document.activeElement.id === id, id);
+    if (id.startsWith('seccion-')) {
+      await p.waitForFunction((id) => {
+        const el = document.getElementById(id);
+        return (
+          Math.abs(
+            el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop)
+          ) < 2
+        );
+      }, id);
+      await p.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      );
+    }
+  };
   const click = (t) => p.getByText(t, { exact: true }).last().click();
   const radio = p.locator('.prose [role=radio]').first();
   const checked = p.locator('.prose [aria-checked=true]');
@@ -126,6 +143,21 @@ async function interactions(p, go, ready, width) {
 }
 
 export async function reviewReader({ b, dist, chromium, output }) {
+  if (process.argv.includes('--editorial')) {
+    const { review, benchmark } = await import('./editorial-browser.mjs');
+    const baseline = process.env.READER_BASELINE;
+    if (process.argv.includes('--benchmark')) {
+      assert(baseline, 'Supply a private baseline classroom fixture directory');
+      return benchmark(b, dist, setup, baseline);
+    }
+    return review(
+      b,
+      (process.argv.includes('--before') && baseline) || dist,
+      setup,
+      geometry,
+      output
+    );
+  }
   const { ids, paid } = await corpus();
   if (process.argv.includes('--zoom')) return zoom(chromium, output, dist, paid, ids);
   if (process.argv.includes('--scan')) return scan(b, dist, paid, ids);
