@@ -93,7 +93,7 @@ The founder approved the reliability corrections on 13 December 2026. The annota
 
 [Exploration](PHASE-3B-EXPLORATION.md) selected A and B’s open objections. The [founder-approved implementation](PHASE-3B-REVIEW.md) was verified with isolated typography checks and independent navigation and recovery state. The annotated checkpoint classroom-before-phase-3b is 12a7d28, based on 5bf1021 with exploration materials only. The corrected release is identified by classroom-after-phase-3b.
 
-- **3B.1** · Optional preferences and reset, including evaluation of Source Serif 4. Keep Inter as the default.
+- **3B.1** · [Local implementation awaiting founder review](PHASE-3B1-REVIEW.md). Approved scope includes Aa, three lesson backgrounds, optional Source Serif 4, four sizes, three line heights, independent focus and presentation-only reset. Keep width and OS appearance deferred. No release authorized.
 - **3C** · Test a voluntary prediction, explanation and transfer task. Review amounts read aloud, diagram labels, feedback and the opportunity for a reflective close.
 - **3D** · Contextual assistance, glossary links and tutor scope. Retain a path without AI.
 - **3E** · Notes and highlights remain conditional on demonstrated reuse and privacy decisions.

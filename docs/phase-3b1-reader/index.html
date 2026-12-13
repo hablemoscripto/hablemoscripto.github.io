@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lectura · Revisión 3B.1</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 2300px;
+      padding: clamp(16px, 4vw, 54px);
+      background: #080f1d;
+      color: #e1e7ee;
+      font: 1rem/1.55 system-ui;
+    }
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.65rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin: 0.4em 0;
+    }
+    b,
+    a {
+      color: #ffba55;
+    }
+    p {
+      color: #b4c2d6;
+      max-width: 68ch;
+    }
+    nav,
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+      gap: 1.3rem;
+    }
+    nav {
+      padding-block: 1rem;
+      border-block: 1px solid #ffffff35;
+      margin: 2rem 0 1rem;
+    }
+    select {
+      display: block;
+      width: 100%;
+      color: #fff;
+      background: #101c2d;
+      border: 1px solid #72859a;
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      font: inherit;
+      margin-top: 0.35rem;
+      cursor: pointer;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+    }
+    figcaption {
+      margin: 1rem 0;
+      font-weight: 600;
+    }
+    img {
+      width: 100%;
+      display: block;
+      border: 1px solid #445972;
+    }
+    :focus-visible {
+      outline: 3px solid #ffba55;
+      outline-offset: 3px;
+    }
+    main a {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+    }
+    small {
+      color: #b4c2d6;
+    }
+  </style>
+  <b>HABLEMOS CRIPTO &nbsp; / &nbsp; 3B.1</b>
+  <h1>Preferencias de lectura</h1>
+  <p>
+    Versión local para revisión. Compara la misma lección con distintos ajustes. Abre cualquier
+    captura para verla a tamaño original.
+  </p>
+  <nav aria-label="Comparar capturas">
+    <label>Comparación<select id="pair"></select></label>
+    <label
+      >Ventana<select id="width">
+        <option value="390">Móvil · 390 × 844</option>
+        <option value="1440">Escritorio · 1440 × 900</option>
+      </select></label
+    >
+  </nav>
+  <main aria-live="polite"></main>
+  <p>
+    <small
+      >Contenido gratuito y progreso simulado. Las pruebas de ampliación, orientación y zoom se
+      hicieron en contextos separados.</small
+    >
+  </p>
+  <script>
+    const options = [
+      [
+        'Primera visita',
+        '../phase-3b-reader/after/open',
+        '3B · Referencia',
+        'base',
+        '3B.1 · Con Aa',
+      ],
+      ['Preferencias · Noche y Día', 'sheet', 'Noche · Moderna', 'daypanel', 'Día · Moderna'],
+      ['Preferencias · Papel', 'preview', 'Papel · Editorial', 'serif', 'Después de cerrar'],
+      ['Fondo · Noche y Día', 'night', 'Noche', 'day', 'Día'],
+      ['Fondo · Día y Papel', 'day', 'Día', 'paper', 'Papel'],
+      ['Tipografía', 'paper', 'Moderna · Inter', 'serif', 'Editorial · Source Serif 4'],
+      ['Tamaño · 100 % y 112 %', 'base', '100 %', 'size1', '112 %'],
+      ['Tamaño · 125 % y 150 %', 'size2', '125 %', 'size3', '150 %'],
+      ['Interlineado · Normal y Cómodo', 'base', 'Normal', 'spacing1', 'Cómodo'],
+      ['Interlineado · Cómodo y Amplio', 'spacing1', 'Cómodo', 'spacing2', 'Amplio'],
+      ['Restablecer preferencias', 'size3', '150 %', 'restored', 'Valores iniciales'],
+      [
+        'Enfoque independiente',
+        'focus',
+        'Enfoque · Día al 150 %',
+        'reset',
+        'Después de restablecer · Enfoque activo',
+      ],
+      ['Ilustración y contrapunto', 'plate', 'Grabado', 'opposition', 'Otra mirada'],
+      ['Cantidades', 'calculator', 'Calculadora', 'table', 'Comparación por filas'],
+      ['Diagrama y definiciones', 'diagram', 'Diagrama · Papel', 'glossary', 'Glosario · Día'],
+      ['Práctica', 'checkpoint', 'Respuesta correcta', 'error', 'Respuesta incorrecta'],
+      ['Quiz', 'invite', 'Invitación y destino bloqueado', 'draft', 'Borrador recuperado · 150 %'],
+      [
+        'Aviso de guardado',
+        'warning',
+        'Almacenamiento bloqueado',
+        'draft',
+        'Borrador recuperado · 150 %',
+      ],
+      ['Móvil estrecho · 320 px', 'base320', '100 %', 'narrow320', 'Panel'],
+      ['Móvil estrecho · Tamaño', 'size1320', '112 %', 'size2320', '125 %'],
+      ['Móvil estrecho · Restablecer', 'size3320', '150 %', 'restored320', 'Valores iniciales'],
+      ['Móvil estrecho · Interlineado', 'spacing1320', 'Cómodo', 'spacing2320', 'Amplio'],
+      [
+        'Texto al 200 % · 320 px',
+        'largepanel320',
+        'Panel · Editorial al 150 %',
+        'large320',
+        'Resultado ampliado',
+      ],
+      [
+        'Zoom y orientación',
+        'zoom320',
+        'Zoom nativo 400 % · 320 px CSS',
+        'landscape844',
+        'Horizontal · 844 × 390',
+      ],
+    ];
+    const pair = document.querySelector('#pair'),
+      w = document.querySelector('#width'),
+      main = document.querySelector('main');
+    options.forEach(([title], i) => pair.add(new Option(title, i)));
+    function render() {
+      const [, a, b, c, d] = options[+pair.value];
+      w.disabled = a.endsWith('320');
+      main.replaceChildren();
+      for (const [file, label] of [
+        [a, b],
+        [c, d],
+      ]) {
+        const f = document.createElement('figure'),
+          caption = document.createElement('figcaption'),
+          link = document.createElement('a'),
+          img = new Image();
+        caption.textContent = label;
+        img.alt = label;
+        img.src = link.href = file + (w.disabled ? '' : w.value) + '.jpg';
+        link.append(img);
+        f.append(caption, link);
+        main.append(f);
+      }
+    }
+    pair.onchange = w.onchange = render;
+    render();
+  </script>
+</html>

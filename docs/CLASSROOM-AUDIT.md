@@ -108,3 +108,11 @@ An early focus toggle displaced the passage by 76px when the browser tried to ho
 ### Phase 3B final review · A7
 
 The [corrected gallery and navigation tests](PHASE-3B-REVIEW.md#founder-approval-and-final-corrections) supersede the initial visual evidence. A hash change cannot be used as a reset between spacing stress and ordinary captures. Check both outline destinations and the saved place on opposite sides of the assessment boundary. A rapid jump may legitimately leave an earlier bookmark while the last section or Quiz is current.
+
+### Phase 3B.1 · Reading preferences
+
+[Review, accessibility matrix and commands](PHASE-3B1-REVIEW.md) · [Offline comparisons](phase-3b1-reader/index.html)
+
+Preserve the A7 distinction between a live section, saved passage and explicit destination. After Back, verify the destination has focus, has reached its reading line and owns the bookmark before issuing another test scroll. Native focus can occur before positioning finishes. Keep a separate race test for deliberate navigation while a font is pending.
+
+Isolate enlargement, spacing, forced colors and native zoom from ordinary comparisons. Assert active radio values, computed theme and actual prose face, weight, size, line height, root and body size, spacing and font readiness before capture. Reset changes the rendered face to Inter even when the downloaded serif remains in the browser's font set. Test blocked storage and account changes independently. Retain hardware, voice control and assistive technology checks as open work.

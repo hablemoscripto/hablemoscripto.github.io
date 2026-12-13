@@ -135,3 +135,18 @@ Review the [rendered series](PHASE-2-REVIEW.md#the-three-plates) together at dis
 **Otra mirada.** Use only the authored counterpoint type. Keep the label, scales icon, cool double rules and original h2. Use the main narrative face, measure, contrast, emphasis, lists and paragraph rhythm. No alert styling or automatic inference from vocabulary. Use a cited quotation only for attributable words. Preserve the definition list and distinguish the term, definition and relevance. See [component guidance](EDUCATIONAL-PHILOSOPHY.md#reader-components--phase-3b).
 
 Preserve small-screen gutters of at least 16px. Use meaningful HTML text for relationships in engraved scenes. Keep monetary quantities out of artwork. A future preference should preserve the visible passage across reflow, support reset and avoid fetching an alternate face before selection. Validate enlarged type and native zoom separately.
+
+## Reading preferences · Phase 3B.1
+
+[Decision D22](DESIGN-DECISIONS.md#d22--lesson-reading-preferences--14-december-2026) · [Visual review](PHASE-3B1-REVIEW.md) · [Tokens and controls](../components/lesson/preferences.css)
+
+| Surface | Paper | Panel | Ink | Secondary | Accent | Focus on radios |
+|---|---|---|---|---|---|---|
+| Noche | #080f1d | #101c2d | #e1e7ee | #b4c2d6 | #ffba55 | #94e1ef |
+| Día | #f5f8fc | #ffffff | #13283e | #445972 | #884300 | #075b77 |
+| Papel | #f7eedc | #fff8e9 | #392b22 | #685449 | #863a0e | #20595f |
+
+- Keep appearance on `main.reader`. Use the local paper, surface, ink, muted, gold, mark and edge tokens. Mark dark diagrams, features and checkpoints with `reader-inset`. The quiz and resources retain navy. Engravings keep their original colors with a dark ground under the image and a themed semantic caption.
+- Moderna uses Inter. Editorial uses Source Serif 4 for narrative, examples, counterarguments and definition prose. The picker uses a local serif preview until the optional pair loads. Keep headings in Outfit, interface labels and quantitative tables in their established roles. The narrative scale is 1.125rem times 1, 1.12, 1.25 or 1.5. Unitless leading is 1.7, 1.85 or 2. Paragraph separation stays proportional at 1.05em. The default definition hierarchy is preserved.
+- Use a single Aa action with a label containing the visible text. Maintain a visible dismissal action, keyboard focus return, native radio groups, textual names, checkmarks and a distinct focus outline. Give targets at least 44px height. Hide decorative size samples before crowding percentages. Let the panel scroll independently at high zoom. Preserve zoom, native font overrides, the existing focus exit and reading width.
+- Never preload the optional family for a default reader. Warm it alongside lesson data only for a validated returning serif selection. Use genuine upright and italic variable cuts. A load failure retains Inter and exposes a status message.

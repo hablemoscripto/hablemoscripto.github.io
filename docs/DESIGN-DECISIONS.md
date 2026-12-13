@@ -97,3 +97,11 @@ The founder approved the [implementation and comparisons](PHASE-3B-REVIEW.md) su
 Founder, design and engineering · The approved design remains intact. Live navigation, bookmark persistence and active assessment are separate concerns. Compute the current location from the viewport before persistence checks. An explicit destination controls initial positioning. A protected reading place controls the return from assessment. A visible invitation alone must never advance that place. Announce the assessment as Quiz at the reading line. Retain the original lesson section denominator.
 
 For comparisons use fresh, equivalent contexts and assert computed typography at capture time. Run accessibility overrides on separate pages. Mark intentional enlarged captures explicitly. Revisit when changing navigation height, reading preferences or recovery. [Verified comparisons and remaining limits](PHASE-3B-REVIEW.md#founder-approval-and-final-corrections).
+
+### D22 · Lesson reading preferences · 14 December 2026
+
+Founder approved the [3B.1 exploration](PHASE-3B1-EXPLORATION.md) for implementation. The [local candidate](PHASE-3B1-REVIEW.md) awaits publication approval. Annotated local checkpoint `classroom-before-phase-3b1` resolves to the same `8d4b47e` as `classroom-after-phase-3b`. The separate exploration commit preserves the evidence without moving the checkpoint.
+
+Keep the single reader strip and add Aa with an immediate native dialog, anchored on desktop and presented from below on phones. Noche, Inter, 100 % and Normal preserve D20. Día, Papel, Source Serif 4, larger sizes and additional leading are optional. Keep the approved measure, independent focus, intentional navy figures and assessments. Defer width controls and automatic OS appearance.
+
+Presentation choices are local to the browser profile. Restablecer preferencias clears only these four choices. D21 still controls navigation and recovery. A transient text or component anchor never becomes learner data. No database, tracking or synchronization changes.
