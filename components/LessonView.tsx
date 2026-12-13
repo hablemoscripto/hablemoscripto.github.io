@@ -901,6 +901,8 @@ const LessonView: React.FC = () => {
                   key={idx}
                   section={section}
                   index={idx}
+                  lessonId={id}
+                  owner={user?.id}
                   checkpoint={lesson.checkpointQuizzes?.find((cp) => cp.sectionIndex === idx)}
                   onImageClick={openLightbox}
                   onAskSection={

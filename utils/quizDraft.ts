@@ -12,7 +12,7 @@ export function quizKey(owner: string | undefined, id: number) {
 
 // Question IDs alone don't detect edited or reordered options. Keep a compact
 // content revision in the tab, never a copy of the question bank.
-export function quizRevision(questions: Question[]) {
+export function quizRevision(questions: readonly unknown[]) {
   let hash = 2166136261;
   for (const char of JSON.stringify(questions)) {
     hash = Math.imul(hash ^ char.codePointAt(0)!, 16777619);

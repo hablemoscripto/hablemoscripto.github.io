@@ -53,7 +53,7 @@ test('quiz reveals MC/TF immediately; checkpoint persists', () => {
   assert.match(quiz, /isRevealed/);
   assert.match(quiz, /q\.type === 'multiple-choice'/);
   const cp = read('components/education/CheckpointQuiz.tsx');
-  assert.match(cp, /hc_checkpoint_/);
+  assert.match(cp, /saveCheckpoint/);
   assert.match(cp, /min-h-11/);
 });
 

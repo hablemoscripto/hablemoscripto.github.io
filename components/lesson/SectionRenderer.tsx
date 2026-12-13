@@ -94,6 +94,8 @@ const ICON_MAP: Record<string, LucideIcon> = {
 interface SectionRendererProps {
   section: LessonSection;
   index: number;
+  owner?: string;
+  lessonId?: number;
   checkpoint?: CheckpointQuizData;
   onImageClick: (src: string, alt: string) => void;
   onAskSection?: (title: string) => void;
@@ -106,6 +108,8 @@ export function sectionHeadingId(index: number): string {
 export default function SectionRenderer({
   section,
   index,
+  owner,
+  lessonId,
   checkpoint,
   onImageClick,
   onAskSection,
@@ -399,6 +403,8 @@ export default function SectionRenderer({
       {checkpoint && (
         <div className="not-prose">
           <CheckpointQuiz
+            owner={owner}
+            lessonId={lessonId}
             id={`checkpoint-${checkpoint.id}`}
             title={checkpoint.title}
             questions={checkpoint.questions}

@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Sparkles,
 } from 'lucide-react';
+import { checkpointKey, readCheckpoint, saveCheckpoint } from '../../utils/checkpointDraft';
 import { moveRadioFocus } from '../../utils/quizKeyboard';
 
 /**
@@ -30,6 +31,8 @@ export interface CheckpointQuestion {
 }
 
 interface CheckpointQuizProps {
+  owner?: string;
+  lessonId?: number;
   id: string;
   title?: string;
   questions: CheckpointQuestion[];
@@ -37,63 +40,28 @@ interface CheckpointQuizProps {
   defaultExpanded?: boolean;
 }
 
-type CheckpointDraft = {
-  answers: { [key: string]: number };
-  showResult: { [key: string]: boolean };
-  currentQuestionIndex: number;
-  completed: boolean;
-};
-
-function loadCheckpointDraft(id: string): CheckpointDraft {
-  const empty: CheckpointDraft = {
-    answers: {},
-    showResult: {},
-    currentQuestionIndex: 0,
-    completed: false,
-  };
-  if (typeof window === 'undefined') return empty;
-  try {
-    const raw = window.sessionStorage.getItem(`hc_checkpoint_${id}`);
-    if (!raw) return empty;
-    const parsed = JSON.parse(raw) as Partial<CheckpointDraft>;
-    return {
-      answers: parsed.answers ?? {},
-      showResult: parsed.showResult ?? {},
-      currentQuestionIndex:
-        typeof parsed.currentQuestionIndex === 'number' ? parsed.currentQuestionIndex : 0,
-      completed: Boolean(parsed.completed),
-    };
-  } catch {
-    return empty;
-  }
+function CheckpointQuiz(props: CheckpointQuizProps) {
+  const key = checkpointKey(props.owner, props.lessonId, props.id, props.questions);
+  return <CheckpointAttempt key={key ?? props.id} {...props} storageKey={key} />;
 }
 
-const CheckpointQuiz: React.FC<CheckpointQuizProps> = ({
-  id,
+const CheckpointAttempt = ({
+  storageKey,
   title = 'Checkpoint',
   questions,
   onComplete,
   defaultExpanded = true,
-}) => {
-  const [draft] = useState(() => loadCheckpointDraft(id));
+}: CheckpointQuizProps & { storageKey?: string }) => {
+  const [draft] = useState(() => readCheckpoint(storageKey, questions));
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(draft.currentQuestionIndex);
   const [answers, setAnswers] = useState<{ [key: string]: number }>(draft.answers);
-  const [showResult, setShowResult] = useState<{ [key: string]: boolean }>(draft.showResult);
   const [showHints, setShowHints] = useState<{ [key: string]: boolean }>({});
   const [completed, setCompleted] = useState(draft.completed);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      window.sessionStorage.setItem(
-        `hc_checkpoint_${id}`,
-        JSON.stringify({ answers, showResult, currentQuestionIndex, completed })
-      );
-    } catch {
-      /* */
-    }
-  }, [id, answers, showResult, currentQuestionIndex, completed]);
+    saveCheckpoint(storageKey, { answers, currentQuestionIndex, completed });
+  }, [storageKey, answers, currentQuestionIndex, completed]);
 
   const currentQuestion = questions[currentQuestionIndex];
   const correctCount = questions.filter((q) => answers[q.id] === q.correctAnswer).length;
@@ -110,10 +78,9 @@ const CheckpointQuiz: React.FC<CheckpointQuizProps> = ({
   };
 
   const handleAnswer = (questionId: string, optionIndex: number) => {
-    if (showResult[questionId]) return; // Already answered
+    if (Object.hasOwn(answers, questionId)) return; // Already answered
 
     setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
-    setShowResult((prev) => ({ ...prev, [questionId]: true }));
     // No auto-advance: the explanation is the learning moment, so the learner
     // controls progression via the "Siguiente" button (WCAG 2.2.1 Timing).
   };
@@ -124,15 +91,9 @@ const CheckpointQuiz: React.FC<CheckpointQuizProps> = ({
 
   const resetCheckpoint = () => {
     setAnswers({});
-    setShowResult({});
     setShowHints({});
     setCurrentQuestionIndex(0);
     setCompleted(false);
-    try {
-      window.sessionStorage.removeItem(`hc_checkpoint_${id}`);
-    } catch {
-      /* */
-    }
   };
 
   if (questions.length === 0) return null;
@@ -141,6 +102,7 @@ const CheckpointQuiz: React.FC<CheckpointQuizProps> = ({
     <div className="my-8 rounded-xl border border-brand-500/30 bg-gradient-to-br from-brand-500/5 to-transparent overflow-hidden">
       {/* Header */}
       <button
+        aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
         className="w-full px-5 py-4 flex items-center justify-between bg-brand-500/10 hover:bg-brand-500/15 transition-colors"
       >
@@ -182,7 +144,7 @@ const CheckpointQuiz: React.FC<CheckpointQuizProps> = ({
           {questions.length > 1 && (
             <div className="flex items-center gap-2 mb-4">
               {questions.map((q, idx) => {
-                const isAnswered = showResult[q.id];
+                const isAnswered = Object.hasOwn(answers, q.id);
                 const isCorrect = answers[q.id] === q.correctAnswer;
                 const isCurrent = idx === currentQuestionIndex && !completed;
 
@@ -219,7 +181,7 @@ const CheckpointQuiz: React.FC<CheckpointQuizProps> = ({
                 {currentQuestion.options.map((opt, optIdx) => {
                   const isSelected = answers[currentQuestion.id] === optIdx;
                   const isCorrectOption = optIdx === currentQuestion.correctAnswer;
-                  const showFeedback = showResult[currentQuestion.id];
+                  const showFeedback = Object.hasOwn(answers, currentQuestion.id);
                   const selectedIdx = answers[currentQuestion.id] ?? null;
                   const isTabStop =
                     selectedIdx === optIdx || (selectedIdx === null && optIdx === 0);
@@ -280,7 +242,7 @@ const CheckpointQuiz: React.FC<CheckpointQuizProps> = ({
               </div>
 
               {/* Hint */}
-              {currentQuestion.hint && !showResult[currentQuestion.id] && (
+              {currentQuestion.hint && !Object.hasOwn(answers, currentQuestion.id) && (
                 <>
                   <button
                     onClick={() => toggleHint(currentQuestion.id)}
@@ -299,7 +261,7 @@ const CheckpointQuiz: React.FC<CheckpointQuizProps> = ({
               )}
 
               {/* Feedback */}
-              {showResult[currentQuestion.id] && (
+              {Object.hasOwn(answers, currentQuestion.id) && (
                 <div
                   role="status"
                   aria-live="polite"
@@ -319,7 +281,7 @@ const CheckpointQuiz: React.FC<CheckpointQuizProps> = ({
               )}
 
               {/* Next button */}
-              {showResult[currentQuestion.id] && !completed && (
+              {Object.hasOwn(answers, currentQuestion.id) && !completed && (
                 <button
                   onClick={handleNext}
                   className="mt-3 px-4 py-2 bg-brand-500 hover:bg-brand-400 text-navy-900 text-sm font-bold rounded-lg transition-all active:scale-[0.98]"
