@@ -17,7 +17,7 @@ export function ReaderOutline({ items, current }: Contents) {
           {title}
         </a>
       ))}
-      <a href="#quiz">
+      <a href="#quiz" aria-current={current === 'quiz' ? 'location' : undefined}>
         <span aria-hidden="true">→</span>Abrir el quiz
       </a>
     </nav>
@@ -65,7 +65,7 @@ export default function ReaderNavigation({
           Índice
           {items.length > 0 && (
             <span id="reader-location">
-              {position} / {items.length}
+              {current === 'quiz' ? 'Quiz' : `${position} / ${items.length}`}
             </span>
           )}
         </button>

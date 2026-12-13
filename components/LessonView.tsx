@@ -94,6 +94,9 @@ const LessonView: React.FC = () => {
   const [lessonError, setLessonError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
+  // Visible location drives the outline. Only a protected reading place may
+  // become the return destination from an assessment.
+  const [visibleLocation, setVisibleLocation] = useState<string | null>(null);
   const [readingSection, setReadingSection] = useState<string | null>(null);
   const quizStorageKey = quizKey(user?.id, id);
   const { hash } = useLocation();
@@ -244,6 +247,7 @@ const LessonView: React.FC = () => {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setReadingSection(null);
+    setVisibleLocation(null);
     setShowQuiz(false);
     setQuizPassed(false);
     setNewMilestone(false);
@@ -281,6 +285,7 @@ const LessonView: React.FC = () => {
     const position = () => {
       const el = explicit || (resumeQuiz ? document.getElementById('quiz') : validPlace);
       positioning.current = false;
+      setVisibleLocation(el?.id ?? null);
       if (!el) {
         window.scrollTo({ top: 0, behavior: 'instant' });
         return;
@@ -354,12 +359,16 @@ const LessonView: React.FC = () => {
           line
         );
         const node = index >= 0 ? nodes[index] : null;
+        const quizTop = quiz?.getBoundingClientRect().top ?? Infinity;
+        // Keep the last section current until the assessment reaches the
+        // reading line, even if the invitation already shares the screen.
+        setVisibleLocation(quizTop <= line ? 'quiz' : node?.id ?? null);
         if (!node?.id || recordedSectionId === node.id) return;
         // A jump to the quiz can sweep the last heading past the reading line.
         // Only allow a shared viewport while the last heading itself is in view.
         if (
           quiz &&
-          quiz.getBoundingClientRect().top < window.innerHeight &&
+          quizTop < window.innerHeight &&
           (quiz.contains(document.activeElement) ||
             index !== nodes.length - 1 ||
             node.getBoundingClientRect().top < barBottom)
@@ -795,7 +804,7 @@ const LessonView: React.FC = () => {
 
         <ReaderNavigation
           items={outlineItems}
-          current={readingSection}
+          current={visibleLocation}
           level={LEVEL_TITLES[lessonLevel] ?? 'Nivel'}
           moduleTitle={
             summary.level(lessonLevel).modules.find((m) => m.lessons.some((l) => l.id === id))
@@ -1083,7 +1092,7 @@ const LessonView: React.FC = () => {
           <aside className="reader-side">
             <div className="reader-map">
               <h2>En esta lección</h2>
-              <ReaderOutline items={outlineItems} current={readingSection} />
+              <ReaderOutline items={outlineItems} current={visibleLocation} />
             </div>
             {isCompleted && getQuizScore(id) !== null && (
               <p>Último quiz: {getQuizScore(id)} aciertos</p>
