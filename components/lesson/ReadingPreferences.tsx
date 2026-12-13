@@ -4,6 +4,8 @@ import {
   choices,
   defaults,
   readPreferences,
+  loadEditorialFamily,
+  editorialReady,
   savePreferences,
   type ReadingPreferences as Settings,
 } from '../../utils/readingPreferences';
@@ -62,11 +64,8 @@ export default function ReadingPreferences({
     // passage if the reader has moved since making the selection.
     async function load() {
       try {
-        const faces = await Promise.all(
-          ['', 'italic '].map((style) => document.fonts.load(style + '400 18px "Source Serif 4"'))
-        );
+        if (!editorialReady) await loadEditorialFamily();
         if (!active) return;
-        if (faces.some((f) => !f.length)) throw new Error('missing font');
         passage.current?.remember();
         root.dataset.serif = 'true';
         passage.current?.reflow();

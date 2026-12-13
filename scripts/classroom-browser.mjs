@@ -124,6 +124,12 @@ await build({
 if (fonts)
   for (const name of ['inter.woff2', 'outfit.woff2'])
     fs.copyFileSync(path.join(fonts, name), path.join(dist, name));
+if (process.argv.includes('--preview-reader')) {
+  const { serveReader } = await import('./reader-preview.mjs');
+  const server = serveReader(dist);
+  await new Promise((resolve) => server.once('close', resolve));
+  process.exit(0);
+}
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
   if (reader) {

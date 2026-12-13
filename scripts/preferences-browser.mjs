@@ -55,6 +55,7 @@ export default async function ({ chromium, dist, setup, geometry, output }) {
           .map((f) => f.family.replaceAll('"', ''));
         return [
           css('html').fontSize,
+          css('body').fontSize,
           s.fontFamily.split(',')[0].replaceAll('"', ''),
           s.fontSize,
           Number.parseFloat(s.lineHeight),
@@ -73,6 +74,7 @@ export default async function ({ chromium, dist, setup, geometry, output }) {
         state,
         [
           size === 54 ? '32px' : '16px',
+          size === 54 ? '32px' : '16px',
           serif ? 'Source Serif 4' : 'Inter',
           size + 'px',
           Number((size * line).toFixed(4)),
@@ -84,7 +86,7 @@ export default async function ({ chromium, dist, setup, geometry, output }) {
           panel,
           true,
           true,
-          serif,
+          serif || name === 'reset',
         ],
         name + JSON.stringify(state)
       );
@@ -135,91 +137,103 @@ export default async function ({ chromium, dist, setup, geometry, output }) {
     if (process.argv.includes('--feedback')) return;
     await Promise.all(
       [390, 1440].map(async (width) => {
-        {
-          const { p, go, ready, pause, open, set, close, shot, align, layout } = await page(width);
-          await go('1');
-          {
-            await shot('night');
-            assert.deepEqual(
-              await p.evaluate(() => [
-                document.querySelector('.reader-bar').offsetHeight,
-                document.querySelector('.reader-copy').offsetWidth,
-              ]),
-              [53, width === 390 ? 351 : 642]
-            );
-            await open();
-            await shot('sheet', 0, false, 18, 1.7, true);
-            await set('tone', 1);
-            await close();
-            await shot('day', 1);
-            await open();
-            await shot('daypanel', 1, false, 18, 1.7, true);
-            await close();
-            await open();
-            await set('tone', 2);
-            await close();
-            await shot('paper', 2);
-            await open();
-            await set('face', 1);
-            await shot('preview', 2, true, 18, 1.7, true);
-            await close();
-            await shot('serif', 2, true);
-            await align('.reader-plate');
-            await shot('plate', 2, true);
-            await align('figure:has(#ig-monto)');
-            await shot('calculator', 2, true);
-            await align('.prose figure:has-text("Antes de 1971")');
-            await shot('table', 2, true);
-            await align('#seccion-7');
-            await shot('opposition', 2, true);
-            await align('#quiz', 300);
-            await shot('invite', 2, true);
-            await p.reload();
-            await ready();
-            await layout('restore');
-            await go('2?n=1');
-            await align('.prose figure:has-text("Guarda (10%)")');
-            await shot('diagram', 2, true);
-            await p.locator('.prose [role=radio]').first().press('Space');
-            await align('.prose [role=radio]', 210);
-            await shot('checkpoint', 2, true);
-            await open();
-            await set('tone', 1);
-            await close();
-            assert(await p.locator('.prose [aria-checked=true]').count());
-            await go('5?n=4');
-            await align('dl', 170);
-            await shot('glossary', 1, true);
-            await go('1#quiz');
-            await p.getByText('La doble coincidencia de deseos', { exact: true }).last().click();
-            await p.getByText('Siguiente', { exact: true }).last().click();
-            await pause(400);
-            await open();
-            await set('size', 3);
-            await close();
-            await p.reload();
-            await ready();
-            await pause(400);
-            assert((await p.innerText('body')).includes('Pregunta 2 de 9'));
-            await shot('draft', 1, true, 27);
-            await go('1#seccion-2');
-            await p.getByLabel('Activar modo enfoque').click();
-            await open();
-            await p.click('#type-reset');
-            await p.click('#type-reset');
-            await close();
-            assert(await p.getByLabel('Salir del modo enfoque').isVisible());
-            await shot('reset');
-            await p.getByLabel('Salir del modo enfoque').click();
-          }
-          await p.close();
-        }
+        const { p, go, ready, pause, open, set, close, shot, align, layout } = await page(width);
+        await go('1');
+        await shot('night');
+        assert.deepEqual(
+          await p.evaluate(() => [
+            document.querySelector('.reader-bar').offsetHeight,
+            document.querySelector('.reader-copy').offsetWidth,
+          ]),
+          [53, width === 390 ? 351 : 642]
+        );
+        await open();
+        await shot('sheet', 0, false, 18, 1.7, true);
+        await set('tone', 1);
+        await close();
+        await shot('day', 1);
+        await open();
+        await shot('daypanel', 1, false, 18, 1.7, true);
+        await close();
+        await open();
+        await set('tone', 2);
+        await close();
+        await shot('paper', 2);
+        await open();
+        await set('face', 1);
+        await shot('preview', 2, true, 18, 1.7, true);
+        assert.deepEqual(
+          await p.evaluate(() =>
+            [...document.querySelectorAll('#set-tone i')].map(
+              (e) => getComputedStyle(e).backgroundColor
+            )
+          ),
+          ['rgb(8, 15, 29)', 'rgb(245, 248, 252)', 'rgb(247, 238, 220)']
+        );
+        await close();
+        await shot('serif', 2, true);
+        await align('.reader-plate');
+        await shot('plate', 2, true);
+        await align('figure:has(#ig-monto)');
+        await shot('calculator', 2, true);
+        await align('.prose figure:has-text("Antes de 1971")');
+        await shot('table', 2, true);
+        await align('#seccion-7');
+        await shot('opposition', 2, true);
+        await align('#quiz', 300);
+        await shot('invite', 2, true);
+        await p.reload();
+        await ready();
+        await layout('restore');
+        await go('2?n=1');
+        await align('.prose figure:has-text("Guarda (10%)")');
+        await shot('diagram', 2, true);
+        await p.locator('.prose [role=radio]').first().press('Space');
+        await align('.prose [role=radio]', 210);
+        await shot('checkpoint', 2, true);
+        await open();
+        await set('tone', 1);
+        await close();
+        assert(await p.locator('.prose [aria-checked=true]').count());
+        await go('5?n=4');
+        await align('dl', 170);
+        await shot('glossary', 1, true);
+        await go('1#quiz');
+        await p.getByText('La doble coincidencia de deseos', { exact: true }).last().click();
+        await p.getByText('Siguiente', { exact: true }).last().click();
+        await pause(400);
+        await open();
+        await set('size', 3);
+        await close();
+        await p.reload();
+        await ready();
+        await pause(400);
+        assert((await p.innerText('body')).includes('Pregunta 2 de 9'));
+        await shot('draft', 1, true, 27);
+        await go('1#seccion-2');
+        await p.getByLabel('Activar modo enfoque').click();
+        await shot('focus', 1, true, 27);
+        await open();
+        await p.click('#type-reset');
+        await p.click('#type-reset');
+        await close();
+        assert(await p.getByLabel('Salir del modo enfoque').isVisible());
+        await shot('reset');
+        assert.equal(await p.evaluate(() => localStorage.hc_focus_mode), '1');
+        await p.getByLabel('Salir del modo enfoque').click();
+        await p.close();
       })
     );
     for (const width of [320, 390, 1440]) {
       const { p, go, open, set, close, shot, layout } = await page(width);
       await go('1');
       await shot('base');
+      assert.equal(
+        await p.evaluate(
+          () => getComputedStyle(document.querySelector('#reader-location')).display === 'none'
+        ),
+        false
+      );
       await open();
       await layout('controls');
       if (width === 320) await shot('narrow', 0, false, 18, 1.7, true);
@@ -362,10 +376,26 @@ export default async function ({ chromium, dist, setup, geometry, output }) {
         if (id === 1) {
           await open();
           await layout(kind + 'Panel');
+          if (kind === 'large') await shot('largepanel', 2, true, 54, 2, true);
           if (kind === 'zoom' || kind === 'landscape') await shot(kind, 2, true, 27, 2, true);
           await p.keyboard.press('Tab');
           await p.keyboard.press('ArrowLeft');
           assert(await p.isChecked('#set-tone label:nth-child(2) input'));
+          for (let step = 0; step < 4; step++) {
+            await p.keyboard.press('Tab');
+            await pause(70);
+            const visible = await p.evaluate(() => {
+              const panel = document.querySelector('.type-panel').getBoundingClientRect();
+              const focus = document.activeElement;
+              const r = (focus.closest('label') ?? focus).getBoundingClientRect();
+              const header = document.querySelector('.type-panel header');
+              return (
+                r.top >= Math.max(panel.top, header.getBoundingClientRect().bottom) - 1 &&
+                r.bottom <= panel.bottom + 1
+              );
+            });
+            assert(visible, kind + ' focus ' + step);
+          }
           await set('tone', 2);
           await close();
           await p.locator('#ig-monto').press('End');

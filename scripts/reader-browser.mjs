@@ -143,6 +143,9 @@ async function interactions(p, go, ready, width) {
 }
 
 export async function reviewReader({ b, dist, chromium, output }) {
+  if (process.argv.includes('--smoke')) return (await import('./reader-smoke.mjs')).smoke(b, dist);
+  if (process.argv.includes('--intent'))
+    return (await import('./reader-intent.mjs')).intent(b, dist, setup);
   if (process.argv.includes('--preferences'))
     return (await import('./preferences-browser.mjs')).default({
       chromium,
@@ -167,6 +170,36 @@ export async function reviewReader({ b, dist, chromium, output }) {
     );
   }
   const { ids, paid } = await corpus();
+  if (process.argv.includes('--themes')) {
+    // Paid responses stay in memory. Return only lesson IDs and geometry failures.
+    await Promise.all(
+      [
+        ['day', 'inter', 100, 'normal', 390],
+        ['paper', 'serif', 150, 'wide', 320],
+        ['night', 'serif', 150, 'wide', 1440],
+      ].map(async ([tone, face, size, rhythm, width]) => {
+        const p = await b.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+        const { go } = await setup(p, dist, paid);
+        await p.addInitScript(
+          (value) => localStorage.setItem('hc_reading_preferences', JSON.stringify(value)),
+          { version: 1, tone, face, size, rhythm }
+        );
+        const failed = [];
+        for (const id of ids) {
+          await go(id + '?expert&n=45');
+          await p.waitForSelector(
+            'main[data-tone=' + tone + ']' + (face === 'serif' ? '[data-serif]' : '')
+          );
+          const { issues } = await p.evaluate(geometry);
+          if (issues.length) failed.push([id, issues]);
+        }
+        console.log('Theme', tone, width, ids.length, JSON.stringify(failed));
+        assert.equal(failed.length, 0);
+        await p.close();
+      })
+    );
+    return;
+  }
   if (process.argv.includes('--zoom')) return zoom(chromium, output, dist, paid, ids);
   if (process.argv.includes('--scan')) return scan(b, dist, paid, ids);
   await Promise.all(

@@ -1,5 +1,6 @@
 import ReaderNavigation, { ReaderOutline } from './lesson/ReaderNavigation';
 import './lesson/reader.css';
+import { loadEditorialFamily, readPreferences } from '../utils/readingPreferences';
 import type { PassageController } from './lesson/passage';
 import { readDraft, quizKey, meaningful } from '../utils/quizDraft';
 import { trackLessonStart } from '../utils/analytics';
@@ -147,6 +148,12 @@ const LessonView: React.FC = () => {
       return next;
     });
   };
+
+  useEffect(() => {
+    // Start only for returning serif readers. The panel owns error feedback
+    // and passage restoration once the article is available.
+    if (readPreferences().face === 'serif') void loadEditorialFamily().catch(() => {});
+  }, []);
 
   // Load lesson data. Free lessons resolve from the bundle instantly; paid
   // lessons are fetched from the gated Edge Function (async). The cancelled

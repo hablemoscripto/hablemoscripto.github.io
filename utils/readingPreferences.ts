@@ -49,3 +49,15 @@ export function savePreferences(value: ReadingPreferences, reset: boolean) {
     return false;
   }
 }
+
+// Load the full Latin pair together. A saved choice can start loading in
+// parallel with lesson data. Native FontFaceSet coalesces identical loads.
+export let editorialReady = false;
+export async function loadEditorialFamily() {
+  if (editorialReady) return;
+  const faces = await Promise.all(
+    ['', 'italic '].map((style) => document.fonts.load(style + '400 18px "Source Serif 4"'))
+  );
+  if (faces.some((f) => !f.length)) throw new Error('Missing editorial font');
+  editorialReady = true;
+}

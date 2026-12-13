@@ -183,7 +183,18 @@ async function verifyReader(p, go, geometry, width) {
   await p.locator('dialog a[href="#seccion-4"]').press('Enter');
   await p.waitForFunction(() => document.activeElement.id === 'seccion-4');
   await p.goBack();
-  await p.waitForFunction(() => document.activeElement.id === 'seccion-2');
+  // Native fragment focus precedes the reader's positioning effect on Back.
+  // Require the destination AND its saved bookmark before the next scroll.
+  await p.waitForFunction(() => {
+    const target = document.getElementById('seccion-2');
+    return (
+      document.activeElement === target &&
+      Math.abs(
+        target.getBoundingClientRect().top - parseFloat(getComputedStyle(target).scrollMarginTop)
+      ) < 2 &&
+      JSON.parse(localStorage.getItem('hc_lesson_place:sample'))?.sectionId === target.id
+    );
+  });
   await p.locator('#seccion-8').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   await p.waitForTimeout(300);
   assert.equal(
