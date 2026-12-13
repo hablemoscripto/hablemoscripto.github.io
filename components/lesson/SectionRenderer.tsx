@@ -128,14 +128,14 @@ export default function SectionRenderer({
   const hasInfographic = !!infographicNode;
   const headingId = sectionHeadingId(index);
   return (
-    <div>
+    <div data-reader-section={headingId}>
       <div className="reader-section">
         {section.title && section.type !== 'takeaways' && section.type !== 'counterpoint' && (
           <h2 id={headingId} className="text-2xl font-bold text-white mb-4 scroll-mt-28">
             {section.title}
           </h2>
         )}
-        {section.asOf && <p className="-mt-2 mb-4 text-xs text-navy-400">Datos a {section.asOf}</p>}
+        {section.asOf && <p className="reader-date -mt-2 mb-4 text-xs text-navy-400">Datos a {section.asOf}</p>}
         {/* Intro Content */}
         {section.type === 'intro' && section.content && (
           <div className="reader-copy leading-relaxed">
@@ -162,7 +162,7 @@ export default function SectionRenderer({
 
         {/* Section Image */}
         {section.image && (
-          <div className="my-6 not-prose">
+          <div className="reader-inset my-6 not-prose">
             <button
               type="button"
               aria-label={`Ampliar imagen: ${section.imageAlt || section.title || 'infografía'}`}
@@ -243,11 +243,11 @@ export default function SectionRenderer({
 
         {/* Code-native infographic — occupies this section's visual slot,
                     replacing the default comparison / features / highlight render. */}
-        {infographicNode && <div className="my-6 not-prose">{infographicNode}</div>}
+        {infographicNode && <div className="reader-inset my-6 not-prose">{infographicNode}</div>}
 
         {/* Features Grid */}
         {!hasInfographic && section.features && section.features.length > 0 && (
-          <div className="reader-features grid grid-cols-1 gap-4 my-6 not-prose">
+          <div className="reader-inset reader-features grid grid-cols-1 gap-4 my-6 not-prose">
             {section.features.map(
               (feature: { icon?: unknown; title?: string; text?: string }, i: number) => {
                 // Paid lessons (DB-served) store icon as a string name resolved via
@@ -293,7 +293,7 @@ export default function SectionRenderer({
 
         {/* Comparison Section */}
         {section.type === 'comparison' && !hasInfographic && (
-          <div className="relative grid md:grid-cols-2 gap-4 my-6 not-prose">
+          <div className="reader-inset relative grid md:grid-cols-2 gap-4 my-6 not-prose">
             {/* VS Badge */}
             <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
               <div className="bg-navy-800 border-2 border-navy-600 rounded-full w-12 h-12 flex items-center justify-center shadow-lg">
@@ -351,7 +351,7 @@ export default function SectionRenderer({
 
         {/* Glossary Callout — defines terms at first occurrence */}
         {section.type === 'glossary' && section.terms && section.terms.length > 0 && (
-          <div className="my-6 bg-navy-900/60 border border-brand-500/20 rounded-xl p-5 not-prose">
+          <div className="reader-glossary my-6 bg-navy-900/60 border border-brand-500/20 rounded-xl p-5 not-prose">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-8 h-8 rounded-lg bg-brand-500/15 flex items-center justify-center shrink-0">
                 <HelpCircle size={18} className="text-brand-400" />
@@ -381,7 +381,7 @@ export default function SectionRenderer({
 
         {/* Takeaways Section */}
         {section.type === 'takeaways' && (
-          <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-6 my-8 not-prose">
+          <div className="reader-inset bg-brand-500/10 border border-brand-500/20 rounded-xl p-6 my-8 not-prose">
             <h2
               id={headingId}
               className="flex items-center gap-2 text-xl font-bold text-brand-400 mb-4 scroll-mt-28"
@@ -416,7 +416,7 @@ export default function SectionRenderer({
 
       {/* Checkpoint Quiz after this section */}
       {checkpoint && (
-        <div className="not-prose">
+        <div className="reader-inset not-prose">
           <CheckpointQuiz
             owner={owner}
             lessonId={lessonId}

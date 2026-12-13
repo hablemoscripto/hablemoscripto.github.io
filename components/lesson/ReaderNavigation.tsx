@@ -24,7 +24,11 @@ export function ReaderOutline({ items, current }: Contents) {
   );
 }
 
+import ReadingPreferences from './ReadingPreferences';
+import type { PassageController } from './passage';
+
 type Props = Contents & {
+  passage: React.RefObject<PassageController | null>;
   level: string;
   moduleTitle?: string;
   description?: string;
@@ -36,6 +40,7 @@ export default function ReaderNavigation({
   items,
   current,
   level,
+  passage,
   moduleTitle,
   description,
   focus,
@@ -69,6 +74,7 @@ export default function ReaderNavigation({
             </span>
           )}
         </button>
+        <ReadingPreferences passage={passage} />
         <button
           onClick={toggle}
           aria-pressed={focus}

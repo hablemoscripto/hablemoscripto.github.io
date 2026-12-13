@@ -26,8 +26,15 @@ export default defineConfig(() => {
             // on install is wasteful for the LATAM mobile audience. og-cover is for
             // social scrapers only and is deliberately not precached.
             globPatterns: ['**/*.{js,css,html,woff2,svg}'],
+            // Optional reader typeface. Cache only after the first explicit selection.
+            globIgnores: ['**/source-serif-4-*.woff2'],
             maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
             runtimeCaching: [
+              {
+                urlPattern: /\/fonts\/source-serif-4-.*\.woff2$/,
+                handler: 'CacheFirst',
+                options: { cacheName: 'reader-fonts-v1', cacheableResponse: { statuses: [200] } },
+              },
               {
                 urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
                 handler: 'CacheFirst',

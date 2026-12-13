@@ -1,5 +1,6 @@
 import ReaderNavigation, { ReaderOutline } from './lesson/ReaderNavigation';
 import './lesson/reader.css';
+import type { PassageController } from './lesson/passage';
 import { readDraft, quizKey, meaningful } from '../utils/quizDraft';
 import { trackLessonStart } from '../utils/analytics';
 import React, { useState, useEffect, useRef } from 'react';
@@ -100,6 +101,10 @@ const LessonView: React.FC = () => {
   const [readingSection, setReadingSection] = useState<string | null>(null);
   const quizStorageKey = quizKey(user?.id, id);
   const { hash } = useLocation();
+  const passage = useRef<PassageController | null>(null);
+  React.useLayoutEffect(() => {
+    passage.current?.cancel();
+  }, [id, hash, user?.id]);
   const [showQuiz, setShowQuiz] = useState(false);
   const [quizPassed, setQuizPassed] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
@@ -363,7 +368,7 @@ const LessonView: React.FC = () => {
         // Keep the last section current until the assessment reaches the
         // reading line, even if the invitation already shares the screen.
         setVisibleLocation(quizTop <= line ? 'quiz' : node?.id ?? null);
-        if (!node?.id || recordedSectionId === node.id) return;
+        if (passage.current?.protectsBookmark() || !node?.id || recordedSectionId === node.id) return;
         // A jump to the quiz can sweep the last heading past the reading line.
         // Only allow a shared viewport while the last heading itself is in view.
         if (
@@ -803,6 +808,7 @@ const LessonView: React.FC = () => {
         </div>
 
         <ReaderNavigation
+          passage={passage}
           items={outlineItems}
           current={visibleLocation}
           level={LEVEL_TITLES[lessonLevel] ?? 'Nivel'}
@@ -870,7 +876,7 @@ const LessonView: React.FC = () => {
             </div>
 
             {lesson.referrals && lesson.referrals.length > 0 && (
-              <div className="grid gap-4 my-8">
+              <div className="reader-inset grid gap-4 my-8">
                 <p className="text-sm text-navy-400">{REFERRAL_DISCLOSURE}</p>
                 {lesson.referrals.map((ref, idx) => (
                   <div
@@ -1010,7 +1016,7 @@ const LessonView: React.FC = () => {
             </div>
 
             {/* Bottom Lesson Navigation */}
-            <div className="mt-8 pt-6 border-t border-white/10">
+            <div className="reader-destinations mt-8 pt-6 border-t border-white/10">
               {elective && (
                 <button
                   className="text-amber-300 underline min-h-11 mb-4"
