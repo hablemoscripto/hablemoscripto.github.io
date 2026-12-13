@@ -97,8 +97,7 @@ const LessonView: React.FC = () => {
   const [lessonError, setLessonError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
-  // `setActiveSection` is used to reset scroll-spy state on lesson change.
-  const [, setActiveSection] = useState(0);
+  const [readingSection, setReadingSection] = useState<string | null>(null);
   const quizStorageKey = quizKey(user?.id, id);
   const { hash } = useLocation();
   const [showQuiz, setShowQuiz] = useState(false);
@@ -107,7 +106,7 @@ const LessonView: React.FC = () => {
   const [showCert, setShowCert] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [showProgress, setShowProgress] = useState(false);
-  const recordedSectionId = useRef<string | null>(null);
+  const positioning = useRef(false);
 
   // Custom hooks
   const scrollProgress = useScrollProgress();
@@ -247,7 +246,7 @@ const LessonView: React.FC = () => {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setActiveSection(0);
+    setReadingSection(null);
     setShowQuiz(false);
     setQuizPassed(false);
     setNewMilestone(false);
@@ -273,6 +272,9 @@ const LessonView: React.FC = () => {
     const validPlace = saved && saved.textContent?.trim() === place?.sectionTitle ? saved : null;
     const draft = readDraft(quizStorageKey, lesson.quiz?.questions || []);
     const resumeQuiz = !explicit && (requested === 'quiz' || meaningful(draft));
+    // A quiz can stay mounted while the learner reads. Suspend tracking only
+    // during automatic positioning, including the frame that expands the quiz.
+    positioning.current = true;
     let frame = requestAnimationFrame(() => {
       if (resumeQuiz) {
         setShowQuiz(true);
@@ -281,15 +283,26 @@ const LessonView: React.FC = () => {
     });
     const position = () => {
       const el = explicit || (resumeQuiz ? document.getElementById('quiz') : validPlace);
+      positioning.current = false;
       if (!el) {
-        window.scrollTo(0, 0);
+        window.scrollTo({ top: 0, behavior: 'instant' });
         return;
+      }
+      if (el === explicit || el === validPlace) {
+        writeLessonPlace(
+          { lessonId: id, sectionId: el.id, sectionTitle: el.textContent?.trim() ?? '' },
+          user?.id
+        );
+        setReadingSection(el.id);
       }
       el.tabIndex = -1;
       el.focus({ preventScroll: true });
       el.scrollIntoView({ block: 'start', behavior: 'instant' });
     };
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      positioning.current = false;
+      cancelAnimationFrame(frame);
+    };
   }, [
     lesson,
     id,
@@ -308,21 +321,24 @@ const LessonView: React.FC = () => {
       !lesson ||
       isLocked ||
       lessonLoading ||
-      showQuiz ||
-      hash === '#quiz' ||
       loading ||
       progressStatus !== 'ready' ||
       entitlementsLoading ||
       lesson.id !== id
     )
       return;
-    recordedSectionId.current = null;
+    let recordedSectionId: string | null = null;
     let frame = 0;
 
     const record = () => {
       frame = 0;
       // Section memory is optional. A measurement failure must not blank the lesson.
       try {
+        if (positioning.current) return;
+        // Focusing the start button or navigating to a question scrolls the
+        // last heading past the reading line without reading that section.
+        const quiz = document.getElementById('quiz');
+        if (quiz && quiz.getBoundingClientRect().top < window.innerHeight) return;
         const nodes = Array.from(document.querySelectorAll<HTMLElement>('h2[id^="seccion-"]'));
         if (nodes.length === 0) return;
         // scrollIntoView leaves the heading below the sticky bars. Use the
@@ -341,8 +357,9 @@ const LessonView: React.FC = () => {
           readingLineFromInsets(bottoms, window.innerHeight)
         );
         const node = index >= 0 ? nodes[index] : null;
-        if (!node?.id || recordedSectionId.current === node.id) return;
-        recordedSectionId.current = node.id;
+        if (!node?.id || recordedSectionId === node.id) return;
+        recordedSectionId = node.id;
+        setReadingSection(node.id);
         writeLessonPlace(
           {
             lessonId: id,
@@ -383,7 +400,6 @@ const LessonView: React.FC = () => {
     id,
     isLocked,
     lessonLoading,
-    showQuiz,
     user?.id,
     hash,
     loading,
@@ -671,6 +687,8 @@ const LessonView: React.FC = () => {
     .filter((item): item is { id: string; title: string } => Boolean(item.title));
   const quizReviewSection = (() => {
     if (!showQuiz) return null;
+    const active = outlineItems.find((item) => item.id === readingSection);
+    if (active) return active;
     const place = readLessonPlace(user?.id);
     if (
       place?.lessonId === id &&
@@ -983,12 +1001,12 @@ const LessonView: React.FC = () => {
                     de tiempo.
                   </p>
                   <button
-                    onClick={() =>
-                      navigate({ hash: '#quiz', search: window.location.search }, { replace: true })
-                    }
+                    onClick={() => navigate({ hash: '#quiz', search: window.location.search })}
                     className="px-8 py-3 bg-brand-500 hover:bg-brand-400 text-navy-900 font-bold rounded-xl transition-all shadow-lg shadow-brand-500/20 hover:scale-105"
                   >
-                    Comenzar Quiz
+                    {meaningful(readDraft(quizStorageKey, lesson.quiz?.questions || []))
+                      ? 'Retomar el quiz'
+                      : 'Comenzar Quiz'}
                   </button>
                 </div>
               ) : (

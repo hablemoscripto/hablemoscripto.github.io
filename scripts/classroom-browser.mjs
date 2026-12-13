@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)(
   process.env.PLAYWRIGHT_CORE || 'playwright-core'
 );
+const reader = process.argv.includes('--reader');
 const curriculum = process.argv.includes('--curriculum');
 const baseline = process.argv.includes('--baseline');
 const root = process.cwd();
@@ -60,6 +61,25 @@ const fixtures = {
     }},from:name=>({select:()=>name==='user_profiles'?{eq:()=>({single:()=>({data:{is_premium:false}})})}:name==='levels'?{order:()=>({data:levels})}:{data:lessons}})}
   `,
 };
+if (reader) {
+  fixtures['contexts/AuthContext.tsx'] = `
+    import {useSyncExternalStore} from 'react'
+    export const AuthProvider=({children})=>children
+    let user={id:'sample',user_metadata:{}}
+    const listeners=new Set()
+    window.switchReader=id=>{user={...user,id};listeners.forEach(f=>f())}
+    const subscribe=f=>{listeners.add(f);return ()=>listeners.delete(f)}
+    export const useAuth=()=>({user:useSyncExternalStore(subscribe,()=>user),loading:false})
+  `;
+  fixtures['lib/supabase.ts'] = fixtures['lib/supabase.ts'].replace(
+    'const l=levels.flatMap',
+    'if(!location.search.includes("synthetic"))return {data:{content:await (await fetch("/local/"+lessonId)).json()}}; const l=levels.flatMap'
+  );
+  fixtures['contexts/ProgressContext.tsx'] = fixtures['contexts/ProgressContext.tsx'].replace(
+    'if(fail)',
+    "if(query.has('pending')&&!sessionStorage.pending){sessionStorage.pending='yes';await new Promise(()=>{})}if(fail)"
+  );
+}
 const fonts = process.env.CLASSROOM_FONTS;
 await build({
   root,
@@ -106,7 +126,10 @@ if (fonts)
     fs.copyFileSync(path.join(fonts, name), path.join(dist, name));
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
-  await Promise.all(
+  if (reader) {
+    const { reviewReader } = await import('./reader-browser.mjs');
+    await reviewReader({ b, chromium, dist, output });
+  } else await Promise.all(
     [390, 1440, 320, 768].map(async (width) => {
       const p = await b.newPage({
         hasTouch: width < 1000,
