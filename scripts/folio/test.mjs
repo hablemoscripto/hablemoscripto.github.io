@@ -135,7 +135,7 @@ export default async function test({ dist, chromium, setup, corpus, geometry, in
         for (const size of [100, 200]) {
           await p.evaluate(async (size) => {
             document.documentElement.style.fontSize = size + '%';
-            document.body.offsetWidth;
+            void document.body.offsetWidth;
             await document.fonts.ready;
           }, size);
           const issues = (await p.evaluate(geometry)).issues;

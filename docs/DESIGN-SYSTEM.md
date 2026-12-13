@@ -117,3 +117,21 @@ Use the [shared summary](../utils/courseUtils.ts) for confirmed numbers. A missi
 [LevelPlate](../components/education/LevelPlate.tsx) shares the sun, orbit, radiating ticks, stars, engraved waves and wheat of [LessonPlate](../components/education/LessonPlate.tsx). React scopes each engraving's paint references. The market's token repeats the grain engraved on it. The ledger returns in the investigation scene, now read against a separate proposal. The third scene uses independent beacons with matching signals. The learner question and outcome carry the meaning in HTML. These are analogies, with no data values, historical dating or consensus threshold implied. Keep recognition seals separate.
 
 Review the [rendered series](PHASE-2-REVIEW.md#the-three-plates) together at display size and 110px before adding chapters. Compare silhouette, highlight placement, density of lines and negative space. Look for accidental implications of profit, centralized authority or guaranteed outcomes.
+
+## Editorial reader · Phase 3B
+
+[D20](DESIGN-DECISIONS.md#d20--phase-3b-direction--13-december-2026) records the approved direction. These scoped [reader rules](../components/lesson/reader.css) supersede the proposed scale for lesson pages. [Visual review](PHASE-3B-REVIEW.md) is pending.
+
+| Element | Production candidate |
+|---|---|
+| Canvas | #080f1d, ink #e1e7ee, supporting #b4c2d6, accent #ffba55. Approximate solid-color contrast against the canvas is 15.4, 10.6 and 11.3 to one respectively. Check interactive states independently. |
+| Opening | One wrapping h1 in Outfit 700, 32–46.4px at standard text size, 28.8px on short screens. Route, ordinal and grouped time precede it. Level in navigation, module and authored introduction in the index. |
+| Narrative | Inter 400, 1.125rem at 1.7, paragraph separation 1.05em, emphasis 650 with available fallback. Left aligned, ragged right. Preserve authored punctuation and accents. At 642px the measured median full line in Lesson 1 is 72 characters. |
+| Sections | Outfit 650, 1.43–1.78rem, leading 1.23. Keep heading IDs, text and order stable. Put contextual help after the explanation. No button between a heading and the concrete example. |
+| Figures | Up to 750px in the article. Use the intrinsic container width for nested stacking. Keep text labels, units and calculation assumptions visible. Use tabular numbers and group digits. Prefer stacking the value below the label to compressing the type. |
+| Navigation | Desktop outline from 1100px. One sticky local bar, 53px at default size or 45px on short screens. Index dialog with real fragment destinations, current location and quiz action. Focus centers the same-width article and mutes secondary marks. Keep the exit, index, help, commercial disclosures, educational disclaimer and resources reachable. |
+| Closure | Separate the educational disclaimer, assessment invitation, existing result controls and next destinations with spacing. A confirmed pass and the page position have independent displays. |
+
+**Otra mirada.** Use only the authored counterpoint type. Keep the label, scales icon, cool double rules and original h2. Use the main narrative face, measure, contrast, emphasis, lists and paragraph rhythm. No alert styling or automatic inference from vocabulary. Use a cited quotation only for attributable words. Preserve the definition list and distinguish the term, definition and relevance. See [component guidance](EDUCATIONAL-PHILOSOPHY.md#reader-components--phase-3b).
+
+Preserve small-screen gutters of at least 16px. Use meaningful HTML text for relationships in engraved scenes. Keep monetary quantities out of artwork. A future preference should preserve the visible passage across reflow, support reset and avoid fetching an alternate face before selection. Validate enlarged type and native zoom separately.

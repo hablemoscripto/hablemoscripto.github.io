@@ -98,3 +98,9 @@ The [matched browser comparison](PHASE-1-REVIEW.md) supersedes the A1–A4 basel
 ### Phase 2 implementation verification · Local review
 
 [Rendered review and limits](PHASE-2-REVIEW.md) cover A5 and the curriculum and search portions of A7. The level view and search now handle the A2 cold-failure case. Preserve the previous evidence above as a baseline. Reader density, focus mode and reader tutor placement remain Phase 3 topics. A6 and A8 remain assessment and editorial work. The [Phase 1 migration limits](REDESIGN-ROADMAP.md#phase-1-release-and-migration) still apply.
+
+### A7 · Reader follow-up · Phase 3B
+
+[Matched review](PHASE-3B-REVIEW.md) at 5bf1021 and the local direction approved in D20. The opening paragraph moved from y614 to y319 on a 390px phone. At 1440px the intro measure changed from 775 to 642px. Moving the module into the index and placing help after the explanation reduced entry cost. The larger counterpoint and new teaching figure increased total scroll. Verify whether people find the module, help and objection unaided.
+
+An early focus toggle displaced the passage by 76px when the browser tried to honor a scroll margin on a sticky button. The final toggle stayed within two pixels in the tested views. A broad bookmark exception also recorded the last heading on a direct quiz jump. The narrower implementation checks that the final heading is still visible at the reading line. The earlier A6 and A8 assessment findings and long-paragraph return limitations remain open.

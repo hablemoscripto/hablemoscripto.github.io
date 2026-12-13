@@ -30,3 +30,11 @@ Current [quiz](../components/education/Quiz.tsx) behavior counts correct items a
 The [review service](../services/dailyReviewService.ts) samples eligible questions after three completed lessons, weighs elapsed time and misses, and avoids recently seen items where possible. The [daily cap](../services/reviewConstants.ts) is three. Keep review optional. Local history and cached paid questions can produce different pools on different devices. Check this before describing review as fully synchronized.
 
 For research and practical limits see [strategy](CLASSROOM-STRATEGY.md). A certificate records completion of the required path. A delayed explanation provides a separate signal of understanding.
+
+## Reader components · Phase 3B
+
+- Continue the dashboard question with the actual opening example. In Lesson 1 the fish and wheat plate follows the story. Its caption identifies the offer, the need and what the other person wants. The exchange remains understandable without the artwork.
+- Use “Otra mirada” only for explicitly authored counterpoints. Preserve the full argument, its attribution and the response. Give it the same reading scale and attention as the surrounding explanation. Educational review owns future mappings.
+- An authored highlight gets a narrow rule. A definition names its term and relevance. A comparison keeps like units together. A risk should state what can go wrong. Do not treat green or red as sufficient evidence of a better choice.
+- For formulas, preserve a readable expression with variable names, units, assumptions and a verbal equivalent. Use captioned tables with associated headers for future tabular data. Existing illustrations remain in their existing renderer. A static example, an optional checkpoint and a scored assessment have distinct meanings.
+- The close preserves the disclaimer and the original quiz invitation. Test voluntary recall, varying a single input and asking about the limits of a model in 3C. No additional action is required for completion.

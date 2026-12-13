@@ -79,12 +79,22 @@ Product, engineering and privacy review required before implementation. Legitima
 |---|---|---|---|---|---|
 | Account and revision isolation, independent reading and quiz return across interruptions | High | High | High | Medium | 3A.1 complete |
 | Reflow, unobstructed reading and reliable focus return across the catalog | High | High | Medium | Medium | 3A.1 complete |
-| Continuous article, compact opening, outline and reversible focus prototypes, compare time to first example and place finding | High | High | Medium | Medium | 3B architecture |
-| Compare existing Inter with a serif body alternative, measure, leading and heading scale using long Spanish passages | Medium | High | Low | Low | 3B typography |
-| Implement approved reader and evaluate adjustable text size, spacing, width, light, warm paper and dark themes against contrast, zoom and preference reset | Medium | High | High | High | 3B.1 preferences |
+| Continuous article, compact opening, outline and reversible focus prototypes, compare time to first example and place finding | High | High | Medium | Medium | 3B local review |
+| Compare existing Inter with a serif body alternative, measure, leading and heading scale using long Spanish passages | Medium | High | Low | Low | 3B Inter selected |
+| Evaluate adjustable text size, spacing, width, light, warm paper and dark themes against contrast, zoom and preference reset | Medium | High | High | High | 3B.1 preferences |
 | Educational components, engravings and interactive explanations, demonstrate unaided transfer | High | Medium | High | High | 3C |
 | Contextual assistance, glossary and AI tutor, preserve a path without AI | High | High | High | High | 3D |
 | Personal notes, highlights and review tools, demonstrate voluntary reuse and define deletion and ownership first | Uncertain | Medium | High | High | 3E conditional |
 | Integrated evaluation, accessibility and performance across devices, assistive technology and slow connections | High | High | High | Medium | 3F |
 
 The founder approved the reliability corrections on 13 December 2026. The annotated checkpoints are `classroom-before-phase-3a1` (3b325c9) and `classroom-after-phase-3a1` (f883b29). Typography, themes and preferences are candidates for evaluation. Keep commercial, content, progression and grading decisions separate. Retain the Phase 3 handoff risks until verified.
+
+### Phase 3B handoff · Local only
+
+[Exploration](PHASE-3B-EXPLORATION.md) selected A and B’s open objections. [Production candidate](PHASE-3B-REVIEW.md) is awaiting founder review. The local annotated checkpoint classroom-before-phase-3b is 12a7d28, based on 5bf1021 with exploration materials only. No after tag or release.
+
+- **3B.1** · Optional preferences and reset, including evaluation of Source Serif 4. Keep Inter as the default.
+- **3C** · Test a voluntary prediction, explanation and transfer task. Review amounts read aloud, diagram labels, feedback and the opportunity for a reflective close.
+- **3D** · Contextual assistance, glossary links and tutor scope. Retain a path without AI.
+- **3E** · Notes and highlights remain conditional on demonstrated reuse and privacy decisions.
+- **3F** · Integrated physical-device, accessibility, slow network and learner evaluation. Retain separate academic record, prerequisite and assessment reviews.

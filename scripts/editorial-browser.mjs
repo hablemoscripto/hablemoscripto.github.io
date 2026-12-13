@@ -82,7 +82,7 @@ export async function review(b, dist, setup, geometry, output) {
       await capture('draft');
       await go('2?n=1');
       await capture('diagram', '.prose figure');
-      await capture('multiplier', '.prose figure:has(ol)');
+      await capture('multiplier', '.prose figure:has-text("Guarda (10%)")');
       await p.locator('.prose [role=radio]').first().press('Space');
       await capture('checkpoint', '.prose [role=radio]', 220);
       await go('5?n=4');
@@ -92,7 +92,7 @@ export async function review(b, dist, setup, geometry, output) {
         const longest = paragraphs.reduce((a, b) =>
           a.innerText.length > b.innerText.length ? a : b
         );
-        longest.scrollIntoView({ behavior: 'instant' });
+        scrollBy({ top: longest.getBoundingClientRect().top - 90, behavior: 'instant' });
       });
       await capture('long');
       await go('1#seccion-0');

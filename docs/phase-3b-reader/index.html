@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lesson reader · Hablemos Cripto</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #080f1d;
+      color: #e1e7ee;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+      margin: 0 auto;
+      padding: clamp(16px, 3.4vw, 48px);
+      max-width: 1800px;
+    }
+    small,
+    figcaption {
+      font-weight: 650;
+      color: #ffba55;
+      letter-spacing: 0.06em;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 52px);
+      line-height: 1.12;
+      margin: 10px 0 16px;
+      letter-spacing: -0.035em;
+    }
+    p {
+      max-width: 64ch;
+      color: #b4c2d6;
+    }
+    a {
+      color: #ffcc83;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      align-items: end;
+      padding-block: 16px 24px;
+      border-bottom: 1px solid #ffffff35;
+    }
+    select,
+    button {
+      background: #111e32;
+      border: 1px solid #657790;
+      border-radius: 8px;
+      color: inherit;
+      font: inherit;
+      padding: 10px;
+      min-height: 46px;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    label {
+      max-width: 100%;
+      color: #b4c2d6;
+    }
+    select {
+      display: block;
+      margin-top: 6px;
+      color: white;
+    }
+    a:focus-visible,
+    select:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #ffba55;
+      outline-offset: 4px;
+    }
+    main {
+      display: flex;
+      gap: clamp(12px, 2vw, 36px);
+      justify-content: center;
+      align-items: start;
+      margin-top: 20px;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+      flex: 1;
+      max-width: var(--width);
+    }
+    img {
+      display: block;
+      width: 100%;
+      border: 1px solid #ffffff24;
+      margin-top: 12px;
+    }
+    @media (max-width: 680px) {
+      main {
+        flex-direction: column;
+        align-items: center;
+      }
+      figure {
+        width: 100%;
+      }
+    }
+  </style>
+  <small>HABLEMOS CRIPTO　 /　 PHASE 3B</small>
+  <h1>The lesson reader</h1>
+  <p>
+    Matched Chromium captures of the free course. Open an image for the original size. On narrow
+    screens the current production view comes first.
+  </p>
+  <nav>
+    <label>Reading moment<select id="scene"></select></label>
+    <label>Viewport<select id="size"></select></label>
+    <button id="next" type="button">Next pair →</button>
+  </nav>
+  <p id="note" aria-live="polite"></p>
+  <main>
+    <figure>
+      <figcaption>Before · 5bf1021</figcaption>
+      <a><img alt="" /></a>
+    </figure>
+    <figure>
+      <figcaption>After · Founder review</figcaption>
+      <a><img alt="" /></a>
+    </figure>
+  </main>
+  <p id="local" hidden>
+    Try the local build with a test identity. No live account or AI service.
+    <a href="/education/lesson/1" target="_blank" rel="noopener">Lesson 1</a> ·
+    <a href="/education/lesson/2?n=1" target="_blank" rel="noopener">Lesson 2</a> ·
+    <a href="/education/lesson/5?n=4" target="_blank" rel="noopener">Lesson 5</a> ·
+    <a href="/education/lesson/7?n=6" target="_blank" rel="noopener">Lesson 7</a>
+  </p>
+  <script>
+    const pairs = {
+      open: [
+        'Opening',
+        'Lesson 1 · The first example starts at y319 on the 390px phone, previously y614.',
+        [390, 1440, 320, 768, 844],
+      ],
+      story: [
+        'Barter illustration',
+        'Lesson 1 · The figure follows the story. Both frames align the same paragraph.',
+      ],
+      outline: [
+        'Section navigation',
+        'Lesson 1 · Existing inline or side index and the new on-demand outline.',
+      ],
+      return: ['Reading return', 'Lesson 1 · Explicit return to the fourth section.'],
+      focus: ['Focus mode', 'Lesson 1 · Same passage with focus enabled.'],
+      calculator: ['Calculator', 'Lesson 1 · The same starting values and controls.'],
+      large: [
+        'Enlarged amount',
+        'Lesson 1 · Maximum initial deposit at 200% root text size.',
+        [320],
+      ],
+      opposition: [
+        'Otra mirada',
+        'Lesson 1 · Same opposing argument at the narrative reading scale.',
+      ],
+      close: [
+        'Assessment invitation',
+        'Lesson 1 · Final passage, disclaimer and existing threshold.',
+      ],
+      draft: ['Quiz return', 'Lesson 1 · Reload with one answer in the current tab.'],
+      completed: ['Completed review', 'Lesson 1 · Returning with a confirmed pass.'],
+      diagram: ['Numerical comparison', 'Lesson 2 · The same quantities at the first figure.'],
+      multiplier: ['Deposit diagram', 'Lesson 2 · Compare grouped values across rounds.'],
+      checkpoint: ['Checkpoint', 'Lesson 2 · First response and its explanation.'],
+      definition: ['Glossary', 'Lesson 5 · Term, definition and relevance.'],
+      long: ['Long passage', 'Lesson 7 · The longest rendered paragraph in the lesson.'],
+    };
+    const scene = document.querySelector('#scene'),
+      size = document.querySelector('#size');
+    for (const [key, [title]] of Object.entries(pairs)) scene.add(new Option(title, key));
+    function show() {
+      const width = Number(size.value);
+      document.querySelector('#note').textContent = pairs[scene.value][1];
+      document.documentElement.style.setProperty('--width', width + 'px');
+      document.querySelectorAll('figure a').forEach((a, i) => {
+        const prefix = i ? 'after' : 'before';
+        a.href = prefix + '/' + scene.value + width + '.jpg';
+        a.firstElementChild.src = a.href;
+        a.firstElementChild.alt = pairs[scene.value][0] + ', ' + prefix + ', ' + width + 'px';
+      });
+    }
+    function sizes() {
+      const old = size.value;
+      size.replaceChildren();
+      for (const w of pairs[scene.value][2] || [390, 1440]) {
+        size.add(
+          new Option(
+            w + ' × ' + (w === 844 ? 390 : w < 500 ? 844 : 900),
+            w,
+            false,
+            String(w) === old
+          )
+        );
+      }
+      show();
+    }
+    scene.onchange = sizes;
+    size.onchange = show;
+    document.querySelector('#next').onclick = () => {
+      scene.selectedIndex = (scene.selectedIndex + 1) % scene.length;
+      sizes();
+    };
+    if (location.origin === 'http://127.0.0.1:4318')
+      document.querySelector('#local').hidden = false;
+    sizes();
+  </script>
+</html>
