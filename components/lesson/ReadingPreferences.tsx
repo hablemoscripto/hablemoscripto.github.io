@@ -21,7 +21,7 @@ const groups = {
 const leading = { normal: 1.7, comfortable: 1.85, wide: 2 };
 
 export default function ReadingPreferences({
-  passage,
+  passage: passageRef,
 }: {
   passage: RefObject<PassageController | null>;
 }) {
@@ -36,12 +36,12 @@ export default function ReadingPreferences({
     const dialog = panel.current!;
     const root = dialog.closest<HTMLElement>('main.reader')!;
     const controller = passageController(root, dialog);
-    passage.current = controller;
+    passageRef.current = controller;
     return () => {
       controller.destroy();
-      passage.current = null;
+      passageRef.current = null;
     };
-  }, [passage]);
+  }, [passageRef]);
 
   useLayoutEffect(() => {
     const root = panel.current!.closest<HTMLElement>('main.reader')!;
@@ -52,9 +52,9 @@ export default function ReadingPreferences({
     root.style.setProperty('--reading-size', (1.125 * settings.size) / 100 + 'rem');
     root.style.setProperty('--leading', String(leading[settings.rhythm]));
     if (settings.face === 'inter') delete root.dataset.serif;
-    if (changed.current) passage.current?.reflow();
+    if (changed.current) passageRef.current?.reflow();
     changed.current = false;
-  }, [settings, passage]);
+  }, [settings, passageRef]);
 
   useLayoutEffect(() => {
     if (settings.face !== 'serif') return;
@@ -66,9 +66,9 @@ export default function ReadingPreferences({
       try {
         if (!editorialReady) await loadEditorialFamily();
         if (!active) return;
-        passage.current?.remember();
+        passageRef.current?.remember();
         root.dataset.serif = 'true';
-        passage.current?.reflow();
+        passageRef.current?.reflow();
       } catch {
         if (active) setFontError(true);
       }
@@ -77,7 +77,7 @@ export default function ReadingPreferences({
     return () => {
       active = false;
     };
-  }, [settings.face, passage]);
+  }, [settings.face, passageRef]);
   function apply(next: Settings, reset = false) {
     changed.current = true;
     if (next.face !== settings.face) setFontError(false);
@@ -92,7 +92,7 @@ export default function ReadingPreferences({
   }
   function open() {
     const dialog = panel.current!;
-    passage.current?.remember();
+    passageRef.current?.remember();
     dialog.style.setProperty(
       '--offset',
       button.current!.closest('nav')!.getBoundingClientRect().bottom + 6 + 'px'
