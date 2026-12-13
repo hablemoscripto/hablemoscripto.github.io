@@ -1,6 +1,9 @@
 import React, { useRef } from 'react';
 import { ChevronLeft, Focus, List, X } from 'lucide-react';
 
+import ReadingPreferences from './ReadingPreferences';
+import type { PassageController } from './passage';
+
 type Destination = { id: string; title: string };
 type Contents = { items: Destination[]; current: string | null };
 
@@ -23,9 +26,6 @@ export function ReaderOutline({ items, current }: Contents) {
     </nav>
   );
 }
-
-import ReadingPreferences from './ReadingPreferences';
-import type { PassageController } from './passage';
 
 type Props = Contents & {
   passage: React.RefObject<PassageController | null>;

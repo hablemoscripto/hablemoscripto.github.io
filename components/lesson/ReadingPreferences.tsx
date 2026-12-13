@@ -116,7 +116,11 @@ export default function ReadingPreferences({
         className="type-panel"
         ref={panel}
         aria-labelledby="type-title"
-        onClose={() => button.current?.focus({ preventScroll: true })}
+        onClose={() => {
+          // A route change can focus a new destination before close dispatches.
+          if (document.activeElement === document.body)
+            button.current?.focus({ preventScroll: true });
+        }}
         onClick={(e) => {
           if (e.target !== e.currentTarget) return;
           const r = e.currentTarget.getBoundingClientRect();

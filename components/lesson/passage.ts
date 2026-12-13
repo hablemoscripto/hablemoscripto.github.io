@@ -103,7 +103,22 @@ export function passageController(root: HTMLElement, dialog: HTMLDialogElement) 
   for (const event of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'popstate', 'hashchange'])
     window.addEventListener(event, intentional, options);
   // Take one snapshot at rest for rotation, never measure on every scroll tick.
-  window.addEventListener('scrollend', remember, { signal: events.signal });
+  if ('onscrollend' in document) {
+    document.addEventListener('scrollend', remember, { signal: events.signal });
+  } else {
+    // Older engines have no scrollend. Coalesce snapshots only. This never
+    // blocks a bookmark write or schedules a restoration.
+    let idle: ReturnType<typeof setTimeout>;
+    window.addEventListener(
+      'scroll',
+      () => {
+        clearTimeout(idle);
+        idle = setTimeout(remember, 120);
+      },
+      { signal: events.signal, passive: true }
+    );
+    events.signal.addEventListener('abort', () => clearTimeout(idle));
+  }
   window.addEventListener(
     'resize',
     () => {
