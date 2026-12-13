@@ -143,6 +143,14 @@ async function interactions(p, go, ready, width) {
 }
 
 export async function reviewReader({ b, dist, chromium, output }) {
+  if (process.argv.includes('--preferences'))
+    return (await import('./preferences-browser.mjs')).default({
+      chromium,
+      dist,
+      setup,
+      geometry,
+      output,
+    });
   if (process.argv.includes('--editorial')) {
     const { review, benchmark } = await import('./editorial-browser.mjs');
     const baseline = process.env.READER_BASELINE;
