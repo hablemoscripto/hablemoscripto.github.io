@@ -152,3 +152,20 @@ Founder approved on 14 December 2026. Preserve this lesson-specific contract dur
 - Moderna uses Inter. Editorial uses Source Serif 4 for narrative, examples, counterarguments and definition prose. The picker uses a local serif preview until the optional pair loads. Keep headings in Outfit, interface labels and quantitative tables in their established roles. The narrative scale is 1.125rem times 1, 1.12, 1.25 or 1.5. Unitless leading is 1.7, 1.85 or 2. Paragraph separation stays proportional at 1.05em. The default definition hierarchy is preserved.
 - Use a single Aa action with a label containing the visible text. Maintain a visible dismissal action, keyboard focus return, native radio groups, textual names, checkmarks and a distinct focus outline. Give targets at least 44px height. Hide decorative size samples before crowding percentages. Let the panel scroll independently at high zoom. Preserve zoom, native font overrides, the existing focus exit and reading width.
 - Never preload the optional family for a default reader. Warm it alongside lesson data only for a validated returning serif selection. Use genuine upright and italic variable cuts. A load failure retains Inter and exposes a status message.
+
+## Educational figures
+
+[Approved D24](DESIGN-DECISIONS.md#d24) · [Matched references](phase-3c2/refinement.md) · [Reading sequence](phase-3c2/refined/sequence-adaptive.png)
+
+For future educational figures, inherit the article measure, reading face, size, spacing and theme. Use adaptive ink in Noche, Día and Papel. Reserve navy for intentional engraved artwork or a demonstrated benefit in a particular component. Keep the existing inset treatment intact until a placement is reviewed. Give each figure a descriptive accessible name. Show a heading when it introduces a new question and a visible caption when it explains scale, scope or context. Use numbers only when the reader needs a cross-reference.
+
+| Family | Approved visual and instructional reference |
+|---|---|
+| Properties | [Inline definitions](phase-3c2/refined/1.2-R-390-paper-adaptive.png) with selective explanatory engraving. The divided coin illustrates division. |
+| Independent examples | [Parallel cases](phase-3c2/refined/1.3-R-390-paper-adaptive.png) with a shared constraint joined once. Reserve numbering for genuine order. |
+| Statistics | [Separate bases](phase-3c2/refined/2.1-R-390-paper-adaptive.png). Label quantities, units, assumptions, period, source and limitations directly. Use proportional lengths only on an honest common scale. |
+| Comparisons | Align [equivalent attributes](phase-3c2/refined/2.1-F-390-paper-adaptive.png) by row. Let an [argument and its counterexample](phase-3c2/refined/2.6-R-390-paper-adaptive.png) follow each other with qualifications attached. |
+| Timelines | [Align milestones, values and marks](phase-3c2/refined/4.4-R-390-paper-adaptive.png). Distinguish sequence from elapsed time, gaps from intervals, estimates from observations and a rate from a cumulative amount. |
+| Checklists | [Pair each capability with its limit](phase-3c2/refined/5.9-R-390-paper-adaptive.png) when explaining boundaries. Preserve exceptions at equal prominence. Reserve completion controls for actions. |
+
+Use tabular numerals. Compute proportional marks from numeric values and a defined scale. Verify changed, skipped and reordered inputs. Prefer direct labels, neutral connectors for association and arrows only for justified direction. Teal can identify the relationship and amber the boundary or base. Keep equivalent text or tables, conditions and reference labels available without color, motion or interaction. Test consecutive figures in real lessons with narrow and enlarged text. Remove repeated furniture before shortening the explanation.

@@ -2,7 +2,7 @@
 
 [Strategy](README.md) · [Why this outcome](evidence.md) · [First concept](opportunities.md) · [Existing classroom study](../CLASSROOM-STRATEGY.md)
 
-**Approved direction, proposed protocol.** [D23](../DESIGN-DECISIONS.md#d23) fixes the three conditions, C versus B and delayed independent transfer. Timing, sample, tasks and rubric are feasibility proposals. No recruitment, collection, tracking, course marks or claims of improvement. Use free lesson 1 §5. Its existing model makes a credible benchmark and its examples need no financial decisions. Direction alone could be too easy. A person can answer “menos” and still predict money disappearing from the account.
+**Approved design references, separate research gate.** [D23](../DESIGN-DECISIONS.md#d23) fixes the three conditions, C versus B and delayed independent transfer. [D24 handoff](../phase-3c2/closure.md#phase-3c3-handoff) preserves the Spanish tasks, delayed exercise and scoring method for the prototypes. Timing, sample and conduct remain subject to separate research approval. No recruitment, collection, tracking, course marks or claims of improvement. Use free lesson 1 §5. Its existing model makes a credible benchmark and its examples need no financial decisions. Direction alone could be too easy. A person can answer “menos” and still predict money disappearing from the account.
 
 ## First decision
 

@@ -107,10 +107,10 @@ The founder approved the reliability corrections on 13 December 2026. The annota
 |---|---|---|
 | 3C.0 | Educational research and strategy | Closed. Independent reasoning, voluntary exploration and delayed application |
 | 3C.1 | Curriculum opportunity inventory | Closed. 45 lessons and 179 mapped placements reviewed |
-| 3C.2A | Educational visual language and shared educational component exploration | Future brief. Examine representative treatments of all six shared templates in the approved reader |
-| 3C.2B | Interaction principles and reusable learning patterns | Future brief. Compare representative static and interactive designs with equivalent access |
-| 3C.3 | Isolated Lesson 1 controlled prototypes | Future authorization. Preserve A, B and C and the primary C versus B comparison |
+| 3C.2A | Educational visual language and shared educational component exploration | Closed under [D24](DESIGN-DECISIONS.md#d24). Six refined visual and instructional references approved |
+| 3C.2B | Interaction principles and reusable learning patterns | Closed. Voluntary reversible studies approved as isolated references |
+| 3C.3 | Isolated Lesson 1 controlled prototypes | Await a dedicated session. Follow the [handoff](phase-3c2/closure.md#phase-3c3-handoff) and keep C versus B primary |
 | 3C.4 | Formative evaluation and separately authorized learning research | Future consent and recruitment decisions. Feasibility precedes efficacy claims |
 | 3C.5 | Selective production implementation and flagship expansion | Future implementation and release approval. Use the [flagship order](phase-3c/README.md) and check educational equivalence |
 
-3C.2A and 3C.2B may share a dedicated subsequent session. Examine comparison (45), icon grid (38), sequential steps (36), statistical cards (24), checklist (18) and timeline (10), together covering 171 placements. Evaluate the role of navy insets across Noche, Día and Papel. Review representative designs before broad implementation. Defer a comprehensive library until repeated educational needs warrant it. Apply the [content preservation requirement](phase-3c/graphics.md#content-preservation) across every affected placement. No exploration has begun under this handoff.
+The [approved exploration](phase-3c2/refinement.md) covers comparison (45), icon grid (38), sequential steps (36), statistical cards (24), checklist (18) and timeline (10), together covering 171 placements. Use adaptive educational surfaces by default. Evaluate reading distance in the intended lesson. Defer a comprehensive library until repeated educational needs warrant it. Apply the [content preservation requirement](phase-3c/graphics.md#content-preservation) across every affected placement. 3C.3 has not begun.

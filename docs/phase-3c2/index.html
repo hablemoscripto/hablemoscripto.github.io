@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hablemos Cripto · Archivo de láminas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f7eedc;
+      color: #392b22;
+      margin: 2vw;
+      font: 1rem/1.5 system-ui;
+    }
+    h1 {
+      font:
+        600 clamp(2rem, 5vw, 3.4rem)/1.1 Georgia,
+        serif;
+      margin: 0.3em 0;
+    }
+    a {
+      color: #005952;
+      text-underline-offset: 4px;
+    }
+    form {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: end;
+      margin: 1em 0;
+    }
+    select {
+      display: block;
+      max-width: 100%;
+      font: inherit;
+      padding: 0.5rem;
+      color: inherit;
+      background: transparent;
+      border: 1px solid;
+      border-radius: 3px;
+    }
+    label {
+      max-width: 100%;
+    }
+    section {
+      display: flex;
+      gap: 2vw;
+      align-items: start;
+      flex-wrap: wrap;
+    }
+    figure {
+      margin: 0;
+      flex: 1;
+      min-width: min(100%, 18rem);
+      border-top: 2px solid currentColor;
+    }
+    figcaption {
+      padding: 0.7em 0;
+    }
+    img {
+      display: block;
+      max-width: 100%;
+      margin: auto;
+    }
+    :focus-visible {
+      outline: 3px solid #863a0e;
+      outline-offset: 3px;
+    }
+  </style>
+  <main>
+    <b>HABLEMOS CRIPTO / 3C.2</b>
+    <h1>Archivo de láminas</h1>
+    <p>
+      Capturas locales · Abre una imagen para verla a tamaño completo.
+      <a href="http://127.0.0.1:4392/review.html">Probar el lector en el servidor local</a>
+    </p>
+    <form>
+      <label
+        >Estudio<select id="study">
+          <option value="review">Actual, primera y síntesis</option>
+          <option value="sequence">Secuencia · 1.2 y 1.3</option>
+          <option value="fixture">Estadística ficticia</option>
+          <option value="live">Laboratorio refinado</option>
+          <option value="plate">Actual, A y B</option>
+          <option value="context">Emisión en contexto</option>
+          <option value="day">Superficies · Día</option>
+          <option value="paper">Superficies · Papel</option>
+          <option value="night">Actual y B · Noche</option>
+          <option value="lab">C · Antes y después</option>
+        </select></label
+      >
+      <label>Sección<select id="slot"></select></label>
+      <label
+        >Ancho de pantalla<select id="width">
+          <option>390</option>
+          <option>1440</option>
+        </select></label
+      >
+    </form>
+    <section aria-label="Capturas" aria-live="polite"></section>
+  </main>
+  <script>
+    const study = document.querySelector('#study'),
+      slot = document.querySelector('#slot'),
+      width = document.querySelector('#width');
+    const names = {
+      1.2: 'Propiedades',
+      1.3: 'Casos',
+      2.1: 'Medidas',
+      2.6: 'Contraste',
+      4.4: 'Emisión',
+      5.9: 'Alcance',
+    };
+    function options() {
+      const last = slot.value || '4.4';
+      const keys =
+        {
+          sequence: ['1.2'],
+          fixture: ['2.1'],
+          live: ['1.3', '2.1'],
+          context: ['4.4'],
+          day: ['1.2', '1.3'],
+          paper: ['1.2', '1.3'],
+          lab: ['1.3', '2.1'],
+        }[study.value] || Object.keys(names);
+      slot.replaceChildren(...keys.map((k) => new Option(k + ' · ' + names[k], k)));
+      if (keys.includes(last)) slot.value = last;
+      width.disabled = ['day', 'night', 'paper', 'sequence'].includes(study.value);
+      if (width.disabled) width.value = '390';
+    }
+    function render() {
+      const board = document.querySelector('section');
+      board.replaceChildren();
+      function show(title, name) {
+        const fig = document.createElement('figure'),
+          cap = document.createElement('figcaption'),
+          link = document.createElement('a'),
+          img = document.createElement('img');
+        cap.textContent = title;
+        link.href = img.src = 'images/' + name + '.png';
+        img.alt = names[slot.value] + ' · ' + title + ' · ' + width.value + ' px';
+        link.append(img);
+        fig.append(cap, link);
+        board.append(fig);
+      }
+      const s = study.value,
+        w = width.value,
+        k = slot.value;
+      if (s === 'review') {
+        const first = ['4.4', '5.9'].includes(k) ? 'B' : 'A';
+        show('Actual', k + '-O-' + w + '-paper-adaptive');
+        show('Primera · ' + first, k + '-' + first + '-' + w + '-paper-adaptive');
+        show('Síntesis', '../refined/' + k + '-R-' + w + '-paper-adaptive');
+      } else if (s === 'sequence') {
+        for (const [style, t] of [
+          ['number', 'Numerada'],
+          ['title', 'Descriptiva'],
+          ['adaptive', 'Integrada'],
+        ])
+          show(t, '../refined/sequence-' + style);
+      } else if (s === 'fixture')
+        show('Turnos de imprenta', '../refined/2.1-F-' + w + '-paper-adaptive');
+      else if (s === 'live') {
+        show('Inicio', '../refined/initial-' + k + '-L-' + w + '-paper-adaptive');
+        show('Cambio', '../refined/change-' + k + '-L-' + w + '-paper-adaptive');
+      } else if (s === 'lab')
+        for (const [state, title] of [
+          ['initial', 'Inicio'],
+          ['change', 'Cambio'],
+        ])
+          show(title, state + '-' + k + '-C-' + w + '-paper-adaptive');
+      else if (s === 'day' || s === 'paper')
+        for (const [mode, title] of [
+          ['navy', 'Azul permanente'],
+          ['adaptive', 'Adaptada'],
+          ['hybrid', 'Híbrida'],
+        ])
+          show(title, k + '-B-390-' + s + '-' + mode);
+      else
+        for (const [d, title] of [
+          ['O', 'Actual'],
+          ['A', 'A · Editorial'],
+          ['B', 'B · Relaciones'],
+        ]) {
+          if (s === 'night' && d === 'A') continue;
+          show(
+            title,
+            (s === 'context' ? 'reader-' : '') +
+              k +
+              '-' +
+              d +
+              '-' +
+              w +
+              '-' +
+              (s === 'night' ? 'night' : 'paper') +
+              '-adaptive'
+          );
+        }
+    }
+    study.onchange = () => {
+      options();
+      render();
+    };
+    slot.onchange = width.onchange = render;
+    options();
+    render();
+  </script>
+</html>
