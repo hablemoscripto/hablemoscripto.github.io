@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hablemos Cripto · Cuaderno de láminas</title>
+  <style>
+    @font-face {
+      font-family: Inter;
+      src: url(/inter.woff2);
+    }
+    @font-face {
+      font-family: SerifHC;
+      src: url(/fonts/source-serif-4-upright.woff2);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101c2d;
+      color: #edf2fa;
+      font:
+        1rem/1.5 Inter,
+        sans-serif;
+    }
+    main {
+      padding: 1.3rem 3vw;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1em;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font:
+        550 clamp(1.7rem, 3vw, 2.7rem)/1.1 SerifHC,
+        serif;
+    }
+    small {
+      color: #ffba55;
+      letter-spacing: 0.09em;
+    }
+    form {
+      display: flex;
+      align-items: end;
+      gap: 0.7em;
+      flex-wrap: wrap;
+      margin-top: 1.3em;
+    }
+    label {
+      font-size: 0.92rem;
+      color: #9bdfda;
+      max-width: 100%;
+    }
+    select,
+    a {
+      display: block;
+      color: inherit;
+      font: inherit;
+      padding: 0.55em;
+      min-height: 44px;
+    }
+    select {
+      max-width: 100%;
+      background: #080f1d;
+      color: white;
+      border: 1px solid #72859a;
+      border-radius: 4px;
+      margin-top: 0.25em;
+    }
+    a {
+      color: #ffca72;
+    }
+    :focus-visible {
+      outline: 3px solid #ffba55;
+      outline-offset: 3px;
+    }
+    #view {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    section {
+      flex: 1;
+      min-width: min(100%, 32rem);
+    }
+    iframe {
+      display: block;
+      margin: auto;
+      border: 1px solid #78889a;
+      width: 100%;
+      height: 78vh;
+      min-height: 420px;
+    }
+    section a {
+      text-align: center;
+    }
+    #goal {
+      margin: 1em 0 0;
+      max-width: 80ch;
+      font-family: SerifHC, serif;
+      font-size: 1.16rem;
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <small>HABLEMOS CRIPTO / 3C.2 · REVISIÓN LOCAL</small>
+        <h1>Cuaderno de láminas</h1>
+      </div>
+      <span>Exploración aprobada · Progreso simulado</span>
+    </header>
+    <form id="controls">
+      <label
+        >Lección y sección<select name="slot">
+          <option value="1.2">1.2 · Propiedades</option>
+          <option value="1.3">1.3 · Casos</option>
+          <option value="2.1">2.1 · Medidas</option>
+          <option value="2.6">2.6 · Contraste</option>
+          <option value="4.4" selected>4.4 · Emisión</option>
+          <option value="5.9">5.9 · Alcance</option>
+        </select></label
+      >
+      <label
+        >Dirección<select name="dir">
+          <option value="O">Actual</option>
+          <option value="A">A · Editorial</option>
+          <option value="B">B · Relaciones</option>
+          <option value="C">C · Laboratorio</option>
+          <option selected value="R">Síntesis</option>
+          <option value="L">Síntesis · Laboratorio</option>
+          <option value="F">Estadística ficticia · 2.1</option>
+        </select></label
+      >
+      <label
+        >Lectura<select name="tone">
+          <option value="night">Noche</option>
+          <option value="day">Día</option>
+          <option selected value="paper">Papel</option>
+        </select></label
+      >
+      <label
+        >Letra<select name="face">
+          <option value="inter">Moderna</option>
+          <option selected value="serif">Editorial</option>
+        </select></label
+      >
+      <label
+        >Superficie propuesta<select name="surface">
+          <option value="adaptive">Adaptada</option>
+          <option value="navy">Azul permanente</option>
+          <option value="hybrid">Híbrida</option>
+        </select></label
+      >
+      <label
+        >Ancho máximo<select name="width">
+          <option value="">Disponible</option>
+          <option>390</option>
+          <option>320</option>
+        </select></label
+      >
+      <label
+        >Vista<select name="mode">
+          <option value="solo">Una lectura</option>
+          <option value="three">Actual + primera + síntesis</option>
+          <option value="pair">Junto a la actual</option>
+        </select></label
+      >
+      <label
+        >Encabezado de síntesis<select name="caption">
+          <option value="inline">Integrado</option>
+          <option value="title">Descriptivo</option>
+          <option value="number">Numerado</option>
+        </select></label
+      >
+    </form>
+    <p id="goal" role="status"></p>
+    <div id="view"></div>
+  </main>
+  <script>
+    const form = document.querySelector('form'),
+      fields = form.elements;
+    const goals = {
+      1.2: 'Distinguir seis propiedades del dinero. Sigue hasta 1.3 para comparar las superficies consecutivas.',
+      1.3: 'Identificar qué dificultad se repite en dos bienes.',
+      2.1: 'Separar el salario medido en oro de la comparación con precios al consumidor.',
+      2.6: 'Reconocer un límite de la hipótesis monetaria.',
+      4.4: 'Distinguir la emisión nueva del total acumulado.',
+      5.9: 'Distinguir el registro de una garantía.',
+    };
+    function update() {
+      const v = Object.fromEntries(new FormData(form));
+      v.surface = fields.surface.value;
+      if (v.dir === 'F' && document.activeElement !== fields.slot)
+        fields.slot.value = v.slot = '2.1';
+      if (v.dir === 'F' && v.slot !== '2.1') fields.dir.value = v.dir = 'R';
+      if (v.dir === 'L' && !['1.3', '2.1'].includes(v.slot)) fields.dir.value = v.dir = 'R';
+      if (v.mode === 'three' && document.activeElement === fields.dir)
+        fields.mode.value = v.mode = 'solo';
+      if (v.mode === 'three') fields.dir.value = v.dir = 'R';
+      fields.surface.disabled = ['R', 'L', 'F'].includes(v.dir);
+      if (fields.surface.disabled) fields.surface.value = v.surface = 'adaptive';
+      const [id, k] = v.slot.split('.');
+      const available = ['1.3', '2.1'].includes(v.slot);
+      fields.dir.options[3].disabled = !available;
+      fields.dir.options[5].disabled = !available;
+      if (!available && ['C', 'L'].includes(v.dir)) fields.dir.value = v.dir = 'R';
+      history.replaceState(null, '', '?' + new URLSearchParams(v));
+      document.querySelector('#goal').textContent =
+        goals[v.slot] +
+        (v.dir === 'F'
+          ? ' Tras la cifra histórica, compara dos turnos inventados.'
+          : ['C', 'L'].includes(v.dir)
+            ? id === '1'
+              ? ' Ensayo aparte sobre la aceptación mutua.'
+              : ' Ensayo aparte sobre la base porcentual.'
+            : available
+              ? ' C añade un ejercicio ficticio.'
+              : ' C está disponible en 1.3 y 2.1.');
+      const view = document.querySelector('#view');
+      view.replaceChildren();
+      for (const dir of v.mode === 'three'
+        ? ['O', ['4.4', '5.9'].includes(v.slot) ? 'B' : 'A', 'R']
+        : v.mode === 'pair' && v.dir !== 'O'
+          ? ['O', v.dir]
+          : [v.dir]) {
+        const section = document.createElement('section'),
+          a = document.createElement('a'),
+          frame = document.createElement('iframe');
+        const url =
+          '/education/lesson/' +
+          id +
+          '?' +
+          new URLSearchParams({ ...v, n: id - 1, dir }) +
+          '#seccion-' +
+          (k - 1);
+        const name =
+          dir === 'O'
+            ? 'Actual'
+            : Array.from(fields.dir.options).find((o) => o.value === dir).textContent;
+        a.href = frame.src = url;
+        a.textContent = name + ' · Abrir lección completa';
+        frame.title = name + ' · Sección ' + v.slot;
+        if (v.width) frame.style.maxWidth = v.width + 'px';
+        section.append(a, frame);
+        view.append(section);
+      }
+    }
+    for (const [key, val] of new URLSearchParams(location.search)) {
+      const f = fields.namedItem(key);
+      if (f?.options && Array.from(f.options).some((o) => o.value === val)) f.value = val;
+    }
+    form.onchange = update;
+    update();
+  </script>
+</html>

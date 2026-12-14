@@ -1,0 +1,146 @@
+.hc-lab {
+  --hc-teal: var(--accent, var(--mark, currentColor));
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  line-height: var(--leading, 1.55);
+  font-variant-numeric: tabular-nums lining-nums;
+  padding-block: 1em;
+  border-block: 1px solid currentColor;
+}
+.hc-lab .hc-kind {
+  font-weight: 650;
+  color: var(--gold);
+  font-size: 0.85em;
+  letter-spacing: 0.05em;
+}
+.hc-lab .hc-question {
+  font-weight: 650;
+  line-height: 1.24;
+  font-size: 1.28em;
+  margin-block: 0.24em 0.6em;
+  text-wrap: balance;
+}
+.hc-lab .hc-caption,
+.hc-lab .hc-actions {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.3em 0.85em;
+  margin-top: 1em;
+}
+.hc-lab .hc-caption {
+  justify-content: space-between;
+}
+.hc-lab .hc-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  color: var(--hc-teal);
+  margin-block: 0.25em 0.6em;
+}
+.hc-lab .hc-strip span {
+  height: 1.4em;
+  border: 1px solid currentColor;
+  background: repeating-linear-gradient(120deg, transparent 0 4px, currentColor 4px 5px);
+}
+.hc-lab .hc-strip span:last-child:nth-child(5) {
+  color: var(--gold);
+  background: repeating-linear-gradient(60deg, transparent 0 3px, currentColor 3px 5px);
+}
+.hc-lab .hc-note {
+  font-size: 0.9em;
+  color: var(--muted);
+}
+.hc-lab .hc-offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65em;
+  margin-block: 0.8em;
+  color: var(--hc-teal);
+}
+.hc-lab .hc-offers > div {
+  flex: 1 1 8em;
+  text-align: center;
+}
+.hc-lab .hc-offers svg {
+  display: block;
+  width: min(7em, 100%);
+  margin: auto;
+  stroke: currentColor;
+  stroke-linecap: round;
+  fill: none;
+  stroke-width: 2;
+}
+.hc-lab fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.hc-lab legend {
+  font-weight: 650;
+  max-width: 100%;
+}
+.hc-lab :is(label, button, summary) {
+  color: inherit;
+  font: inherit;
+  min-height: 44px;
+  cursor: pointer;
+}
+.hc-lab label {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.hc-lab input[type='checkbox'] {
+  appearance: auto;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  accent-color: var(--hc-teal);
+}
+.hc-lab button {
+  border: 1px solid currentColor;
+  padding: 0.44em 0.72em;
+  border-radius: 0.32em;
+  background: transparent;
+  color: var(--hc-teal);
+  font-weight: 600;
+  max-width: 100%;
+  white-space: normal;
+}
+.hc-lab button[data-reset] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  border-color: transparent;
+  padding-inline: 0.16em;
+}
+.hc-lab .hc-answer {
+  padding-inline-start: 0.8em;
+  border-inline-start: 0.16em solid var(--hc-teal);
+  margin-block: 1em;
+}
+.hc-lab .hc-answer b {
+  font-size: 1.23em;
+  color: var(--hc-teal);
+}
+.hc-lab .hc-math {
+  font-weight: 600;
+  margin-block: 0.35em;
+}
+.hc-lab summary {
+  padding-block: 0.5em;
+  color: var(--hc-teal);
+}
+.hc-lab :is(button, summary, input):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .hc-lab .hc-strip span {
+    border-color: CanvasText;
+  }
+  .hc-lab .hc-offers svg {
+    stroke: CanvasText;
+  }
+}

@@ -1,0 +1,439 @@
+// Only the six audited free slots. The reader still owns the section and its anchors.
+(() => {
+  const q = new URLSearchParams(location.search);
+  const dir = q.get('dir'),
+    surface = q.get('surface');
+  if (!['O', 'A', 'B', 'C', 'R', 'L', 'F'].includes(dir)) return;
+  localStorage.hc_reading_preferences = JSON.stringify({
+    version: 1,
+    tone: q.get('tone'),
+    face: q.get('face'),
+    size: q.get('max') === '1' ? 150 : 100,
+    rhythm: q.get('max') === '1' ? 'wide' : 'normal',
+  });
+  const names = {
+    1.2: 'Propiedades',
+    1.3: 'Casos',
+    2.1: 'Medidas',
+    2.6: 'Contraste',
+    4.4: 'Emisión',
+    5.9: 'Alcance',
+  };
+  const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+  const list = (xs) => '<ul>' + xs.map((x) => '<li>' + escape(x) + '</li>').join('') + '</ul>';
+  const label = (t) => '<div class="rubric">' + t + '</div>';
+  const note = (t) => '<div class="marginal">' + t + '</div>';
+  const pair = (a, b) => '<div class="pair"><strong>' + a + '</strong><div>' + b + '</div></div>';
+  // The same die in three states. The rim and hatch carry no quantity.
+  function die(i) {
+    const rim = Array.from(
+      { length: 36 },
+      (_, j) => '<path transform="rotate(' + j * 10 + ')" d="M0 -25v3"/>'
+    ).join('');
+    const coin = (x, y, extra = '') =>
+      `<g transform="translate(${x} ${y}) ${extra}"><circle r="27" fill="var(--paper)"/>${rim}<circle r="20"/><path d="M0 -16L12 0 0 16 -12 0Z M0 -16V16M-12 0H12M-8 -5L0 5 8 -5M-8 5L0 -5 8 5"/></g>`;
+    return `<svg class="die" viewBox="0 0 122 76" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true">${
+      [
+        coin(35, 38) + coin(83, 38) + '<path stroke-dasharray="2 3" d="M60 4v68"/>',
+        coin(31, 38) +
+          '<path d="M91 10a27 27 0 0 0 0 54Z M99 10a27 27 0 0 1 0 54Z M91 17a20 20 0 0 0 0 40 M99 17a20 20 0 0 1 0 40 M91 21L79 37 91 53 M99 21L111 37 99 53"/>',
+        coin(38, 38) +
+          coin(84, 38) +
+          '<circle cx="85" cy="34" r="21" stroke="var(--accent)" stroke-width="3"/><path d="M100 49l18 18" stroke="var(--accent)" stroke-width="5"/>',
+      ][i]
+    }</svg>`;
+  }
+  function compose(slot, s, b) {
+    const intro = s.intro ? '<p>' + escape(s.intro) + '</p>' : '';
+    switch (slot) {
+      case '1.2': {
+        const item = (i) => pair(s.items[i].title, escape(s.items[i].text));
+        return (
+          intro +
+          (b
+            ? ['¿Es escaso y durable?', '¿Se divide y se lleva?', '¿Cómo contrastar dos unidades?']
+                .map(
+                  (x, i) =>
+                    `<div class="group"><div>${die(i)}${label(x)}</div><div>${item([0, 1, 4][i])}${item([2, 3, 5][i])}</div></div>`
+                )
+                .join('')
+            : s.items.map((_, i) => item(i)).join(''))
+        );
+      }
+      case '1.3': {
+        const key = ['Escasez', 'Durabilidad', 'Divisibilidad', 'Portabilidad'];
+        const index = b
+          ? '<div class="map">' +
+            label('¿Qué dificultad se repite?') +
+            key
+              .map(
+                (k, i) =>
+                  '<div class="strand"><b>' +
+                  k +
+                  '</b><span></span><div>' +
+                  ['Conchas y sal', 'Sal', 'Ganado', 'Ganado'][i] +
+                  '</div></div>'
+              )
+              .join('') +
+            note('Solo se marcan los problemas citados. Los demás casos quedan abiertos.') +
+            '</div>'
+          : '';
+        const issues = [
+          'Escasez',
+          'Durabilidad · Escasez',
+          'Divisibilidad · Portabilidad',
+          'Escasez · Durabilidad · Divisibilidad · Reconocimiento',
+        ];
+        return (
+          index +
+          label('Casos independientes') +
+          s.steps
+            .map((x, i) =>
+              b
+                ? `<div class="case"><div class="link"><strong>${escape(x.title)}</strong><span></span><b>${issues[i]}</b></div><p>${escape(x.detail)}</p></div>`
+                : pair(escape(x.title), escape(x.detail))
+            )
+            .join('')
+        );
+      }
+      case '2.1': {
+        const c = s.cards;
+        return (
+          intro +
+          note(
+            'Cifras citadas en la lección · noviembre de 2026. Faltan la fuente del oro y las horas mensuales. El precio de 1971 no acredita una compra al público.'
+          ) +
+          label('Oro · onzas por mes') +
+          (b
+            ? `<div class="formula"><span class="sr-only">Divide </span>Salario por hora × horas del mes<br><span><i class="sr-only">entre </i>Precio por onza</span></div>`
+            : '') +
+          c
+            .slice(0, 2)
+            .map(
+              (x, i) =>
+                `<div class="quote"><div><strong>${i ? 'Corte de la lección' : '1971'}</strong><div>${escape(x.sublabel.replaceAll('$', 'USD ').replace('4,070', '4 070').replace('1.60', '1,60').replace('7.25', '7,25'))}</div></div><b>${i ? '≈0,31' : '≈7,9'} oz</b></div>`
+            )
+            .join('') +
+          '<div class="seam">' +
+          label('Otra base · precios al consumidor') +
+          pair('−43 %', c[2].label + '. ' + escape(c[2].sublabel)) +
+          note('EPI, según la lección. El porcentaje no se calcula con las onzas de arriba.') +
+          '</div>'
+        );
+      }
+      case '2.6': {
+        const parts = [s.left, s.right];
+        return (
+          (b
+            ? ['Supuesto y observación', 'Tendencia y contexto', 'Alcance y otros factores']
+                .map(
+                  (x, i) =>
+                    `<div class="case">${label(x)}<div class="fork">${parts.map((p, j) => '<div><strong>' + (i === 0 ? p.title : j ? 'Matiz' : 'Hipótesis') + '</strong><p>' + escape(p.points[i]) + '</p></div>').join('')}</div></div>`
+                )
+                .join('')
+            : parts
+                .map(
+                  (p) =>
+                    '<div class="case"><strong>' + p.title + '</strong>' + list(p.points) + '</div>'
+                )
+                .join('')) + note(escape(s.note))
+        );
+      }
+      case '4.4': {
+        const values = ['50', '25', '12,5', '6,25', '3,125'];
+        return (
+          '<p>Cada cuatro años aproximadamente, la emisión nueva por bloque se reduce a la mitad según el programa, sin decisión discrecional.</p>' +
+          label('BTC nuevos por bloque') +
+          '<table><caption>Hitos en orden · el espacio no representa años</caption><thead><tr><th scope="col">Hito</th><th scope="col">BTC</th></tr></thead><tbody>' +
+          values
+            .map(
+              (v, i) =>
+                `<tr><th scope="row">${s.milestones[i].label}</th><td>${v}${b ? `<svg aria-hidden="true" viewBox="0 0 160 9" preserveAspectRatio="none"><rect width="${160 / 2 ** i}" height="9" fill="currentColor"/></svg>` : ''}</td></tr>`
+            )
+            .join('') +
+          '</tbody></table>' +
+          label('⋯ Se omiten reducciones intermedias') +
+          pair('≈2140', '0 BTC nuevos al alcanzar el límite. El total acumulado no baja a cero.') +
+          note('Un bloque cada diez minutos en promedio. El intervalo real varía.')
+        );
+      }
+      case '5.9': {
+        const a = [
+          'Consultar qué dirección registra los tokens en un historial muy difícil de alterar.',
+          'Ejecutar una regla automática con un contrato inteligente. Si ocurre X, se ejecuta Y.',
+        ];
+        const limits = [
+          'El registro no garantiza la verdad de los datos externos (garbage in, garbage out) ni determina por sí solo la propiedad legal.',
+          'Hay que comprobar si el creador se reservó la facultad de intervenir.',
+        ];
+        return (
+          (b
+            ? a
+                .map(
+                  (x, i) =>
+                    '<div class="case" role="group" aria-label="' +
+                    (i ? 'Regla' : 'Registro') +
+                    '">' +
+                    label(i ? 'Regla' : 'Registro') +
+                    '<div class="fork"><div><strong>Permite</strong><p>' +
+                    x +
+                    '</p></div><div><strong>Límite</strong><p>' +
+                    limits[i] +
+                    '</p></div></div></div>'
+                )
+                .join('')
+            : label('Qué permite') + list(a) + label('Qué queda por comprobar') + list(limits)) +
+          note(
+            'El trilema · Es muy difícil maximizar a la vez la velocidad, la descentralización y la seguridad.'
+          )
+        );
+      }
+    }
+  }
+  if (dir === 'O') return;
+  new MutationObserver(() => {
+    for (const el of document.querySelectorAll('[data-slot]:not([data-drawn])')) {
+      const slot = el.dataset.slot;
+      if (!Object.hasOwn(names, slot)) continue;
+      if (['R', 'L', 'F'].includes(dir)) {
+        const fig = refine(slot, JSON.parse(el.dataset.spec), q.get('caption'), die, escape);
+        el.className = 'sheet my-6 not-prose';
+        el.replaceChildren(fig);
+        if (dir === 'L' && ['1.3', '2.1'].includes(slot))
+          el.append(revisedLab(slot === '2.1' ? 'stats' : 'steps'));
+        if (dir === 'F' && slot === '2.1') el.append(fictional());
+        el.dataset.drawn = dir;
+        continue;
+      }
+      const active = dir === 'C' && ['2.1', '1.3'].includes(slot);
+      const b = dir === 'B';
+      const navy =
+        surface === 'navy' || (surface === 'hybrid' && b && ['4.4', '2.1', '1.2'].includes(slot));
+      const fig = document.createElement('figure');
+      fig.className = 'plate ' + (b ? 'diagram ' : '') + (navy ? 'deep' : '');
+      fig.innerHTML =
+        '<figcaption><span>Lámina ' +
+        slot.replace('.', ' · ') +
+        '</span>' +
+        names[slot] +
+        '</figcaption>' +
+        compose(slot, JSON.parse(el.dataset.spec), b);
+      el.className = 'sheet my-6 not-prose';
+      el.replaceChildren(fig);
+      if (active) {
+        const model = lab(slot === '2.1' ? 'stats' : 'steps');
+        if (surface !== 'adaptive') model.classList.add('deep');
+        el.append(model);
+      }
+      el.dataset.drawn = dir;
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+// Review only. Every length has a numeric origin and an explicit scale.
+function measure(value, limit) {
+  if (
+    !Number.isFinite(value) ||
+    !Number.isFinite(limit) ||
+    limit <= 0 ||
+    value < 0 ||
+    value > limit
+  )
+    throw RangeError('Escala inválida');
+  return (100 * value) / limit;
+}
+function refine(slot, s, caption, die, escape) {
+  const titles = {
+    1.2: 'Seis propiedades del dinero',
+    1.3: '¿Qué dificultad se repite?',
+    2.1: 'Un salario, dos medidas',
+    2.6: 'Una tendencia y su excepción',
+    4.4: 'Emisión nueva por bloque',
+    5.9: '¿Qué garantiza el registro?',
+  };
+  const title = titles[slot];
+  const fig = document.createElement('figure');
+  fig.className = 'plate refined';
+  const head = document.createElement('figcaption');
+  head.textContent =
+    (caption === 'number' ? 'Lámina ' + slot.replace('.', ' · ') + ' — ' : '') + title;
+  if (caption !== 'number' && caption !== 'title') head.className = 'sr-only';
+  fig.append(head);
+  const row = (text) => '<div class="entry">' + text + '</div>';
+  const gloss = (text) => '<p class="gloss">' + text + '</p>';
+  const inline = (name, text) => '<strong>' + name + '</strong> ' + escape(text);
+  let body;
+  switch (slot) {
+    case '1.2':
+      body =
+        '<p>' +
+        escape(s.intro) +
+        '</p>' +
+        s.items
+          .map((x, i) => row((i === 1 ? die(1) : '') + inline(x.title + '.', x.text)))
+          .join('');
+      break;
+    case '1.3':
+      body =
+        `<div class="join"><strong>Falla la escasez en</strong><svg aria-hidden="true" viewBox="0 0 30 56" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 28H9Q14 28 14 23V8Q14 3 19 3H30M9 28Q14 28 14 33V48Q14 53 19 53H30" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Conchas<br>Sal</span></div>` +
+        s.steps
+          .map((x, i) =>
+            row(
+              inline(
+                escape(x.title) + '.',
+                i === 0 ? x.detail.replace(' Falló la escasez.', '') : x.detail
+              )
+            )
+          )
+          .join('');
+      break;
+    case '2.1':
+      body =
+        '<p>' +
+        escape(s.intro) +
+        '</p>' +
+        gloss(
+          'Corte de la lección · noviembre de 2026. Faltan la fuente del oro y las horas mensuales. El precio de 1971 no acredita una compra al público.'
+        ) +
+        '<div class="basis">Oro · onzas al mes</div>' +
+        s.cards
+          .slice(0, 2)
+          .map((x, i) =>
+            row(
+              `<div class="ends"><b>${i ? 'Corte de la lección' : '1971'}</b><strong>${i ? '≈0,31' : '≈7,9'} oz</strong></div>${escape(x.sublabel.replaceAll('$', 'USD ').replace('4,070', '4 070').replace('1.60', '1,60').replace('7.25', '7,25'))}`
+            )
+          )
+          .join('') +
+        '<div class="separate"><div class="ends"><b>Poder de compra real</b><strong>−43 %</strong></div>Frente a 1968, ajustado por inflación al consumidor (EPI). Esta base es independiente del oro.</div>';
+      break;
+    case '2.6':
+      body =
+        [s.left, s.right]
+          .map((p) =>
+            row(
+              '<b>' +
+                escape(p.title) +
+                '</b><p>' +
+                p.points.map((t) => escape(t) + '.').join(' ') +
+                '</p>'
+            )
+          )
+          .join('') + gloss(escape(s.note));
+      break;
+    case '4.4': {
+      const amounts = s.milestones
+        .slice(0, -1)
+        .map((m) => ({ name: m.label, value: Number(m.detail.split(' ')[0]) }));
+      const limit = 50;
+      const fmt = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 3 });
+      body =
+        '<p>La emisión programada por bloque se reduce a la mitad cada cuatro años aproximadamente, sin decisión discrecional.</p>' +
+        '<table class="rates"><caption>Hitos en orden, sin escala de tiempo. Un bloque cada diez minutos en promedio.</caption><thead><tr><th scope="col">Hito</th><th scope="col">BTC nuevos por bloque</th></tr></thead><tbody>' +
+        amounts
+          .map(
+            ({ name, value }) =>
+              `<tr><th scope="row">${escape(name)}</th><td><div class="rate"><span aria-hidden="true"><i style="width:${measure(value, limit)}%"></i></span><b>${fmt.format(value)}</b></div></td></tr>`
+          )
+          .join('') +
+        '</tbody></table>' +
+        gloss(
+          'Se omiten reducciones intermedias. <b>Hacia 2140</b> se prevé alcanzar el límite con 0 BTC nuevos por bloque. El total acumulado no baja a cero.'
+        );
+      break;
+    }
+    case '5.9':
+      body =
+        [
+          [
+            'Consultar qué dirección registra los tokens en un historial muy difícil de alterar.',
+            'El registro no garantiza la verdad de los datos externos (garbage in, garbage out) ni determina por sí solo la propiedad legal.',
+          ],
+          [
+            'Ejecutar una regla automática con un contrato inteligente. Si ocurre X, se ejecuta Y.',
+            'Hay que comprobar si el creador se reservó la facultad de intervenir.',
+          ],
+        ]
+          .map(
+            ([a, b], i) =>
+              `<div class="entry bounds" role="group" aria-label="${i ? 'Regla' : 'Registro'}"><p><strong>Permite</strong> ${a[0].toLowerCase() + a.slice(1)}</p><p><strong>Límite.</strong> ${b}</p></div>`
+          )
+          .join('') +
+        gloss(
+          'El trilema · Es muy difícil maximizar a la vez la velocidad, la descentralización y la seguridad.'
+        );
+  }
+  fig.insertAdjacentHTML('beforeend', body);
+  return fig;
+}
+function fictional() {
+  const fig = document.createElement('figure');
+  fig.className = 'refined sample';
+  const totals = [120, 180],
+    base = totals[0],
+    delta = totals[1] - base;
+  fig.innerHTML = `<figcaption>Ejemplo inventado · Fuera de la lección</figcaption>
+ <h3>¿Cuánto más se imprimió?</h3>
+ <p>Un taller imprime el mismo cuaderno en dos turnos de igual duración.</p>
+ ${totals
+   .map(
+     (
+       n,
+       i
+     ) => `<div class="ends"><b>Turno ${i ? 'B' : 'A · base'}</b><strong>${n} ejemplares</strong></div>
+ <div class="run" aria-hidden="true"><i style="width:${measure(base, 180)}%"></i>${i ? `<i style="width:${measure(delta, 180)}%"></i>` : ''}</div>`
+   )
+   .join('')}
+ <p>Ambas barras parten de cero. El tramo rayado son los <b>${delta} ejemplares más</b> del turno B.</p>
+ <div class="calc">${delta} ÷ ${base} = <strong>+${(100 * delta) / base} %</strong> sobre A</div>
+ <table><caption>Condiciones de cada turno</caption><thead><tr><th scope="col">Atributo</th><th scope="col">A</th><th scope="col">B</th></tr></thead>
+ <tbody><tr><th scope="row">Duración</th><td>4 h</td><td>4 h</td></tr><tr><th scope="row">Impresoras en uso</th><td>2</td><td>3</td></tr></tbody></table>
+ <p class="gloss">Los recuentos son ficticios. La comparación por sí sola no explica la causa de la diferencia.</p>`;
+  return fig;
+}
+function revisedLab(kind) {
+  const box = lab(kind);
+  box.classList.add('reworked');
+  const status = box.querySelector('[role=status]');
+  const sync = () => {
+    if (kind === 'steps') {
+      const checks = [...box.querySelectorAll('input')].map((x) => x.checked);
+      const both = checks.every(Boolean);
+      const bridge = both
+        ? '<path d="M1 10H99L91 3M99 22H1L9 29"/>'
+        : checks
+            .map(
+              (ok, i) =>
+                `<path stroke-dasharray="${ok ? 'none' : '4 4'}" d="M${i ? 99 : 1} 16h${i ? -39 : 39}"/>`
+            )
+            .join('');
+      box.querySelector('.decision').innerHTML = checks
+        .map((ok, i) => `<span>${i ? 'Luis' : 'Ana'} · ${ok ? 'Sí' : 'No'}</span>`)
+        .join(
+          `<svg viewBox="0 0 100 32" stroke="currentColor" stroke-width="2.5" fill="none">${bridge}</svg>`
+        );
+      box.querySelector('.decision').classList.toggle('together', both);
+    } else {
+      const amount = box.querySelector('.hc-caption b').textContent;
+      const strip = box.querySelector('.hc-strip');
+      strip.classList.add('origin');
+      strip.style.setProperty('--base', measure(strip.children.length, 5) + '%');
+      const math = status.querySelector('.hc-math');
+      if (math)
+        math.innerHTML = math.textContent.replace(amount, '<strong>' + amount + '</strong>');
+    }
+  };
+  if (kind === 'stats') {
+    box.querySelector('.hc-note').textContent =
+      'Cada tramo vale 3 000 COP. Ambas barras parten de cero. La llave marca la base del porcentaje.';
+  }
+  if (kind === 'steps')
+    box
+      .querySelector('fieldset')
+      .after(Object.assign(document.createElement('div'), { className: 'decision' }));
+  if (kind === 'steps') box.querySelector('.decision').setAttribute('aria-hidden', 'true');
+  box.addEventListener('change', sync);
+  box.addEventListener('click', (e) => {
+    if (e.target.closest('button')) sync();
+  });
+  sync();
+  return box;
+}

@@ -1,0 +1,120 @@
+// Local review only. Both models are invented. No lesson state or storage.
+function lab(kind) {
+  const box = document.createElement('div');
+  box.className = 'hc-lab';
+  const quote = kind === 'stats';
+  if (!quote && kind !== 'steps') throw Error('Unknown fixture');
+
+  const goods = `
+    <div class="hc-offers">
+      <div>
+        <svg viewBox="0 0 108 70" aria-hidden="true">
+          <path d="M8 45C7 29 25 11 51 10Q94 6 100 40C104 57 90 59 55 60Q9 61 8 45Z"/>
+          <path d="M9 45Q38 56 100 43M39 13Q22 23 19 37Q34 24 42 15M60 10Q43 18 39 36Q49 23 64 10M81 16Q69 18 62 35L84 18"/>
+          <g stroke-width="1">
+            ${Array.from({ length: 21 }, (_, i) => `<path d="M${15 + 4 * i} ${47 + 3 * Math.sin(i / 6)}l5 7"/>`).join('')}
+            <path d="M71 40l3-3m5 5l2-2m-28 4l4-3m-30 2l3-3"/>
+          </g>
+        </svg>
+        Ana ofrece pan
+      </div>
+      <div>
+        <svg viewBox="0 0 108 70" aria-hidden="true">
+          <path d="M41 14C55 13 46 24 57 34C75 54 58 63 39 63C18 63 12 47 25 34C35 25 30 14 41 14ZM42 14L39 3M41 10Q51 0 64 6Q57 15 41 10Z"/>
+          <path d="M55 29Q64 30 72 21Q85 11 85 26Q82 33 88 43C98 66 70 68 58 59M80 18L86 9M40 58Q56 57 56 46M69 59Q84 59 84 47" />
+          <g stroke-width="1">
+            <path d="M24 40l8-6m-10 11l10-7m-10 11l9-7m-8 11l7-6m-5 9l6-5m-3 8l6-5m27-20l7-4m-4 7l7-5m-5 8l6-5m-5 8l6-5m-6 9l6-6m-6 10l6-6"/>
+          </g>
+        </svg>
+        Luis ofrece peras
+      </div>
+    </div>`;
+
+  box.innerHTML = `
+    <div class="hc-kind">Ejemplo inventado</div>
+    <div class="hc-question">${quote ? '¿Coinciden los porcentajes de ida y vuelta?' : '¿Basta con que Ana quiera las peras?'}</div>
+    ${
+      quote
+        ? `
+      <div>Dos precios de un taller en pesos colombianos (COP). Compara un solo cambio, sin cargos extra.</div>
+      <div class="hc-bars"></div>
+      <div class="hc-note">Cada tramo vale 3 000 COP. Ambas barras parten de cero.</div>
+      <div class="hc-actions">
+        <button type="button" data-reverse>Invertir el recorrido</button>
+        <button type="button" data-reset>Reiniciar</button>
+      </div>
+    `
+        : `
+      <div>En este modelo hay trueque cuando ambos aceptan el lote del otro a cambio del suyo. Sin dinero ni terceros.</div>
+      ${goods}
+      <fieldset>
+        <legend>Cambia quién acepta el trato</legend>
+        <label><input type="checkbox" checked> Ana acepta las peras</label>
+        <label><input type="checkbox"> Luis acepta el pan</label>
+      </fieldset>
+      <div class="hc-actions"><button type="button" data-reset>Reiniciar</button></div>
+    `
+    }
+    <div class="hc-answer" role="status" aria-atomic="true"></div>
+    <details>
+      <summary>Ver todos los casos en texto</summary>
+      <div>${
+        quote
+          ? 'De 12 000 a 15 000 COP, los 3 000 COP de aumento son un cuarto del inicio (+25 %). De 15 000 a 12 000 COP, los 3 000 COP de rebaja son un quinto del nuevo inicio (−20 %). La diferencia absoluta es igual. Cambia la base.'
+          : 'Si solo acepta Ana, falta Luis. Si solo acepta Luis, falta Ana. Si nadie acepta, faltan los dos. En este modelo solo hay intercambio si ambos aceptan. Con una tercera persona habría que estudiar otras posibilidades.'
+      }</div>
+    </details>`;
+
+  let reversed = false;
+  const [ana, luis] = box.querySelectorAll('input');
+  const answer = box.querySelector('[role="status"]');
+  function render(reset = false) {
+    let explanation;
+    if (quote) {
+      const [start, end] = reversed ? [15, 12] : [12, 15]; // thousands of COP
+      const rate = ((end - start) * 100) / start;
+      const sign = rate < 0 ? '−' : '+';
+      box.querySelector('.hc-bars').innerHTML = [start, end]
+        .map(
+          (v, i) => `
+        <div class="hc-caption"><span>${i ? 'Final' : 'Inicio · base'}</span><b>${v} 000 COP</b></div>
+        <div class="hc-strip" aria-hidden="true">
+          ${'<span></span>'.repeat(v / 3)}
+        </div>`
+        )
+        .join('');
+      explanation = `<b>${sign}${Math.abs(rate)} %</b> sobre ${start} 000 COP
+        <div class="hc-math">${sign}3 000 COP ÷ ${start} 000 COP = ${sign}${Math.abs(rate)} %</div>
+        El cambio equivale a un ${reversed ? 'quinto' : 'cuarto'} del precio inicial. Al invertir el recorrido cambia el divisor.`;
+    } else {
+      const both = ana.checked && luis.checked;
+      const missing = ana.checked
+        ? 'Falta que Luis acepte el pan.'
+        : luis.checked
+          ? 'Falta que Ana acepte las peras.'
+          : 'Ninguno acepta el trato.';
+      explanation = both
+        ? '<b>Hay trueque.</b> Ana recibe las peras y Luis recibe el pan. Se cumplen ambas condiciones.'
+        : `<b>Sin trueque.</b> ${missing} Cada persona conserva lo suyo.`;
+    }
+    answer.innerHTML =
+      (reset ? '<div class="hc-note">Ejemplo reiniciado.</div>' : '') + explanation;
+  }
+  if (quote)
+    box.querySelector('[data-reverse]').onclick = () => {
+      reversed = !reversed;
+      render();
+    };
+  else box.onchange = () => render();
+  box.querySelector('[data-reset]').onclick = () => {
+    reversed = false;
+    if (!quote) {
+      ana.checked = true;
+      luis.checked = false;
+    }
+    box.querySelector('details').open = false;
+    render(true);
+  };
+  render();
+  return box;
+}
