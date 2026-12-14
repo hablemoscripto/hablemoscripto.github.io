@@ -1,0 +1,180 @@
+level,module,position,id,section,renderer,stateful,suppressed,dated,checkpoint,specDigest,role,treatment,reason
+1,1,1,1,2,iconGrid,0,-,0,0,2a0e90bba17b,taxonomy,keep,property set
+1,1,1,1,3,steps,0,-,0,0,0ab87b7492b1,examples,diagram,align goods by failed property instead of chronology
+1,1,1,1,5,inflation-calculator,1,H,0,0,28b3e3191a16,calculator,guide,isolate price level from balance
+1,1,1,1,6,gold-vs-fiat-1971,0,C,0,0,3509e165af13,comparison,access,pair era headers with each topic on narrow screens
+1,1,2,2,1,statCards,0,-,1,0,898e8de7f78f,evidence,label,separate gold ratio from consumer index
+1,1,2,2,4,steps,0,-,0,0,1ec5db7e6722,mechanism,label,identify conditional links in credit transmission
+1,1,2,2,5,deposit-multiplier,0,-,0,0,b12f12b8dd0d,mechanism,access,bind each round to column labels and keep model caveat upfront
+1,1,2,2,6,comparison,0,-,0,0,0ec1198ba2da,comparison,keep,conditional counterexample
+1,1,2,2,7,salary-illusion,0,-,0,1,c037b5cc48b7,worked,keep,two directions and exact ratio
+1,1,2,2,8,govt-loves-inflation,0,F,0,0,6b202db5f152,argument,label,distinguish proposed incentives from observed intent
+1,1,2,2,10,iconGrid,0,-,0,0,c27a449ea343,taxonomy,hierarchy,separate index method from household basket
+1,1,2,2,11,hyperinflation-cases,0,F,0,0,642dd43785ee,evidence,label,distinguish annual inflation from exchange moves
+1,1,2,2,12,statCards,0,FH,0,0,2a9d6b9ac1df,evidence,label,normalize quotation direction and time windows
+1,1,3,3,1,cantillon-flow,0,-,0,0,b00124d43b94,mechanism,label,mark order as a theory under assumptions
+1,1,3,3,2,steps,0,-,0,0,84a349e4961e,mechanism,merge,overlap with 3.1 while preserving reserve detail
+1,1,3,3,3,comparison,0,C,0,0,e6f9c17b0c6b,comparison,label,show counterexample to categorical beneficiaries
+1,1,3,3,4,timeline,0,FH,0,0,421ada087b15,history,label,distinguish observed timing from causality
+1,1,3,3,9,iconGrid,0,-,0,0,f9ea990e58ff,argument,keep,limitation alongside mechanisms
+1,1,4,4,3,iconGrid,0,F,0,0,822c766bc27b,taxonomy,label,qualify network guarantees
+1,1,4,4,4,timeline,0,FH,0,0,627ccfcd5191,history,diagram,separate issuance rate and cumulative supply
+1,1,4,4,5,comparison,0,C,0,1,f71ed6b19b89,comparison,label,give third asset same visibility in comparison
+1,1,4,4,7,statCards,0,F,0,0,16803b1b4e81,evidence,label,add denominator and country coverage limits
+1,2,1,5,3,steps,0,F,0,0,bae559a57ae4,mechanism,guide,expose first broken reference
+1,2,1,5,6,comparison,0,C,0,0,f33ad83f0849,comparison,hierarchy,align validation dimensions without preference cues
+1,2,1,5,9,checklist,0,F,0,0,8a169ac0d0b7,boundary,keep,capability boundary
+1,2,1,5,11,iconGrid,0,FH,0,0,a98327bea997,taxonomy,keep,three competing properties
+1,2,2,6,3,timeline,0,F,0,0,acd887da83da,history,label,separate chronology from recurring examples
+1,2,2,6,5,comparison,0,C,0,0,0a8077b04e51,comparison,hierarchy,organize by dependency
+1,2,2,6,6,statCards,0,FH,1,0,e8bf2594155f,evidence,label,explain scope of network ranking
+1,2,2,6,7,statCards,0,F,1,0,5e7b0e2712a3,evidence,label,specify threshold and unit of control
+1,3,1,7,2,iconGrid,0,F,0,0,b937159560cd,taxonomy,diagram,map address versus authority
+1,3,1,7,3,comparison,0,C,0,0,ddc78a271fb7,comparison,hierarchy,compare who can recover access
+1,3,1,7,4,iconGrid,0,F,0,0,4b0131004777,taxonomy,keep,custody categories
+1,3,1,7,5,statCards,0,FH,0,0,c56dce04753b,allocation,label,mark allocations hypothetical
+1,3,2,8,4,steps,0,FH,0,0,0821fd0e67bb,procedure,hierarchy,separate independent methods from cumulative steps
+1,3,2,8,5,iconGrid,0,F,0,0,2b8e3d8193c7,examples,keep,recognizable mistakes
+1,3,2,8,6,iconGrid,0,F,0,0,efb6171b0628,examples,keep,multiple impersonation contexts
+1,3,2,8,7,checklist,0,-,0,0,628e8a682444,boundary,keep,concise safety reminders
+1,3,3,9,2,checklist,0,FH,0,0,e1fd54a489b1,boundary,label,date review and avoid actionable fake links
+1,3,3,9,3,steps,0,F,0,1,ba6d06437f6a,procedure,keep,ordered setup pause
+1,3,3,9,6,comparison,0,F,0,0,9693a4549fb4,comparison,practice,classify fictional consent requests
+1,3,3,9,7,checklist,0,-,0,0,d56e5e4765eb,boundary,keep,closing verification
+1,3,4,10,2,comparison,0,C,1,0,e37ba1c94e29,comparison,label,show measurement conditions
+1,3,4,10,3,comparison,0,F,0,0,965752cefaf5,comparison,diagram,map layers preserving labels
+1,3,4,10,4,statCards,0,FH,1,0,5b2c56dd721b,worked,label,separate network and service fees at a date
+1,3,4,10,6,iconGrid,0,F,1,0,1de9c80b7bea,taxonomy,keep,application categories
+1,3,5,38,7,steps,0,F,0,0,db62cdad8110,mechanism,diagram,show authority before and after consent
+1,3,5,38,10,comparison,0,C,0,0,60fbe3542c55,comparison,label,prevent positive clues implying certainty
+1,3,5,38,11,iconGrid,0,FH,0,0,73146c1b74e8,boundary,keep,privacy constraints
+1,3,5,38,12,checklist,0,-,0,0,6310625363ea,boundary,keep,independent safety recap
+1,3,6,41,2,iconGrid,0,F,0,0,3606155baba3,taxonomy,keep,backing types
+1,3,6,41,4,comparison,0,C,0,0,ed342ea6e4a1,comparison,hierarchy,equalize issuer criteria
+1,3,6,41,5,steps,0,FH,0,0,10b917c6698a,mechanism,keep,event sequence
+1,3,6,41,7,statCards,0,FH,1,0,9dbed760ec9c,worked,label,show all cost assumptions
+1,3,7,35,2,iconGrid,0,F,1,0,8901c08aa86a,taxonomy,label,date availability by region
+1,3,7,35,3,steps,0,F,0,0,bbdb009ec20e,procedure,keep,ordered record keeping
+1,3,7,35,4,comparison,0,FH,0,1,4bb659c42add,comparison,practice,test a fictional network mismatch
+1,3,7,35,5,statCards,0,F,0,0,111098c36158,worked,diagram,display total and components
+1,3,8,36,1,comparison,0,H,0,0,51f4959c6d6c,comparison,label,align settlement definitions
+1,3,8,36,3,steps,0,F,0,0,6385020c829a,procedure,keep,ordered confirmation
+1,3,8,36,4,checklist,0,FH,0,0,d7f5cf801adc,boundary,keep,preflight check
+1,3,9,37,2,iconGrid,0,F,0,0,31d0848cdff5,taxonomy,keep,inspection targets
+1,3,9,37,3,steps,0,F,0,0,ea9e88fdde34,procedure,diagram,annotate synthetic receipt fields
+1,3,9,37,4,checklist,0,F,0,0,ea7ab485bbab,boundary,keep,limits of inference
+1,3,9,37,5,comparison,0,FH,0,0,08990bc3de2d,comparison,label,separate identity from safety
+1,3,10,39,1,steps,0,H,0,0,88717fdc81cb,mechanism,diagram,show custody handoffs
+1,3,10,39,3,statCards,0,F,1,0,d6ce98476b9b,comparison,label,distinguish fee and eligibility
+1,3,10,39,4,comparison,0,FH,0,0,c1c88474eecc,comparison,label,flag preference as conditional
+1,3,10,39,5,steps,0,F,0,0,46d76526dd21,procedure,keep,practical sequence
+1,3,11,42,2,iconGrid,0,F,0,0,32c8f61c070f,mechanism,diagram,show total outlay divided by units acquired
+1,3,11,42,3,statCards,0,FH,0,0,1e54d05e1d6b,examples,label,differentiate scenario from historical evidence
+1,3,11,42,6,steps,0,FH,0,0,79e686318d43,procedure,keep,configuration sequence
+1,3,12,43,3,comparison,0,FH,0,0,1d0327e1b5d7,comparison,keep,parallel platform profiles
+1,3,12,43,4,iconGrid,0,F,0,0,9a901fd2d935,taxonomy,keep,distinct categories
+1,3,12,43,6,statCards,0,FH,0,0,ba1c256b4508,allocation,label,state assumptions and omit implied recommendation
+1,3,13,47,8,steps,0,F,0,0,72e037018042,procedure,keep,device verification sequence
+1,3,13,47,11,checklist,0,F,0,0,fa66c88e4498,boundary,keep,stop conditions
+1,3,14,44,3,statCards,0,FH,0,0,2880f1193886,allocation,label,flag weights as example
+1,3,14,44,5,iconGrid,0,F,0,0,1646d05f62bf,boundary,keep,security recap
+1,3,14,44,7,statCards,0,FH,1,0,833cd0057890,evidence,defer,jurisdiction and tax review
+1,3,14,44,9,steps,0,-,0,0,48b90bc38f34,procedure,hierarchy,remove urgency cues pending review
+2,1,1,17,3,comparison,0,F,0,1,806f2f4f6569,comparison,guide,vary denominator and circulating base
+2,1,1,17,4,iconGrid,0,F,0,0,6de38b459c49,allocation,diagram,label ownership shares and total
+2,1,1,17,5,timeline,0,F,0,0,13155a16e20c,mechanism,label,separate release from sale
+2,1,1,17,7,checklist,0,C,0,0,cabf0545238b,boundary,label,distinguish screening from due diligence
+2,1,2,18,2,timeline,0,F,0,0,5ccdffc588dd,history,merge,revisit 4.4 as retrieval with updated dates
+2,1,2,18,3,timeline,0,F,0,0,f0bd85ec1a38,mechanism,label,permit skipped phases
+2,1,2,18,4,statCards,0,F,1,0,e6c9b59c52b5,evidence,label,note sample and competing drivers
+2,1,2,18,5,steps,0,F,0,0,f8ce970c54f0,mechanism,defer,threshold evidence review
+2,1,3,19,2,iconGrid,0,F,0,0,8865b61ca798,taxonomy,keep,research tool categories
+2,1,3,19,3,iconGrid,0,F,0,0,559827c3abe1,taxonomy,label,identify proxies and counting unit
+2,1,3,19,4,steps,0,F,0,1,b28719d5c23e,procedure,practice,select evidence for a new claim
+2,1,3,19,5,comparison,0,C,0,0,458b9a70cb08,comparison,label,include alternative interpretations
+2,2,1,21,2,statCards,0,F,0,0,02e73d012597,allocation,label,hypothetical weights
+2,2,1,21,5,iconGrid,0,F,0,0,1282d8ed35d0,mechanism,diagram,show common exposure across assets
+2,2,1,21,6,comparison,0,C,0,0,66f04b51d17f,comparison,hierarchy,align concentration and scenarios
+2,2,2,22,2,statCards,0,F,0,0,4126323a3c3d,worked,guide,reveal changing base before percentage
+2,2,2,22,3,iconGrid,0,F,0,0,9cb99d74695c,taxonomy,label,avoid rating order types universally
+2,2,2,22,4,checklist,0,F,0,0,426bc9e2fe95,boundary,defer,advisory framing
+2,2,2,22,5,steps,0,F,0,1,4e0141a92c52,worked,label,identify execution assumptions
+2,2,3,23,2,steps,0,F,0,0,c9028032053d,procedure,label,clarify percentage base each time
+2,2,3,23,4,steps,0,F,0,0,6b763890318b,worked,diagram,branch residual outcomes with same basis
+2,2,3,23,5,comparison,0,C,0,0,01a0412ee9b2,comparison,hierarchy,compare paths under same prices
+2,2,3,23,7,checklist,0,F,0,0,de891d44b5d4,boundary,keep,reflective planning
+2,2,4,24,2,iconGrid,0,F,0,0,e645705e3eab,taxonomy,keep,recognizable biases
+2,2,4,24,4,comparison,0,C,0,0,1657681bac17,comparison,hierarchy,separate behaviors from person labels
+2,2,4,24,5,checklist,0,F,0,0,08af908ae8a9,boundary,keep,process review
+2,2,4,24,8,statCards,0,F,0,0,d9396d735eda,worked,label,state independence and sample assumptions
+2,3,1,13,3,candlestick-anatomy,1,F,0,0,3efbb9ef961c,anatomy,access,expose selection and relative positions in text
+2,3,1,13,4,iconGrid,0,F,0,0,5af368b84462,taxonomy,diagram,label shapes without forecasting
+2,3,1,13,5,comparison,0,F,0,0,2d68258a67ff,comparison,label,distinguish pattern from predictive skill
+2,3,1,13,7,comparison,0,C,0,0,bffff92ac8b2,comparison,hierarchy,pair time window and interpretation
+2,3,2,14,5,steps,0,F,0,0,f18db46ffa87,mechanism,diagram,annotate fixed illustrative path
+2,3,2,14,6,comparison,0,C,0,0,62456727339a,comparison,label,identify strength as heuristic
+2,3,2,14,7,steps,0,F,0,0,f82be56816ee,examples,label,separate path from attributed motive
+2,3,2,14,8,steps,0,FH,0,0,4dcbed076a90,procedure,defer,trading instruction review
+2,3,3,15,2,statCards,0,F,0,0,bf82bfb10009,taxonomy,label,mark thresholds as conventions
+2,3,3,15,4,iconGrid,0,F,0,0,55f561eced28,taxonomy,keep,false signals alongside crosses
+2,3,3,15,5,comparison,0,F,0,0,2149599a533e,comparison,diagram,align price and indicator times
+2,3,3,15,6,comparison,0,C,0,0,c540ef5c5dfa,comparison,keep,parallel indicator uses
+2,3,4,16,2,timeline,0,F,0,0,821ce2502c3f,worked,diagram,separate time axis from value axis
+2,3,4,16,4,comparison,0,FH,0,0,d55199da7c46,comparison,keep,parallel structural cases
+2,3,4,16,6,comparison,0,C,0,0,489d1c983825,comparison,hierarchy,remove directional preference
+2,3,4,16,9,steps,0,FH,0,0,031c730ef5d7,procedure,defer,execution assumptions
+2,4,1,20,3,timeline,0,F,0,0,662761c14c69,history,keep,dated examples
+2,4,1,20,4,timeline,0,FH,0,0,a45bc4d01110,mechanism,label,alternative paths beyond cycle
+2,4,1,20,6,comparison,0,C,0,0,a7f6749cf28f,comparison,practice,demand disconfirming evidence
+2,4,1,20,7,steps,0,F,0,0,83a827246742,mechanism,defer,implied sequence reliability
+3,1,1,34,2,iconGrid,0,F,0,0,8d1922ee85e9,taxonomy,diagram,show compartment boundaries
+3,1,1,34,3,iconGrid,0,F,0,0,d1672a22d9a4,boundary,keep,permission checks
+3,1,1,34,4,comparison,0,C,0,0,50976191d4dc,comparison,practice,classify ambiguous requests with abstention
+3,1,1,34,7,checklist,0,F,0,0,92742b1d77d2,boundary,keep,daily reminder
+3,1,2,28,3,checklist,0,F,0,0,252a89f0e074,boundary,keep,diligence prompts
+3,1,2,28,4,statCards,0,F,0,0,adaed07531c5,evidence,label,cite estimates and dates
+3,1,2,28,7,comparison,0,C,0,0,76d58e39450e,comparison,diagram,separate severity from likelihood
+3,1,2,28,8,iconGrid,0,F,0,0,b08dfdd58465,boundary,label,distinguish exposure rule from principle
+3,2,1,45,2,steps,0,F,0,1,48a0dc4916f1,mechanism,diagram,show order with and without intervening events
+3,2,1,45,3,iconGrid,0,F,0,0,7e1961225eb9,taxonomy,keep,mechanism vocabulary
+3,2,1,45,4,comparison,0,F,1,0,f554056500bc,comparison,label,identify residual risk
+3,2,1,45,5,iconGrid,0,F,0,0,7124d0107e75,procedure,label,state service limitations
+3,2,2,40,3,checklist,0,F,0,1,ff44bccc9a1b,boundary,keep,validator criteria
+3,2,2,40,4,comparison,0,C,0,0,7c38b3aa5d8e,comparison,hierarchy,pair liquidity with additional dependencies
+3,2,2,40,5,iconGrid,0,F,0,0,7527daa3cadb,taxonomy,label,date product terms
+3,2,2,40,6,steps,0,F,0,0,0634857c15a7,procedure,keep,ordered review
+3,2,3,29,3,iconGrid,0,F,0,0,4f94b8fea1da,taxonomy,keep,use categories
+3,2,3,29,4,checklist,0,F,0,0,732c426c7813,boundary,hierarchy,separate venue from checks
+3,2,3,29,5,comparison,0,C,0,0,b2c96e265ff6,comparison,label,align fee periods
+3,2,3,29,6,checklist,0,F,0,0,ca5c735a818f,boundary,keep,risk prompts
+3,2,4,30,2,steps,0,F,0,0,5f99550f74b4,mechanism,keep,distribution sequence
+3,2,4,30,6,comparison,0,C,0,0,b57b7d4036a8,comparison,label,specify rule variability
+3,2,4,30,7,statCards,0,F,0,0,6623776ea22c,comparison,defer,advice risk
+3,2,5,31,2,timeline,0,F,0,0,28929c0f45fa,mechanism,diagram,break feedback loop at uncertain demand
+3,2,5,31,3,iconGrid,0,F,1,0,be8344088f89,examples,keep,infrastructure categories
+3,2,5,31,4,comparison,0,C,0,0,74694b23bd1f,comparison,hierarchy,align operating assumptions
+3,2,5,31,6,iconGrid,0,F,0,0,90290b15f678,boundary,keep,risk categories
+3,2,6,32,2,steps,0,F,0,0,3ecdf7fec44f,mechanism,diagram,draw transaction boundary
+3,2,6,32,4,comparison,0,C,0,0,cd6222383f59,comparison,hierarchy,align functional layers
+3,2,6,32,5,comparison,0,F,0,0,a460ba444804,comparison,diagram,compare routes with same endpoints
+3,2,6,32,6,comparison,0,F,0,0,a014dd32a7f3,comparison,keep,symmetric tradeoffs
+3,2,7,33,2,iconGrid,0,F,0,0,3140d3333e2b,taxonomy,hierarchy,distinguish client families from hybrids
+3,2,7,33,4,comparison,0,C,0,0,78aef5614c59,comparison,label,distinguish benchmarks from production
+3,2,7,33,6,iconGrid,0,F,0,0,234beb8b7713,taxonomy,label,separate roadmap from availability
+3,2,7,33,9,comparison,0,FH,0,0,6ac15e640f68,comparison,label,mark uncertain improvements
+3,2,8,46,3,iconGrid,0,F,0,0,4a109f641b7c,taxonomy,diagram,compare vote weights on one example
+3,2,8,46,5,checklist,0,FH,0,0,7b4407c2fbeb,boundary,keep,proposal review checks
+3,2,8,46,6,comparison,0,C,0,0,3f8f99b794c3,comparison,hierarchy,pair concentration and recourse
+3,2,8,46,7,steps,0,F,0,0,989696571d4d,procedure,label,verify governance process version
+3,3,1,25,2,steps,0,FH,0,0,fda223bd4e1f,mechanism,diagram,split routes and reconcile totals
+3,3,1,25,4,steps,0,F,0,0,d8fa1a40defb,procedure,keep,confirmation sequence
+3,3,1,25,7,comparison,0,C,0,0,04fa99455f3a,comparison,hierarchy,align cost and custody
+3,3,1,25,8,statCards,0,F,0,0,768b4c1939ec,worked,defer,leveraged scenario review
+3,3,2,26,2,steps,0,F,0,0,75f786f1d402,mechanism,diagram,trace pool reserves separately from fees
+3,3,2,26,3,statCards,0,F,0,1,d7ff34f23485,worked,label,name benchmark and pool assumptions
+3,3,2,26,5,comparison,0,C,0,0,8452c81ce440,comparison,hierarchy,pair range with exposure
+3,3,2,26,6,iconGrid,0,F,0,0,3960dc85ff4a,taxonomy,label,date product scope
+3,3,3,27,2,statCards,0,F,0,1,d714a513d1be,worked,diagram,show ratio changing with collateral value
+3,3,3,27,4,steps,0,F,0,0,d8b9ab088307,procedure,label,qualify threshold and platform
+3,3,3,27,6,comparison,0,C,0,0,dce32ea41943,comparison,label,avoid implying safe leverage
+3,3,3,27,7,steps,0,F,0,0,cc6e15c775da,worked,defer,cumulative exposure and liquidation review
