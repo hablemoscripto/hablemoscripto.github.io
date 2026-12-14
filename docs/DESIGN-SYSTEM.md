@@ -138,6 +138,8 @@ Preserve small-screen gutters of at least 16px. Use meaningful HTML text for rel
 
 ## Reading preferences · Phase 3B.1
 
+Founder approved on 14 December 2026. Preserve this lesson-specific contract during the [future graphics review](REDESIGN-ROADMAP.md#phase-3c-handoff).
+
 [Decision D22](DESIGN-DECISIONS.md#d22--lesson-reading-preferences--14-december-2026) · [Visual review](PHASE-3B1-REVIEW.md) · [Tokens and controls](../components/lesson/preferences.css)
 
 | Surface | Paper | Panel | Ink | Secondary | Accent | Focus on radios |

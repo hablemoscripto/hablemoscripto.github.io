@@ -22,6 +22,9 @@ These entries distinguish founder direction, shipped behavior and recommendation
 - [Before landing redesign](https://github.com/hablemoscripto/hablemoscripto.github.io/tree/landing-before-redesign) · `74d9fc0`
 - [After landing redesign](https://github.com/hablemoscripto/hablemoscripto.github.io/tree/landing-after-redesign) · `0d8b39f`
 
+- [Before Phase 3B.1](https://github.com/hablemoscripto/hablemoscripto.github.io/tree/classroom-before-phase-3b1) · `8d4b47e`
+- [After Phase 3B.1](https://github.com/hablemoscripto/hablemoscripto.github.io/tree/classroom-after-phase-3b1) · Founder approval and final documentation
+
 These tags identify tracked repository versions. Database state, service configuration and live entitlements have separate histories.
 
 ## How to continue
@@ -100,8 +103,8 @@ For comparisons use fresh, equivalent contexts and assert computed typography at
 
 ### D22 · Lesson reading preferences · 14 December 2026
 
-Founder approved the [3B.1 exploration](PHASE-3B1-EXPLORATION.md) for implementation. The [local candidate](PHASE-3B1-REVIEW.md) awaits publication approval. Annotated local checkpoint `classroom-before-phase-3b1` resolves to the same `8d4b47e` as `classroom-after-phase-3b`. The separate exploration commit preserves the evidence without moving the checkpoint.
+Founder approved the [3B.1 exploration](PHASE-3B1-EXPLORATION.md) for implementation. The founder subsequently approved the [production implementation, evidence and performance tradeoffs](PHASE-3B1-REVIEW.md#founder-approval-and-release-boundary). Phase 3B.1 is complete. Annotated checkpoint `classroom-before-phase-3b1` resolves to the same `8d4b47e` as `classroom-after-phase-3b`. The separate exploration commit preserves the evidence without moving the checkpoint.
 
-Keep the single reader strip and add Aa with an immediate native dialog, anchored on desktop and presented from below on phones. Noche, Inter, 100 % and Normal preserve D20. Día, Papel, Source Serif 4, larger sizes and additional leading are optional. Keep the approved measure, independent focus, intentional navy figures and assessments. Defer width controls and automatic OS appearance.
+Keep the single reader strip and add Aa with an immediate native dialog, anchored on desktop and presented from below on phones. Noche, Inter, 100 % and Normal preserve D20. Día, Papel, Source Serif 4, larger sizes and additional leading are optional. Keep the approved measure, independent focus, intentional navy figures and assessments. Use Moderna for Inter and Editorial for the on-demand Source Serif 4 family. Keep Inter available on loading failure. Defer desktop width controls, automatic OS appearance and cross-device preference synchronization.
 
 Presentation choices are local to the browser profile. Restablecer preferencias clears only these four choices. D21 still controls navigation and recovery. A transient text or component anchor never becomes learner data. No database, tracking or synchronization changes.

@@ -93,8 +93,14 @@ The founder approved the reliability corrections on 13 December 2026. The annota
 
 [Exploration](PHASE-3B-EXPLORATION.md) selected A and B’s open objections. The [founder-approved implementation](PHASE-3B-REVIEW.md) was verified with isolated typography checks and independent navigation and recovery state. The annotated checkpoint classroom-before-phase-3b is 12a7d28, based on 5bf1021 with exploration materials only. The corrected release is identified by classroom-after-phase-3b.
 
-- **3B.1** · [Local implementation awaiting founder review](PHASE-3B1-REVIEW.md). Approved scope includes Aa, three lesson backgrounds, optional Source Serif 4, four sizes, three line heights, independent focus and presentation-only reset. Keep width and OS appearance deferred. No release authorized.
-- **3C** · Test a voluntary prediction, explanation and transfer task. Review amounts read aloud, diagram labels, feedback and the opportunity for a reflective close.
+- **3B.1** · [Founder approved and complete](PHASE-3B1-REVIEW.md). Preserve the lesson preferences, independent focus, presentation-only reset and passage continuity. Desktop width, automatic system appearance and cross-device sync remain deferred.
+- **3C** · [Future handoff](#phase-3c-handoff). Test a voluntary prediction, explanation and transfer task. Review amounts read aloud, diagram labels, feedback and the opportunity for a reflective close.
 - **3D** · Contextual assistance, glossary links and tutor scope. Retain a path without AI.
 - **3E** · Notes and highlights remain conditional on demonstrated reuse and privacy decisions.
 - **3F** · Integrated physical-device, accessibility, slow network and learner evaluation. Retain separate academic record, prerequisite and assessment reviews.
+
+### Phase 3C handoff
+
+Phase 3C awaits a dedicated educational innovation and interaction design brief. Preserve the [Phase 3A discovery](PHASE-3A-DISCOVERY.md), [research](phase-3a/RESEARCH.md) and [existing interaction inventory](phase-3a/INVENTORY.md) covering 179 graphic placements as the starting point.
+
+The future review should evaluate the permanent visual and interaction language of educational graphics across Noche, Día and Papel, including when to retain a navy surface. Each interaction should help students understand something that would otherwise be harder to understand. The current release leaves the educational interactions unchanged.

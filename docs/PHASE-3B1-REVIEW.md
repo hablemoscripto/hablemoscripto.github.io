@@ -1,6 +1,6 @@
 # Phase 3B.1 · Reading preferences
 
-14 December 2026 · **Local production candidate awaiting founder review** · No push, deployment or tag publication
+14 December 2026 · **Founder approved · Phase 3B.1 complete** · Implementation and evidence reviewed at `d825f4d`
 
 [Open the offline comparison gallery](phase-3b1-reader/index.html) · [Approved exploration](PHASE-3B1-EXPLORATION.md) · [D22](DESIGN-DECISIONS.md#d22--lesson-reading-preferences--14-december-2026) · [Design system](DESIGN-SYSTEM.md#reading-preferences--phase-3b1)
 
@@ -110,4 +110,12 @@ bash scripts/reader-review.sh --smoke
 
 The preferences command regenerates the gallery JPEGs. To benchmark, build the baseline classroom harness at the annotated checkpoint and set READER_BASELINE to the printed temporary directory's dist subdirectory. Run `bash scripts/reader-review.sh --editorial --benchmark`. Do not publish classroom fixtures.
 
-**Founder review remains required before publication.** The recommended review points are the Spanish typeface names, density of the narrow sheet, treatment of the navy teaching surfaces and the brief cold-font fallback. Width, system appearance and later roadmap phases remain deferred.
+## Founder approval and release boundary
+
+The founder approved the visual design, interaction model, technical architecture and measured performance tradeoffs, including the brief Inter fallback while the optional upright and italic Source Serif 4 files load. The independent reviewer inspected the implementation and rendered evidence, reran the production build, TypeScript, full ESLint, all 15 Node entries and the deliberate navigation, pending font, quiz, account and storage browser checks. The review identified no material release blocker.
+
+The approved experience uses direct Aa access, an anchored desktop panel, a mobile bottom sheet and immediate preview. Noche, Moderna (Inter), 100 % and Normal remain the defaults. Día and Papel, Editorial (Source Serif 4), 112 %, 125 %, 150 %, Cómodo and Amplio are optional. Preserve the passage through reflow and retain navy teaching and assessment surfaces. Instant reset affects only the four browser-profile presentation choices. Focus remains independent. Academic progress, reading bookmarks, quiz drafts and checkpoint activity retain their account boundaries.
+
+The annotated checkpoints are `classroom-before-phase-3b1` at `8d4b47e` and `classroom-after-phase-3b1` at the closing documentation commit. Desktop width customization, automatic system appearance and cross-device preference synchronization remain deferred.
+
+Physical-device, screen-reader, voice-control, real-world performance and participant evaluation remain open. On particularly short phones, record how many lines of the current passage remain visible above the open sheet with browser chrome, safe areas and enlarged text. Check whether learners can judge the live preview and return to the passage without losing their place. See the [Phase 3C handoff](REDESIGN-ROADMAP.md#phase-3c-handoff).
