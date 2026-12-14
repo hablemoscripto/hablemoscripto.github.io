@@ -1,6 +1,6 @@
 # Classroom redesign roadmap
 
-Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0–2, discovery 3A, reader reliability 3A.1 and the editorial reader 3B are complete. Later reading preferences and learning experiments require separate sessions.
+Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0–2, discovery 3A, reader reliability 3A.1, the editorial reader 3B, preferences 3B.1 and research 3C.0–3C.1 are complete. Future exploration and experiments require separate sessions.
 
 | Order | Deliverable | Exit test |
 |---|---|---|
@@ -94,13 +94,23 @@ The founder approved the reliability corrections on 13 December 2026. The annota
 [Exploration](PHASE-3B-EXPLORATION.md) selected A and B’s open objections. The [founder-approved implementation](PHASE-3B-REVIEW.md) was verified with isolated typography checks and independent navigation and recovery state. The annotated checkpoint classroom-before-phase-3b is 12a7d28, based on 5bf1021 with exploration materials only. The corrected release is identified by classroom-after-phase-3b.
 
 - **3B.1** · [Founder approved and complete](PHASE-3B1-REVIEW.md). Preserve the lesson preferences, independent focus, presentation-only reset and passage continuity. Desktop width, automatic system appearance and cross-device sync remain deferred.
-- **3C** · [Future handoff](#phase-3c-handoff). Test a voluntary prediction, explanation and transfer task. Review amounts read aloud, diagram labels, feedback and the opportunity for a reflective close.
+- **3C** · [Approved sequence](#phase-3c-handoff). Test a voluntary prediction, explanation and transfer task. Review amounts read aloud, diagram labels, feedback and the opportunity for a reflective close.
 - **3D** · Contextual assistance, glossary links and tutor scope. Retain a path without AI.
 - **3E** · Notes and highlights remain conditional on demonstrated reuse and privacy decisions.
 - **3F** · Integrated physical-device, accessibility, slow network and learner evaluation. Retain separate academic record, prerequisite and assessment reviews.
 
 ### Phase 3C handoff
 
-Phase 3C awaits a dedicated educational innovation and interaction design brief. Preserve the [Phase 3A discovery](PHASE-3A-DISCOVERY.md), [research](phase-3a/RESEARCH.md) and [existing interaction inventory](phase-3a/INVENTORY.md) covering 179 graphic placements as the starting point.
+[Founder approval D23](DESIGN-DECISIONS.md#d23) · [Research index](phase-3c/README.md) · Builds on [3A discovery](PHASE-3A-DISCOVERY.md), [evidence](phase-3a/RESEARCH.md) and [inventory](phase-3a/INVENTORY.md).
 
-The future review should evaluate the permanent visual and interaction language of educational graphics across Noche, Día and Papel, including when to retain a navy surface. Each interaction should help students understand something that would otherwise be harder to understand. The current release leaves the educational interactions unchanged.
+| Stage | Approved sequence | Status and scope |
+|---|---|---|
+| 3C.0 | Educational research and strategy | Closed. Independent reasoning, voluntary exploration and delayed application |
+| 3C.1 | Curriculum opportunity inventory | Closed. 45 lessons and 179 mapped placements reviewed |
+| 3C.2A | Educational visual language and shared educational component exploration | Future brief. Examine representative treatments of all six shared templates in the approved reader |
+| 3C.2B | Interaction principles and reusable learning patterns | Future brief. Compare representative static and interactive designs with equivalent access |
+| 3C.3 | Isolated Lesson 1 controlled prototypes | Future authorization. Preserve A, B and C and the primary C versus B comparison |
+| 3C.4 | Formative evaluation and separately authorized learning research | Future consent and recruitment decisions. Feasibility precedes efficacy claims |
+| 3C.5 | Selective production implementation and flagship expansion | Future implementation and release approval. Use the [flagship order](phase-3c/README.md) and check educational equivalence |
+
+3C.2A and 3C.2B may share a dedicated subsequent session. Examine comparison (45), icon grid (38), sequential steps (36), statistical cards (24), checklist (18) and timeline (10), together covering 171 placements. Evaluate the role of navy insets across Noche, Día and Papel. Review representative designs before broad implementation. Defer a comprehensive library until repeated educational needs warrant it. Apply the [content preservation requirement](phase-3c/graphics.md#content-preservation) across every affected placement. No exploration has begun under this handoff.

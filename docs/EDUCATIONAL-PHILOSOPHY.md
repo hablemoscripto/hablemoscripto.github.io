@@ -38,3 +38,9 @@ For research and practical limits see [strategy](CLASSROOM-STRATEGY.md). A certi
 - An authored highlight gets a narrow rule. A definition names its term and relevance. A comparison keeps like units together. A risk should state what can go wrong. Do not treat green or red as sufficient evidence of a better choice.
 - For formulas, preserve a readable expression with variable names, units, assumptions and a verbal equivalent. Use captioned tables with associated headers for future tabular data. Existing illustrations remain in their existing renderer. A static example, an optional checkpoint and a scored assessment have distinct meanings.
 - The close preserves the disclaimer and the original quiz invitation. Test voluntary recall, varying a single input and asking about the limits of a model in 3C. No additional action is required for completion.
+
+## Independent reasoning
+
+[Founder approved in D23](DESIGN-DECISIONS.md#d23) · Teach students to apply an idea to an unfamiliar situation, explain their reasoning independently and identify what the evidence leaves uncertain. Prefer delayed transfer in the [first controlled experiment](phase-3c/study.md). A familiar answer, a completed task, positive usability feedback or synthetic engineering results alone cannot demonstrate educational effectiveness.
+
+Use worked examples, prediction, guided experimentation, explanatory feedback and reflection selectively. The lesson checklist above describes teaching opportunities. It does not require every technique in every lesson. Ask which inference a control makes easier than a strong static example. Keep the simpler explanation when it serves the objective better. Preserve uninterrupted reading and an accessible equivalent path to the same reasoning. Participation remains voluntary unless a separate educational requirement receives approval. Exploration is independent of grading, progression and certification.
