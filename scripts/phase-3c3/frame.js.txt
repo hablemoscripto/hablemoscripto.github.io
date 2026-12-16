@@ -1,0 +1,32 @@
+(() => {
+  const q = new URLSearchParams(location.search);
+  localStorage.hc_reading_preferences = JSON.stringify({
+    version: 1,
+    tone: q.get('tone'),
+    face: q.get('face'),
+    size: 100,
+    rhythm: 'normal',
+  });
+  addEventListener('load', () => {
+    let attempts = 0;
+    const timer = setInterval(async () => {
+      const fig = document.querySelector('[data-reader-section="seccion-4"] figure');
+      if (++attempts > 100) clearInterval(timer);
+      if (!fig) return;
+      clearInterval(timer);
+      await document.fonts.ready;
+      setTimeout(() => {
+        if (q.get('price') === '50') fig.querySelector('input[value="50"]')?.click();
+        if (q.get('at') !== 'section') {
+          const el =
+            q.get('at') === 'prompt'
+              ? fig.querySelector('.scenario,.invitation') || fig
+              : q.get('at') === 'lens'
+                ? fig.querySelector('.lens,[aria-live]')
+                : fig;
+          if (el) scrollBy({ top: el.getBoundingClientRect().top - 108, behavior: 'instant' });
+        }
+      }, 650);
+    }, 100);
+  });
+})();

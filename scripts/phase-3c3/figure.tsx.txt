@@ -1,0 +1,170 @@
+import React, { useId, useState } from 'react';
+import { balance, initial, count, compare, pesos } from '/scripts/phase-3c3/model.mjs';
+import '/scripts/phase-3c3/figure.css';
+const style = '__STYLE__';
+const choice = __CHOICE__;
+const cop = (n) => <span className="cop">{pesos(n)}</span>;
+const money = cop(balance);
+function quantity(r) {
+  return r.whole + (r.fraction ? '⅔' : '');
+}
+function Measure({ thirds }) {
+  const width = (100 * thirds) / (count * 3) + '%';
+  return (
+    <div aria-hidden="true" className="capacity">
+      {style === 'objects' ? (
+        Array.from({ length: count }, (_, i) => (
+          <svg key={i} viewBox="0 0 30 28">
+            <path
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              d="M6 13Q15 -8 24 13M2 13H28L24 26H6Z"
+            />
+            <svg
+              width={Math.max(0, Math.min(3, thirds - i * 3)) * 10}
+              height="28"
+              overflow="hidden"
+            >
+              <path fill="currentColor" d="M2 13H28L24 26H6Z" />
+            </svg>
+          </svg>
+        ))
+      ) : (
+        <>
+          <i style={{ width }} />
+          {style === 'units' &&
+            Array.from({ length: 9 }, (_, i) => <b key={i} style={{ left: (i + 1) * 10 + '%' }} />)}
+        </>
+      )}
+    </div>
+  );
+}
+function Row({ after }) {
+  return (
+    <div className="period">
+      <div>
+        <strong>{after ? 'Al año' : 'Al inicio'}</strong>
+        <span>Saldo · {money}</span>
+      </div>
+      <div>
+        <span>Por canasta · {cop(after ? after.price : initial)}</span>
+        <strong>{after ? quantity(after) : count} canastas</strong>
+      </div>
+      <Measure thirds={after ? after.thirds : count * 3} />
+    </div>
+  );
+}
+function Record({ rate }) {
+  const r = compare(rate);
+  return (
+    <div className="worked">
+      <h4>Si el precio sube un {rate} %</h4>
+      <p>
+        Cada canasta cuesta {cop(r.price - initial)} más y queda en {cop(r.price)}. Con {money}{' '}
+        puedes comprar{' '}
+        {rate === 25 ? 'ocho canastas' : 'seis canastas completas y dos tercios de otra'}.
+      </p>
+      <div className="operation">
+        {money} ÷ {cop(r.price)} = <strong>{quantity(r)} canastas</strong>
+      </div>
+      <div className="operation">
+        <span className="proof">Comprobación</span> {quantity(r)} × {cop(r.price)} = {money}
+      </div>
+      <p className="basis">
+        Al precio inicial, esa cantidad de canastas costaba{' '}
+        {r.approximate ? 'aproximadamente ' : ''}
+        <strong>{cop(r.equivalent)}</strong>.
+      </p>
+    </div>
+  );
+}
+export default function Example() {
+  const [rate, setRate] = useState(25),
+    name = useId(),
+    result = compare(rate);
+  return (
+    <figure className={'basket reader-copy ' + style} aria-labelledby={name}>
+      <figcaption id={name}>¿Cuánto compra el mismo millón?</figcaption>
+      <p className="scope">
+        Ejemplo ficticio en pesos colombianos. Los cambios de precio son supuestos, sin valor de
+        pronóstico ni de recomendación financiera.
+      </p>
+      <p>
+        Guardas {money} durante un año, sin depósitos, retiros ni intereses. La canasta reúne
+        siempre los mismos productos. Puedes comprar una parte proporcional.
+      </p>
+      <p>Al inicio, cada canasta cuesta {cop(initial)}. El millón alcanza para diez.</p>
+      <div className="reading">
+        <p>
+          El saldo indica cuánto dinero tienes. El poder de compra indica para cuánto te alcanza. Si
+          cada canasta cuesta más, el mismo millón compra menos.
+        </p>
+        <Record rate={25} />
+        <p>
+          Pasas de diez a ocho. Compras dos menos de cada diez, un 20 % menos, aunque el precio
+          subió un 25 %.
+        </p>
+        <p className="scenario">
+          En el segundo caso, la misma canasta cuesta un 50 % más que al inicio.
+        </p>
+        <p className="invitation">
+          Antes de mirar el segundo caso, ¿qué pasará con el saldo y con lo que puedes comprar?
+        </p>
+        <div className="lens">
+          {choice ? (
+            <fieldset>
+              <legend>Aumento del precio en un año</legend>
+              <div>
+                {[25, 50].map((n) => (
+                  <label key={n}>
+                    <input
+                      type="radio"
+                      name={name}
+                      value={n}
+                      checked={rate === n}
+                      onChange={() => setRate(n)}
+                    />
+                    {n} %
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : (
+            <div className="base-rate">Aumento del precio en un año · 25 %</div>
+          )}
+          <Row />
+          <Row after={result} />
+          <div className="key">
+            {style === 'objects'
+              ? 'Cada dibujo representa una canasta. Cuenta la parte llena.'
+              : style === 'units'
+                ? 'Cada tramo representa una canasta. Diez tramos forman la fila.'
+                : 'Cada barra parte de cero. La línea completa representa diez canastas.'}
+          </div>
+          {choice && (
+            <span className="sr-only" role="status" aria-atomic="true">
+              Saldo igual. {cop(result.price)} por canasta. De diez a{' '}
+              {rate === 25 ? 'ocho' : 'seis y dos tercios'} canastas.
+            </span>
+          )}
+        </div>
+        <Record rate={50} />
+        <p>
+          <strong>
+            El saldo no cambió. Divide el saldo por el nuevo precio. Estas tasas son supuestos.
+          </strong>
+        </p>
+        <p>
+          Para expresar el poder de compra en pesos del inicio, multiplica las canastas por{' '}
+          {cop(initial)}. Esa equivalencia mide lo que puedes comprar. En la cuenta siguen los{' '}
+          {money}.
+        </p>
+        <p className="scope">
+          Comparamos dos posibles finales del mismo año. Para saber cómo cambia el poder de compra
+          de una familia, faltaría conocer qué compra, en qué cantidades y cómo cambió cada precio.
+        </p>
+      </div>
+    </figure>
+  );
+}

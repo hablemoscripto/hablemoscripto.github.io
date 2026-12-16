@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Poder de compra · Taller de lectura</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #080f1d;
+      color: #edf3ff;
+      margin: 0;
+      padding: 18px 2vw;
+      font: 15px/1.55 system-ui;
+    }
+    header,
+    form,
+    nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+    }
+    header,
+    nav {
+      justify-content: space-between;
+    }
+    h1 {
+      font: 500 clamp(23px, 3vw, 36px) Georgia;
+      margin: 0;
+    }
+    small,
+    legend {
+      color: #ffbd6a;
+      letter-spacing: 0.13em;
+    }
+    p {
+      color: #b7c8de;
+      margin: 0.6em 0;
+    }
+    select,
+    a {
+      font: inherit;
+      color: #a3e6eb;
+    }
+    select {
+      display: block;
+      background: #142235;
+      border: 1px solid #50627c;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    label {
+      color: #c1cfe1;
+      font-size: 14px;
+    }
+    form {
+      border-block: 1px solid #30405a;
+      padding: 12px 0;
+    }
+    main {
+      display: flex;
+      overflow: auto;
+      gap: 18px;
+      justify-content: safe center;
+    }
+    article {
+      flex: none;
+      min-width: 0;
+    }
+    iframe {
+      display: block;
+      border: 0;
+      background: #101c2d;
+      width: 100%;
+      height: calc(100vh - 244px);
+      min-height: 460px;
+    }
+    nav {
+      padding: 10px 0;
+    }
+    strong {
+      color: #ffbd6a;
+    }
+    a:focus-visible,
+    select:focus-visible {
+      outline: 3px solid gold;
+    }
+    details {
+      margin: 1em auto;
+      max-width: 78ch;
+    }
+    summary {
+      cursor: pointer;
+      color: #ace3ef;
+    }
+  </style>
+  <header>
+    <h1>¿Cuánto compra el mismo millón?</h1>
+    <small>HABLEMOS CRIPTO · 3C.3 · REVISIÓN LOCAL</small>
+  </header>
+  <p>
+    Lección 1 · §5 · Lectores independientes con progreso simulado. Cada cambio del panel vuelve a
+    abrir las vistas. Usa Aa dentro de cada lectura para ajustar el texto.
+  </p>
+  <form>
+    <label
+      >Comparar<select name="views">
+        <optgroup label="Versión aprobada · v1">
+          <option value="89">B y C · v1</option>
+          <option value="189">A, B y C · v1</option>
+          <option value="1">A · Actual</option>
+          <option value="8">B · Lectura · v1</option>
+          <option value="9">C · Elección · v1</option>
+        </optgroup>
+        <optgroup label="Archivo de exploración">
+          <option value="23">B y C · Original</option>
+          <option value="123">A, B y C</option>
+          <option value="2">B · Lectura</option>
+          <option value="3">C · Elección</option>
+          <option value="67">B y C · Predicción primero</option>
+          <option value="26">B · Ambos órdenes</option>
+          <option value="37">C · Ambos órdenes</option>
+          <option value="6">B · Predicción primero</option>
+          <option value="7">C · Predicción primero</option>
+          <option value="452">Estudios visuales</option>
+        </optgroup>
+      </select></label
+    >
+    <label
+      >Ventana<select name="width">
+        <option value="auto">Adaptable</option>
+        <option>390</option>
+        <option>320</option>
+        <option>768</option>
+        <option>1440</option>
+      </select></label
+    >
+    <label
+      >Fondo<select name="tone">
+        <option value="paper">Papel</option>
+        <option value="night">Noche</option>
+        <option value="day">Día</option>
+      </select></label
+    >
+    <label
+      >Letra<select name="face">
+        <option value="serif">Editorial</option>
+        <option value="inter">Moderna</option>
+      </select></label
+    >
+    <label
+      >Posición<select name="at">
+        <option value="figure">Ejemplo</option>
+        <option value="section">Sección</option>
+        <option value="prompt">Predicción</option>
+        <option value="lens">Resultado</option>
+      </select></label
+    >
+    <label
+      >Inicio de C<select name="price">
+        <option value="25">25 %</option>
+        <option value="50">50 %</option>
+      </select></label
+    >
+  </form>
+  <main></main>
+  <details open>
+    <summary>Por qué comparar estas representaciones</summary>
+    <p>
+      La barra continua permite comparar longitudes, pero obliga a estimar cada unidad. Los dibujos
+      acercan la compra al mercado, aunque la fracción de un objeto no tiene una escala evidente.
+      Los tramos permiten contar y leer el mismo eje de cero a diez. Solo se mide la cantidad de
+      canastas. El saldo se repite en cifras.
+    </p>
+    <p>
+      En B se leen ambos casos. En C se puede volver al primer precio en cualquier momento. La
+      opción de abrir el lector individual lleva a la sección con sus propias preferencias y el
+      estado inicial.
+    </p>
+  </details>
+  <script>
+    const form = document.forms[0],
+      main = document.querySelector('main'),
+      labels = [
+        '',
+        'A · Calculadora',
+        'B · Lectura',
+        'C · Elección',
+        'Barra continua',
+        'Canastas',
+        'B · Predicción primero',
+        'C · Predicción primero',
+        'B · Lectura · v1',
+        'C · Elección · v1',
+      ];
+    for (const [k, v] of new URLSearchParams(location.search))
+      if ([...form.elements].some((e) => e.name === k && [...e.options].some((o) => o.value === v)))
+        form.elements.namedItem(k).value = v;
+    function update() {
+      const q = new URLSearchParams(new FormData(form)),
+        views = q.get('views'),
+        w = q.get('width');
+      history.replaceState(null, '', '?' + q);
+      main.replaceChildren();
+      for (const id of views) {
+        const url = 'http://127.0.0.1:440' + id + '/education/lesson/1';
+        const a = document.createElement('article');
+        a.style.width =
+          w === 'auto'
+            ? 'max(min(100%, 320px), calc((100% - ' +
+              18 * (views.length - 1) +
+              'px) / ' +
+              views.length +
+              '))'
+            : w + 'px';
+        const title =
+          ['26', '37'].includes(views) && Number(id) < 4
+            ? labels[id] + ' · Original'
+            : views === '452' && id === '2'
+              ? 'Tramos'
+              : labels[id];
+        a.innerHTML =
+          '<nav><strong>' +
+          title +
+          '</strong><a href="' +
+          url +
+          '#seccion-4" target="_blank" rel="noopener">Lector individual ↗</a></nav><iframe title="' +
+          title +
+          '" src="' +
+          url +
+          '?frame&' +
+          q +
+          '#seccion-4"></iframe>';
+        main.append(a);
+      }
+    }
+    form.onchange = update;
+    update();
+  </script>
+</html>
