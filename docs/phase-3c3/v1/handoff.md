@@ -1,0 +1,22 @@
+# Phase 3C.4 · Preparation handoff only
+
+**Status on 16 December 2026.** [D25](../../DESIGN-DECISIONS.md#d25) closes the [technical prototypes](README.md). No participants, contact, data collection, research service or study freeze. A future dedicated session needs explicit authorization. Keep the [existing Spanish protocol](../../phase-3c/study.md) unchanged, including the corrected delayed library item. Keep moderator materials, keys, founder controls and other versions outside the participant environment. Do not send repository or gallery links to volunteers.
+
+## Before anyone sees a candidate
+
+- Resolve the [A review queue](../record.md) with the founder and appropriate subject expertise. The unchanged historical claims, country rates, currency labels and loss framing remain unverified. Review the surrounding historical paragraph and adjacent material for all arms. Review B/C Spanish, hypothetical framing, arithmetic interpretation and version parity. No external reviewer has been appointed. Hold any version that cannot be shown safely. A correction requires a new reference.
+- Use the neutral [A](http://127.0.0.1:4401/education/lesson/1#seccion-4), [B](http://127.0.0.1:4408/education/lesson/1#seccion-4) and [C](http://127.0.0.1:4409/education/lesson/1#seccion-4) entries for local rehearsal only. Future sessions need a clean profile, one authorized version, no founder frames or moderator access and no prior bookmark or preselected 50%. Local ports alone do not conceal assignment. Match devices, starting point, instructions, opportunity, optional arithmetic aids and scratch paper. Preserve accommodations, record extra time separately and exclude tutor and quiz assistance.
+- Check physical phones, actual keyboard and alternative input, NVDA, VoiceOver and TalkBack. Listen to COP, grouped digits, fractions and live changes. Check passage continuity through enlargement, preference reset, focus and help. Stop for access blockers, leakage, harmful interpretations or repeated confident errors. Preserve the protocol’s safety correction and debrief.
+- Obtain approval for plain-language consent, delayed contact, withdrawal, opt-out, access, retention and deletion before recruitment. No financial account details, real funds, default recordings or telemetry. Use pseudonymous minimal notes and separate contact logistics. Delete contact details after follow-up. Confirm the proposed deletion of individual notes within 30 days of scoring, retaining only nonidentifying aggregates.
+
+## What remains uncertain
+
+Observe whether a reader keeps the million fixed, distinguishes the rising unit price from a falling count, explains the 25% versus 20% bases, understands six whole baskets and part of another and distinguishes initial-peso equivalents from a debit. Can the reader identify what the basket leaves unknown about a household?
+
+Observe whether the second scenario is understood relative to the start, the invitation is noticed, the repeated 25% visual is mistaken for the second case, C’s choice is discovered and the extra reading produces fatigue or skipping. Distinguish a visible answer, an interaction, expressed enjoyment and independent reasoning. Silence is unscored. Do not add prompts or hints to the scored tasks.
+
+## Separate future gates
+
+1. Under later approval, conduct formative walkthroughs with 3–5 Spanish-speaking adults, mainly beginners, including low numeracy confidence and access needs. One version first. Think aloud only here. Document failures, revisit wording or layout as necessary and version any change. Recheck parity, safety and access before freezing feasibility materials.
+2. Seek separate approval for feasibility with 12–18 fresh adults. Never pool these rounds. Preserve baseline screening, blocked assignment, no crossover, assigned-group reporting including nonusers and missing-response handling. If recruitment falls short follow the protocol’s walkthrough rule.
+3. Preserve C versus B as primary. At 5–7 days use the corrected library task first without recap, reader or prior work. Score unaided transfer 0–3 and uncertainty about service 0–2 separately. Never sum them. Retention follows. Preserve independent scoring, confidence, omissions, assistance, re-exposure, attrition checks and stop rules in the original sheet. No reliable efficacy claim follows from feasibility. Prefer B if reasoning is comparable with less burden. Production remains a separate decision.

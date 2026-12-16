@@ -126,3 +126,19 @@ The founder approves clearly fictional COP examples under the [financial review 
 Integrate educational figures into continuous reading. Prefer adaptive surfaces, accessible descriptive identities and numbering only for meaningful cross-reference. Retain intentional navy grounds for selected engraved art and justified specialized displays. This refines the D22 inset guidance for future educational designs. Preserve the shipped reader, its settings and D21 recovery contract.
 
 Adopt the [six family patterns](DESIGN-SYSTEM.md#educational-figures) and [teaching rules](EDUCATIONAL-PHILOSOPHY.md#explaining-relationships). Preserve the voluntary barter and percentage studies as isolated references. The founder singled out percentage reversal for possible later selective implementation. D23 remains in force. No blanket migration, claim verification, specialist endorsement, learning outcome, research authorization or production change follows from this approval.
+
+### D25
+
+**16 December 2026 · Founder approval · Phase 3C.3 closed.** [Experimental candidates v1](phase-3c3/v1/README.md) · [Handoff](phase-3c3/v1/handoff.md) · Annotated experimental checkpoint `classroom-phase-3c3-prototypes-v1`. Production reader checkpoint remains `classroom-after-phase-3b1`.
+
+Retain A as the existing optional calculator under editorial hold. Approve the divided ten-basket scale, fixed account balance and fictional one-year COP examples for B and C. Use the alternative order in both. Introduce the assumptions, distinguish balance and purchasing power, finish the 25% working, name the second scenario, invite silent prediction, show the 25% visual, work through 50%, interpret and bound the conclusion. Only C adds reversible price selection and its contingent accessible result. Keep the full explanation available without acting.
+
+The founder approved this addition to the shared teaching material immediately before the unchanged invitation. Both groups now receive the same comparison base before the choice.
+
+> En el segundo caso, la misma canasta cuesta un 50 % más que al inicio.
+>
+> Antes de mirar el segundo caso, ¿qué pasará con el saldo y con lo que puedes comprar?
+
+Accept current reading distance for initial formative evaluation. Preserve C versus B as primary, delayed independent transfer and a separately scored uncertainty inference. Exposure, voluntary use, engagement and demonstrated learning are different observations. B may be preferable. Neither engineering success nor founder preference establishes learning.
+
+This freezes local technical candidates only. Before participant exposure, resolve editorial and financial holds, check physical devices and assistive technology and authorize research separately. No external reviewer has been appointed. The [Spanish protocol](phase-3c/study.md) is unchanged. A later feasibility freeze may follow formative revisions.

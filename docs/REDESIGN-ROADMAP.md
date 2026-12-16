@@ -1,6 +1,6 @@
 # Classroom redesign roadmap
 
-Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0–2, discovery 3A, reader reliability 3A.1, the editorial reader 3B, preferences 3B.1 and research 3C.0–3C.1 are complete. Future exploration and experiments require separate sessions.
+Read the [brief](PRODUCT-VISION.md) and [audit](CLASSROOM-AUDIT.md) first. The work below is sequenced by learner dependency. Phases 0–2, discovery 3A, reader reliability 3A.1, the editorial reader 3B, preferences 3B.1 and the isolated work through 3C.3 are complete. Research and implementation require separate decisions.
 
 | Order | Deliverable | Exit test |
 |---|---|---|
@@ -109,8 +109,8 @@ The founder approved the reliability corrections on 13 December 2026. The annota
 | 3C.1 | Curriculum opportunity inventory | Closed. 45 lessons and 179 mapped placements reviewed |
 | 3C.2A | Educational visual language and shared educational component exploration | Closed under [D24](DESIGN-DECISIONS.md#d24). Six refined visual and instructional references approved |
 | 3C.2B | Interaction principles and reusable learning patterns | Closed. Voluntary reversible studies approved as isolated references |
-| 3C.3 | Isolated Lesson 1 controlled prototypes | Await a dedicated session. Follow the [handoff](phase-3c2/closure.md#phase-3c3-handoff) and keep C versus B primary |
-| 3C.4 | Formative evaluation and separately authorized learning research | Future consent and recruitment decisions. Feasibility precedes efficacy claims |
+| 3C.3 | Isolated Lesson 1 controlled prototypes | Closed under [D25](DESIGN-DECISIONS.md#d25). [Technical candidates v1](phase-3c3/v1/README.md), C versus B primary |
+| 3C.4 | Formative evaluation and separately authorized learning research | [Preparation handoff](phase-3c3/v1/handoff.md). Await authorization, review and consent. Keep rounds separate |
 | 3C.5 | Selective production implementation and flagship expansion | Future implementation and release approval. Use the [flagship order](phase-3c/README.md) and check educational equivalence |
 
-The [approved exploration](phase-3c2/refinement.md) covers comparison (45), icon grid (38), sequential steps (36), statistical cards (24), checklist (18) and timeline (10), together covering 171 placements. Use adaptive educational surfaces by default. Evaluate reading distance in the intended lesson. Defer a comprehensive library until repeated educational needs warrant it. Apply the [content preservation requirement](phase-3c/graphics.md#content-preservation) across every affected placement. 3C.3 has not begun.
+The [approved exploration](phase-3c2/refinement.md) covers comparison (45), icon grid (38), sequential steps (36), statistical cards (24), checklist (18) and timeline (10), together covering 171 placements. Use adaptive educational surfaces by default. Evaluate reading distance in the intended lesson. Defer a comprehensive library until repeated educational needs warrant it. Apply the [content preservation requirement](phase-3c/graphics.md#content-preservation) across every affected placement. The 3C.3 checkpoint covers one local experiment only.

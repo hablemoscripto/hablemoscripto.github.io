@@ -169,3 +169,7 @@ For future educational figures, inherit the article measure, reading face, size,
 | Checklists | [Pair each capability with its limit](phase-3c2/refined/5.9-R-390-paper-adaptive.png) when explaining boundaries. Preserve exceptions at equal prominence. Reserve completion controls for actions. |
 
 Use tabular numerals. Compute proportional marks from numeric values and a defined scale. Verify changed, skipped and reordered inputs. Prefer direct labels, neutral connectors for association and arrows only for justified direction. Teal can identify the relationship and amber the boundary or base. Keep equivalent text or tables, conditions and reference labels available without color, motion or interaction. Test consecutive figures in real lessons with narrow and enlarged text. Remove repeated furniture before shortening the explanation.
+
+### Purchasing power · controlled reference
+
+[D25](DESIGN-DECISIONS.md#d25) approves the [divided quantity scale](phase-3c3/v1/finalC390-chosen.png) for isolated Lesson 1 candidates. Repeat the unchanged balance in digits. Show the price per basket beside the affordable quantity. Divide a shared zero-to-ten length into equal basket units with words for the fractional case. Keep the new scenario in ordinary prose immediately before the emphasized invitation. Only C adds the native two-choice group. Keep the static records visible. This reference has no production migration authority.
